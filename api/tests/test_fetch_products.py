@@ -141,3 +141,22 @@ def test_service_returns_no_items_schema_for_empty_page(monkeypatch):
         "message": "No items found",
         "pageNumber": 4,
     }
+
+
+def test_seeded_category_endpoint_accepts_camel_case_catalog_records(client):
+    categories = client.get("/api/v1/fetch-categories")
+    assert categories.status_code == 200
+    category_slug = categories.json()["items"][0]["slug"]
+
+    response = client.get(
+        "/api/v1/fetch-products",
+        params={"category": category_slug, "pageNumber": 1},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["items"]
+    product = payload["items"][0]
+    assert product["inventoryByColor"]
+    assert product["inStock"] is True
+    assert product["outOfStock"] is False

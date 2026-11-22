@@ -32,4 +32,5 @@ class CategoryService:
         for item in items:
             unique_items.setdefault(item.slug, item)
 
-        return FetchCategoriesResponse(items=unique_items.values())
+        sorted_items = sorted(unique_items.values(), key=lambda item: item.slug)
+        return FetchCategoriesResponse(items=sorted_items)

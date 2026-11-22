@@ -14,16 +14,27 @@ npm ci
 npm run dev
 ```
 
-The Next.js development server proxies same-origin `/api/*` requests to
-`API_BACKEND_ORIGIN`. Copy `.env.example`
-to `.env.local` only if the API runs at a different origin.
+The Next.js server proxies same-origin `/api/*` requests to FastAPI. During
+development it defaults to `http://127.0.0.1:8000`; set `API_BACKEND_ORIGIN`
+when the API runs elsewhere. For production builds, `API_BACKEND_ORIGIN` is
+required so a missing backend route cannot silently ship.
 
 The web app is available at `http://localhost:3000`. Test and build with:
 
 ```sh
 npm test
-npm run build
+API_BACKEND_ORIGIN=http://127.0.0.1:8000 npm run build
 ```
+
+With the API and web servers running, verify the complete browser-facing
+catalog → cart → COD checkout → order lookup journey through Next.js:
+
+```sh
+npm run test:integration
+```
+
+The integration test uses same-origin `/api/v1/*` URLs and carries the
+HTTP-only cart cookie between requests, matching browser behavior.
 
 ## Ownership
 
@@ -33,7 +44,8 @@ npm run build
 - `src/lib/`: Redux Toolkit store, slices, and URL-query helpers.
 - `src/types/`: TypeScript shapes matching the API contract.
 
-FastAPI/PostgreSQL are authoritative for product, inventory, cart, and pricing
-data. Redux stores client-side response/interaction state only. The API's
-`h4_cart` cookie is HTTP-only; the browser does not persist cart authority in
-localStorage.
+FastAPI is authoritative for product, inventory, cart totals, and order
+creation. The current API demo uses the checked-in JSON catalog and
+process-local cart/order state; see `../api/README.md` for limits. Redux stores
+client-side response/interaction state only. The API's `h4_cart` cookie is
+HTTP-only; the browser does not persist cart authority in localStorage.

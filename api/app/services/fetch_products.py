@@ -39,10 +39,12 @@ class ProductService:
 
     @staticmethod
     def _product_response(product: dict[str, Any]) -> FetchProductResponse:
-        inventory_by_color = product["inventory_by_color"]
+        inventory_by_color = product.get("inventoryByColor", product.get("inventory_by_color"))
+        if inventory_by_color is None:
+            raise ValueError("Product inventory is missing")
         in_stock = any(quantity > 0 for sizes in inventory_by_color.values() for quantity in sizes.values())
-        return FetchProductResponse(
+        return FetchProductResponse.model_validate({
             **product,
-            in_stock=in_stock,
-            out_of_stock=not in_stock,
-        )
+            "inStock": in_stock,
+            "outOfStock": not in_stock,
+        })
