@@ -7,9 +7,21 @@ const appRoot = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig: NextConfig = {
     outputFileTracingRoot: appRoot,
     async rewrites() {
-        if (process.env.NODE_ENV !== 'development') return [];
-        const backendOrigin = process.env.API_BACKEND_ORIGIN;
-        return [{ source: '/api/:path*', destination: `${backendOrigin}/api/:path*` }];
+        const configuredOrigin = process.env.API_BACKEND_ORIGIN?.trim();
+        const backendOrigin = configuredOrigin || (
+            process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8000' : undefined
+        );
+
+        if (!backendOrigin) {
+            throw new Error(
+                'API_BACKEND_ORIGIN must be set when building or running outside development.',
+            );
+        }
+
+        return [{
+            source: '/api/:path*',
+            destination: `${backendOrigin.replace(/\/+$/, '')}/api/:path*`,
+        }];
     },
 };
 

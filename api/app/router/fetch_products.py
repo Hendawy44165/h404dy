@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
 
+from ..services.database import get_session
 from ..models.fetch_products import (
     FetchProductsErrorResponse,
     FetchProductsRequest,
@@ -24,12 +26,14 @@ router = APIRouter()
     },
 )
 def fetch_products_endpoint(
+    session: Session = Depends(get_session),
     category: str = Query(min_length=1),
     page_number: int = Query(ge=1, alias="pageNumber"),
 ) -> FetchProductsResponse | NoItemsFoundResponse | JSONResponse:
     request = FetchProductsRequest(category=category, page_number=page_number)
     try:
         return ProductService.fetch_products_page_by_category(
+            session,
             request.category,
             request.page_number,
         )

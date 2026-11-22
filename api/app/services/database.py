@@ -1,46 +1,554 @@
-import json
-import re
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
+
+import hashlib
+import logging
+from datetime import UTC, datetime, timedelta
+from functools import lru_cache
+from typing import Any, Generator
+
+from sqlalchemy import Engine, Text, cast, create_engine, func, or_, select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session, selectinload, sessionmaker
+
+from ..config import get_database_url
+from ..models.entities import (
+    Base,
+    Cart,
+    CartItem,
+    Category,
+    Color,
+    Inventory,
+    Order,
+    OrderItem,
+    Product,
+    ProductImage,
+    ProductVariant,
+    User,
+    UserSession,
+)
+
+logger = logging.getLogger(__name__)
 
 
-CATALOG_FILE = Path(__file__).resolve().parent.parent.parent / "seed" / "catalog.json"
+class DatabaseConfigurationError(RuntimeError):
+    pass
 
 
-def slugify_category(name: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return slug
+def _normalize_database_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    return url
+
+
+@lru_cache(maxsize=1)
+def get_engine() -> Engine:
+    try:
+        database_url = get_database_url()
+    except RuntimeError as error:
+        raise DatabaseConfigurationError(str(error)) from error
+    return create_engine(
+        _normalize_database_url(database_url),
+        pool_pre_ping=True,
+        future=True,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_session_factory() -> sessionmaker[Session]:
+    return sessionmaker(bind=get_engine(), expire_on_commit=False)
+
+
+def get_session() -> Generator[Session, None, None]:
+    with get_session_factory()() as session:
+        yield session
+
+
+def initialize_schema() -> None:
+    Base.metadata.create_all(get_engine())
+
+
+def database_is_ready() -> bool:
+    try:
+        with get_session_factory()() as session:
+            session.execute(select(1))
+    except (DatabaseConfigurationError, SQLAlchemyError) as error:
+        logger.error("Database readiness check failed (%s)", type(error).__name__)
+        return False
+    return True
+
+
+def _product_options():
+    return (
+        selectinload(Product.category),
+        selectinload(Product.images).selectinload(ProductImage.color),
+        selectinload(Product.variants).selectinload(ProductVariant.color),
+        selectinload(Product.variants).selectinload(ProductVariant.inventory),
+    )
+
+
+def product_payload(product: Product) -> dict[str, Any]:
+    variants = sorted(
+        (variant for variant in product.variants if variant.is_active),
+        key=lambda variant: variant.sort_order,
+    )
+    colors: dict[str, dict[str, Any]] = {}
+    sizes: list[str] = []
+    inventory_by_color: dict[str, dict[str, int]] = {}
+    for variant in variants:
+        color = variant.color
+        colors.setdefault(
+            color.name,
+            {
+                "name": color.name,
+                "nameAr": color.name_ar,
+                "hex": color.hex_code or "#777777",
+                "bg": color.background or "",
+            },
+        )
+        if variant.size not in sizes:
+            sizes.append(variant.size)
+        inventory_by_color.setdefault(color.name, {})[variant.size] = (
+            variant.inventory.quantity_on_hand if variant.inventory else 0
+        )
+
+    image_rows = sorted(product.images, key=lambda image: image.sort_order)
+    gallery = [image.image_url for image in image_rows] or list(product.gallery or [])
+    details = dict(product.details or {})
+    details.setdefault("fabric", product.fabric or "")
+    return {
+        "id": product.catalog_key,
+        "slug": product.slug,
+        "nameEn": product.name_en,
+        "nameAr": product.name_ar,
+        "descriptionAr": product.description or "",
+        "price": int(variants[0].price) if variants else 0,
+        "originalPrice": int(variants[0].original_price) if variants else 0,
+        "colors": list(colors.values()),
+        "sizes": sizes,
+        "category": product.category.name,
+        "tags": list(product.tags or []),
+        "featured": product.featured,
+        "campaign": product.campaign,
+        "inStock": any(quantity > 0 for by_size in inventory_by_color.values() for quantity in by_size.values()),
+        "badge": product.badge,
+        "image": gallery[0] if gallery else "",
+        "imageAlt": product.image_alt,
+        "gallery": gallery,
+        "fitProfile": product.fit_profile,
+        "recommendedSize": product.recommended_size,
+        "measurementGuide": product.measurement_guide,
+        "inventoryByColor": inventory_by_color,
+        "details": details,
+    }
 
 
 class DatabaseService:
     @staticmethod
-    def fetch_categories() -> list[dict[str, str]]:
-        with CATALOG_FILE.open(encoding="utf-8") as seed_file:
-            records = json.load(seed_file)
-
-        categories: dict[str, dict[str, str]] = {}
-        for record in records:
-            if record.get("isActive", True) is False:
-                continue
-            name = record.get("category")
-            if not isinstance(name, str) or not name.strip():
-                continue
-            name = name.strip()
-            slug = slugify_category(name)
-            if slug:
-                categories.setdefault(slug, {"name": name, "slug": slug})
-
-        return sorted(categories.values(), key=lambda category: category["slug"])
+    def fetch_categories(session: Session) -> list[dict[str, str]]:
+        rows = session.execute(
+            select(Category.name, Category.slug)
+            .join(Product, Product.category_id == Category.id)
+            .where(Product.is_active.is_(True))
+            .distinct()
+            .order_by(Category.slug)
+        ).all()
+        return [{"name": name, "slug": slug} for name, slug in rows]
 
     @staticmethod
-    def category_exists(category: str) -> bool:
-        raise NotImplementedError("Category lookup is not implemented")
+    def category_exists(session: Session, category: str) -> bool:
+        return session.scalar(
+            select(Category.id)
+            .join(Product, Product.category_id == Category.id)
+            .where(Category.slug == category, Product.is_active.is_(True))
+            .limit(1)
+        ) is not None
 
     @staticmethod
     def fetch_products_by_category(
+        session: Session,
         category: str,
         *,
         offset: int,
         limit: int,
     ) -> list[dict[str, Any]]:
-        raise NotImplementedError("Product lookup is not implemented")
+        products = session.scalars(
+            select(Product)
+            .join(Category, Product.category_id == Category.id)
+            .where(Category.slug == category, Product.is_active.is_(True))
+            .options(*_product_options())
+            .order_by(Product.id)
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return [product_payload(product) for product in products]
+
+    @staticmethod
+    def fetch_catalog(
+        session: Session,
+        *,
+        q: str = "",
+        size: list[str] | None = None,
+        color_names: list[str] | None = None,
+        material: str = "",
+        in_stock: bool | None = None,
+        min_price: int | None = None,
+        max_price: int | None = None,
+        sort: str | None = None,
+        featured: bool | None = None,
+        campaign: bool | None = None,
+        offset: int = 0,
+        limit: int = 8,
+    ) -> tuple[list[dict[str, Any]], int]:
+        stmt = select(Product).join(Category).where(Product.is_active.is_(True))
+        query = q.strip()
+        if query:
+            pattern = f"%{query}%"
+            stmt = stmt.where(or_(
+                Product.name_ar.ilike(pattern),
+                Product.name_en.ilike(pattern),
+                Product.description.ilike(pattern),
+                Product.fabric.ilike(pattern),
+                Category.name.ilike(pattern),
+                cast(Product.tags, Text).ilike(pattern),
+            ))
+        if material.strip():
+            stmt = stmt.where(Product.fabric.ilike(f"%{material.strip()}%"))
+        if featured is not None:
+            stmt = stmt.where(Product.featured.is_(featured))
+        if campaign is not None:
+            stmt = stmt.where(Product.campaign.is_(campaign))
+        variant_filter = select(ProductVariant.id).where(
+            ProductVariant.product_id == Product.id,
+            ProductVariant.is_active.is_(True),
+        )
+        if size:
+            variant_filter = variant_filter.where(ProductVariant.size.in_(size))
+        if color_names:
+            variant_filter = variant_filter.join(Color).where(Color.name.in_(color_names))
+        if min_price is not None:
+            variant_filter = variant_filter.where(ProductVariant.price >= min_price)
+        if max_price is not None:
+            variant_filter = variant_filter.where(ProductVariant.price <= max_price)
+        if in_stock is True:
+            variant_filter = variant_filter.join(
+                Inventory,
+                Inventory.variant_id == ProductVariant.id,
+            ).where(Inventory.quantity_on_hand > 0)
+        if size or color_names or min_price is not None or max_price is not None or in_stock is True:
+            stmt = stmt.where(variant_filter.exists())
+
+        if in_stock is False:
+            stock_exists = select(Inventory.variant_id).join(ProductVariant).where(
+                ProductVariant.product_id == Product.id,
+                ProductVariant.is_active.is_(True),
+                Inventory.quantity_on_hand > 0,
+            ).exists()
+            stmt = stmt.where(~stock_exists)
+        count = session.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
+        if sort in {"price-asc", "price-desc"}:
+            lowest_price = select(func.min(ProductVariant.price)).where(
+                ProductVariant.product_id == Product.id,
+                ProductVariant.is_active.is_(True),
+            ).scalar_subquery()
+            stmt = stmt.order_by(
+                lowest_price.desc() if sort == "price-desc" else lowest_price.asc(),
+                Product.id.asc(),
+            )
+        else:
+            stmt = stmt.order_by(Product.id)
+
+        products = session.scalars(
+            stmt.options(*_product_options()).offset(offset).limit(limit)
+        ).all()
+        return [product_payload(product) for product in products], count
+
+    @staticmethod
+    def fetch_product_by_slug(session: Session, slug: str) -> dict[str, Any] | None:
+        product = session.scalar(
+            select(Product)
+            .where(Product.slug == slug, Product.is_active.is_(True))
+            .options(*_product_options())
+        )
+        return product_payload(product) if product else None
+
+    @staticmethod
+    def fetch_product_by_id(session: Session, product_id: str) -> dict[str, Any] | None:
+        product = session.scalar(
+            select(Product)
+            .where(Product.catalog_key == product_id, Product.is_active.is_(True))
+            .options(*_product_options())
+        )
+        return product_payload(product) if product else None
+
+    @staticmethod
+    def resolve_guest_cart(
+        session: Session,
+        raw_token: str | None,
+    ) -> tuple[str, Cart]:
+        token = raw_token
+        user_session = None
+        if token:
+            token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+            user_session = session.scalar(
+                select(UserSession)
+                .where(
+                    UserSession.session_token_hash == token_hash,
+                    UserSession.revoked_at.is_(None),
+                    UserSession.expires_at > datetime.now(UTC),
+                )
+                .with_for_update()
+            )
+
+        if user_session is None:
+            import secrets
+
+            token = secrets.token_urlsafe(32)
+            user = User(account_type="guest", role="customer")
+            session.add(user)
+            session.flush()
+            user_session = UserSession(
+                user_id=user.id,
+                session_token_hash=hashlib.sha256(token.encode("utf-8")).hexdigest(),
+                expires_at=datetime.now(UTC) + timedelta(days=180),
+            )
+            cart = Cart(user_id=user.id)
+            session.add_all([user_session, cart])
+            session.flush()
+            return token, cart
+
+        user_session.last_seen_at = datetime.now(UTC)
+        cart = session.scalar(
+            select(Cart)
+            .where(Cart.user_id == user_session.user_id)
+            .options(
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.product)
+            )
+        )
+        if cart is None:
+            cart = Cart(user_id=user_session.user_id)
+            session.add(cart)
+            session.flush()
+        return token, cart
+
+    @staticmethod
+    def load_cart(session: Session, cart_id: int) -> Cart | None:
+        return session.scalar(
+            select(Cart)
+            .where(Cart.id == cart_id)
+            .options(
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.product)
+                .selectinload(Product.category),
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.product)
+                .selectinload(Product.images),
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.product)
+                .selectinload(Product.variants)
+                .selectinload(ProductVariant.color),
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.product)
+                .selectinload(Product.variants)
+                .selectinload(ProductVariant.inventory),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.color),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.inventory),
+            )
+            .execution_options(populate_existing=True)
+        )
+
+    @staticmethod
+    def load_cart_for_checkout(session: Session, cart_id: int) -> Cart | None:
+        return session.scalar(
+            select(Cart)
+            .where(Cart.id == cart_id)
+            .options(
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.product)
+                .selectinload(Product.images),
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.product)
+                .selectinload(Product.category),
+                selectinload(Cart.items)
+                .selectinload(CartItem.variant)
+                .selectinload(ProductVariant.color),
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+    @staticmethod
+    def find_cart_item(
+        session: Session,
+        cart_id: int,
+        item_id: int,
+        *,
+        lock: bool = False,
+    ) -> CartItem | None:
+        stmt = select(CartItem).where(CartItem.cart_id == cart_id, CartItem.id == item_id)
+        if lock:
+            stmt = stmt.with_for_update()
+        return session.scalar(stmt)
+
+    @staticmethod
+    def find_cart_item_by_variant(
+        session: Session,
+        cart_id: int,
+        variant_id: int,
+        *,
+        lock: bool = False,
+    ) -> CartItem | None:
+        stmt = select(CartItem).where(
+            CartItem.cart_id == cart_id,
+            CartItem.variant_id == variant_id,
+        )
+        if lock:
+            stmt = stmt.with_for_update()
+        return session.scalar(stmt)
+
+    @staticmethod
+    def find_variant_by_id(
+        session: Session,
+        variant_id: int,
+        *,
+        lock: bool = False,
+        include_product_images: bool = False,
+    ) -> ProductVariant | None:
+        options = [
+            selectinload(ProductVariant.product),
+            selectinload(ProductVariant.color),
+            selectinload(ProductVariant.inventory),
+        ]
+        if include_product_images:
+            options.append(
+                selectinload(ProductVariant.product).selectinload(Product.images)
+            )
+        stmt = (
+            select(ProductVariant)
+            .where(ProductVariant.id == variant_id)
+            .options(*options)
+        )
+        if lock:
+            stmt = stmt.with_for_update()
+        return session.scalar(stmt)
+
+    @staticmethod
+    def find_inventory(
+        session: Session,
+        variant_id: int,
+        *,
+        lock: bool = False,
+    ) -> Inventory | None:
+        stmt = select(Inventory).where(Inventory.variant_id == variant_id)
+        if lock:
+            stmt = stmt.with_for_update()
+        return session.scalar(stmt)
+
+    @staticmethod
+    def find_variant(
+        session: Session,
+        product_id: str,
+        color_name: str,
+        size: str,
+        *,
+        lock: bool = False,
+    ) -> ProductVariant | None:
+        stmt = (
+            select(ProductVariant)
+            .join(Product)
+            .join(Color)
+            .where(
+                Product.catalog_key == product_id,
+                Product.is_active.is_(True),
+                ProductVariant.is_active.is_(True),
+                Color.name == color_name,
+                ProductVariant.size == size,
+            )
+            .options(
+                selectinload(ProductVariant.product),
+                selectinload(ProductVariant.color),
+                selectinload(ProductVariant.inventory),
+            )
+        )
+        if lock:
+            stmt = stmt.with_for_update()
+        return session.scalar(stmt)
+
+    @staticmethod
+    def order_by_idempotency_key(
+        session: Session,
+        user_id: int,
+        idempotency_key: str,
+    ) -> Order | None:
+        return session.scalar(
+            select(Order)
+            .where(
+                Order.user_id == user_id,
+                Order.idempotency_key == idempotency_key,
+            )
+            .options(
+                selectinload(Order.items).selectinload(OrderItem.variant).selectinload(ProductVariant.color),
+                selectinload(Order.items).selectinload(OrderItem.variant).selectinload(ProductVariant.product),
+            )
+        )
+
+    @staticmethod
+    def order_for_user(
+        session: Session,
+        user_id: int,
+        order_number: str,
+    ) -> Order | None:
+        return session.scalar(
+            select(Order)
+            .where(Order.order_number == order_number, Order.user_id == user_id)
+            .options(
+                selectinload(Order.items).selectinload(OrderItem.variant).selectinload(ProductVariant.color),
+                selectinload(Order.items).selectinload(OrderItem.variant).selectinload(ProductVariant.product),
+            )
+        )
+
+    @staticmethod
+    def orders_for_user(session: Session, user_id: int) -> list[Order]:
+        return session.scalars(
+            select(Order)
+            .where(Order.user_id == user_id)
+            .order_by(Order.created_at.desc(), Order.id.desc())
+            .options(
+                selectinload(Order.items).selectinload(OrderItem.variant).selectinload(ProductVariant.color),
+                selectinload(Order.items).selectinload(OrderItem.variant).selectinload(ProductVariant.product),
+            )
+        ).all()
+
+    @staticmethod
+    def session_user_id(session: Session, raw_token: str | None) -> int | None:
+        if not raw_token:
+            return None
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        return session.scalar(
+            select(UserSession.user_id).where(
+                UserSession.session_token_hash == token_hash,
+                UserSession.revoked_at.is_(None),
+                UserSession.expires_at > datetime.now(UTC),
+            )
+        )
+
+
+__all__ = [
+    "DatabaseConfigurationError",
+    "DatabaseService",
+    "database_is_ready",
+    "get_engine",
+    "get_session",
+    "get_session_factory",
+    "initialize_schema",
+    "product_payload",
+]

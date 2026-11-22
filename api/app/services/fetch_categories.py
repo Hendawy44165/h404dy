@@ -1,10 +1,12 @@
 from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from ..models.fetch_categories import (
     FetchCategoriesResponse,
     FetchCategoryResponse,
 )
-from .database import DatabaseService
+from .database import DatabaseConfigurationError, DatabaseService
 
 
 class CategoryDatabaseError(Exception):
@@ -13,9 +15,9 @@ class CategoryDatabaseError(Exception):
 
 class CategoryService:
     @staticmethod
-    def fetch_categories() -> FetchCategoriesResponse:
+    def fetch_categories(session: Session) -> FetchCategoriesResponse:
         try:
-            rows = DatabaseService.fetch_categories()
+            rows = DatabaseService.fetch_categories(session)
             items = [
                 FetchCategoryResponse(
                     name=row["name"],
@@ -23,13 +25,18 @@ class CategoryService:
                 )
                 for row in rows
             ]
-        except (KeyError, TypeError, ValidationError, NotImplementedError) as error:
-            raise CategoryDatabaseError from error
-        except Exception as error:
+        except (
+            KeyError,
+            TypeError,
+            ValidationError,
+            DatabaseConfigurationError,
+            SQLAlchemyError,
+        ) as error:
             raise CategoryDatabaseError from error
 
         unique_items: dict[str, FetchCategoryResponse] = {}
         for item in items:
             unique_items.setdefault(item.slug, item)
 
-        return FetchCategoriesResponse(items=unique_items.values())
+        sorted_items = sorted(unique_items.values(), key=lambda item: item.slug)
+        return FetchCategoriesResponse(items=sorted_items)

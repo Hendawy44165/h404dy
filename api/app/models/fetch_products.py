@@ -21,7 +21,6 @@ class FetchProductsRequest(FetchProductsModel):
     page_number: int = Field(ge=1)
 
 
-#! this doesn't match the store.dbml schema
 class FetchProductResponse(FetchProductsModel):
     id: str
     slug: str
