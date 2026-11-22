@@ -1,0 +1,13 @@
+:root {
+  color-scheme: light;
+  --paper: #fbf9f6;
+  --paper-dark: #f0ede8;
+  --ink: #171715;
+  --muted: #77736d;
+  --line: #e4e0da;
+  --clay: #994624;
+  --clay-soft: #f1e7e1;
+  --night: #111111;
+  --font-arabic: Arial, "Noto Sans Arabic", system-ui, sans-serif;
+  --font-brand: Arial, system-ui, sans-serif;
+}
