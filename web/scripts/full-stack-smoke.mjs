@@ -65,22 +65,33 @@ const { response: quantityResponse, body: updatedCart } = await request(
 assert.equal(quantityResponse.status, 200)
 assert.equal(updatedCart.totalItems, 2)
 
+const checkoutKey = `full-stack-smoke-${Date.now()}`
+const checkoutInput = {
+  delivery: {
+    fullName: 'H404DY Integration Test',
+    phone: '01012345678',
+    governorate: 'القاهرة',
+    address: 'عنوان اختبار التكامل، القاهرة',
+    notes: '',
+  },
+  paymentMethod: 'cod',
+}
 const { response: checkoutResponse, body: order } = await request('/api/v1/checkout', {
   method: 'POST',
-  body: JSON.stringify({
-    delivery: {
-      fullName: 'H404DY Integration Test',
-      phone: '01012345678',
-      governorate: 'القاهرة',
-      address: 'عنوان اختبار التكامل، القاهرة',
-      notes: '',
-    },
-    paymentMethod: 'cod',
-  }),
+  headers: { 'Idempotency-Key': checkoutKey },
+  body: JSON.stringify(checkoutInput),
 })
 assert.equal(checkoutResponse.status, 200, 'COD checkout should complete')
 assert.equal(order.status, 'confirmed')
 assert.equal(order.total, line.unitPrice * 2, 'order total should use the server cart price')
+
+const { response: replayResponse, body: replayedOrder } = await request('/api/v1/checkout', {
+  method: 'POST',
+  headers: { 'Idempotency-Key': checkoutKey },
+  body: JSON.stringify(checkoutInput),
+})
+assert.equal(replayResponse.status, 200, 'a retry with the same key should return the existing order')
+assert.equal(replayedOrder.id, order.id)
 
 const { response: orderResponse, body: storedOrder } = await request(
   `/api/v1/orders/${encodeURIComponent(order.id)}`,

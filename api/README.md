@@ -1,46 +1,59 @@
 # H404DY API
 
-FastAPI serves the storefront API at `/api/v1`. The current demo reads products
-from `seed/catalog.json`; anonymous carts and demo orders are held in API
-process memory and keyed by an `HttpOnly` `h4_cart` cookie. Keep this single
-process for local demos. A restart loses active carts and orders, and this
-storage is not suitable for multi-worker or production use.
+FastAPI serves the storefront API at `/api/v1`. PostgreSQL is the source of
+truth for catalog, inventory, guest carts, and orders. Normal API requests never
+read `seed/catalog.json`; importing it is an explicit, opt-in development task.
 
 ## Local setup
 
-Requires Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.12+, [uv](https://docs.astral.sh/uv/), and PostgreSQL.
+Create a local database, copy `.env.example` to `.env`, then set `DATABASE_URL`
+to that database. The application has no implicit database URL or JSON fallback.
 
 From `api/`:
 
 ```sh
 uv sync
-uv run uvicorn app.main:app --reload
+uv run --env-file .env python -m app.cli init-db
+APP_ENV=development ALLOW_DEMO_SEED=1 uv run --env-file .env python -m app.cli seed
+APP_ENV=development uv run --env-file .env uvicorn app.main:app --reload
 ```
 
-The API listens at `http://127.0.0.1:8000`; interactive OpenAPI docs are at
-`/docs`.
+`init-db` creates the tables from the SQLAlchemy models. `seed` upserts the
+checked-in development catalog into normalized category, product, image, color,
+variant, and inventory rows. Seeding refuses to run unless both opt-in
+environment variables are set. Keep those variables out of production.
+
+The API listens at `http://127.0.0.1:8000`; OpenAPI docs are at `/docs`, and
+`/health` returns `503` unless PostgreSQL is reachable.
 
 ## Storefront API
 
-- `GET /api/v1/products` — catalog list, search, filters, sorting, pagination.
-- `GET /api/v1/products/{slug}` — product details and inventory by variant.
-- `GET /api/v1/cart` — read the cookie-associated cart.
-- `POST /api/v1/cart/items` — add an in-stock product variant.
-- `PATCH /api/v1/cart/items/{itemKey}` — update quantity.
-- `DELETE /api/v1/cart/items/{itemKey}` — remove a cart line.
-- `POST /api/v1/checkout` — create a demo order using COD or pending-payment state.
-- `GET /api/v1/orders/{orderId}` — read the demo order status.
+- `GET /api/v1/fetch-categories` and `GET /api/v1/fetch-products` — legacy
+  category contracts backed by PostgreSQL.
+- `GET /api/v1/products` and `GET /api/v1/products/{slug}` — catalog and detail.
+- `GET /api/v1/cart`, `POST /api/v1/cart/items`,
+  `PATCH /api/v1/cart/items/{itemKey}`, and
+  `DELETE /api/v1/cart/items/{itemKey}` — persisted guest cart.
+- `POST /api/v1/checkout` — transactional cash-on-delivery order creation and
+  inventory decrement.
+- `GET /api/v1/orders` and `GET /api/v1/orders/{orderId}` — current guest
+  session's persisted order history and detail.
 
 Product listing supports `q`, repeated `size` and `colorName`, `material`,
 `inStock`, `minPrice`, `maxPrice`, `sort=price-asc|price-desc`, `limit`, and
-`offset`. Responses use `{items, totalCount, nextOffset}`. Prices and stock
-are read from the checked-in demo catalog; checkout re-reads current price and
-stock before creating an order.
+`offset`. Responses use `{items, totalCount, nextOffset}`. Prices and stock are
+read from PostgreSQL; checkout locks and rechecks inventory and current prices
+inside one database transaction.
 
-The cart cookie is host-only, `HttpOnly`, `SameSite=Lax`, and path `/`. The API
-does not yet integrate authentication, durable order/cart storage, atomic
-inventory reservation, cancellation, or Paymob. The Paymob choice only creates
-a pending-payment demo order and is not a successful payment.
+The host-only `h4_cart` cookie is `HttpOnly`, `SameSite=Lax`, and contains a
+random token. PostgreSQL stores only its hash. Cart/order ownership is scoped
+to that guest session. The cookie is marked `Secure` outside the development,
+local, and test environments.
+
+Only cash on delivery is enabled. Paymob is intentionally rejected by the API
+and omitted from checkout until its current protocol and server configuration
+are verified. No pending/success-shaped payment order is created.
 
 ## Validation
 
@@ -48,7 +61,6 @@ a pending-payment demo order and is not a successful payment.
 uv run pytest -q
 ```
 
-For the browser-facing integration test, start this API and the Next.js app,
-then run `npm run test:integration` from `web/`. That test sends the full
-catalog → cart → COD checkout → order lookup journey through the same-origin
-Next.js proxy.
+The automated API suite uses a fresh isolated SQLite database and exercises the
+same ORM and service paths; it is not a substitute for the PostgreSQL live
+acceptance run described in `../specs/features/p0-storefront-db/validation.md`.

@@ -1,44 +1,31 @@
 import json
 import os
+import re
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from app.models import Product
+from .models.entities import (
+    Category,
+    Color,
+    Inventory,
+    Product,
+    ProductImage,
+    ProductVariant,
+)
 
 CATALOG_FILE = Path(__file__).resolve().parent.parent / "seed" / "catalog.json"
 SEED_ALLOWED_ENVIRONMENTS = {"development", "local", "test"}
 
-SEED_TO_MODEL = {
-    "id": "id",
-    "slug": "slug",
-    "nameEn": "name_en",
-    "nameAr": "name_ar",
-    "descriptionAr": "description_ar",
-    "price": "price",
-    "originalPrice": "original_price",
-    "colors": "colors",
-    "sizes": "sizes",
-    "category": "category",
-    "tags": "tags",
-    "featured": "featured",
-    "campaign": "campaign",
-    "badge": "badge",
-    "image": "image",
-    "imageAlt": "image_alt",
-    "gallery": "gallery",
-    "fitProfile": "fit_profile",
-    "recommendedSize": "recommended_size",
-    "measurementGuide": "measurement_guide",
-    "inventoryByColor": "inventory_by_color",
-    "details": "details",
-}
 
-
-def load_seed_records() -> list[dict]:
+def load_seed_records() -> list[dict[str, Any]]:
     with CATALOG_FILE.open(encoding="utf-8") as seed_file:
-        return json.load(seed_file)
+        records = json.load(seed_file)
+    if not isinstance(records, list) or not all(isinstance(record, dict) for record in records):
+        raise ValueError(f"Catalog seed must contain a JSON array of records: {CATALOG_FILE}")
+    return records
 
 
 def ensure_demo_seed_allowed(
@@ -58,20 +45,121 @@ def ensure_demo_seed_allowed(
         )
 
 
+def _slug(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+
+
+def _upsert_color(session: Session, value: dict[str, str]) -> Color:
+    color = session.scalar(select(Color).where(Color.name == value["name"]))
+    if color is None:
+        color = Color(name=value["name"], name_ar=value["nameAr"])
+        session.add(color)
+    color.name_ar = value["nameAr"]
+    color.hex_code = value.get("hex")
+    color.background = value.get("bg")
+    session.flush()
+    return color
+
+
+def _upsert_product(session: Session, record: dict[str, Any]) -> None:
+    category_name = record["category"]
+    category = session.scalar(select(Category).where(Category.name == category_name))
+    if category is None:
+        category = Category(name=category_name, slug=_slug(category_name))
+        session.add(category)
+        session.flush()
+
+    product = session.scalar(
+        select(Product)
+        .where(Product.catalog_key == record["id"])
+        .options(
+            selectinload(Product.variants).selectinload(ProductVariant.color),
+            selectinload(Product.variants).selectinload(ProductVariant.inventory),
+            selectinload(Product.images),
+        )
+    )
+    if product is None:
+        product = Product(catalog_key=record["id"], category=category)
+        session.add(product)
+    product.category = category
+    product.name = record["nameEn"]
+    product.name_en = record["nameEn"]
+    product.name_ar = record["nameAr"]
+    product.slug = record["slug"]
+    product.description = record.get("descriptionAr")
+    product.fabric = record.get("details", {}).get("fabric")
+    product.is_active = True
+    product.tags = record.get("tags", [])
+    product.featured = bool(record.get("featured", False))
+    product.campaign = bool(record.get("campaign", False))
+    product.badge = record.get("badge")
+    product.image_alt = record.get("imageAlt", record["nameEn"])
+    product.gallery = record.get("gallery", [record["image"]])
+    product.fit_profile = record.get("fitProfile")
+    product.recommended_size = record.get("recommendedSize")
+    product.measurement_guide = record.get("measurementGuide")
+    product.details = record.get("details", {})
+    session.flush()
+
+    existing_images = {image.sort_order: image for image in product.images}
+    for sort_order, image_url in enumerate(product.gallery):
+        image = existing_images.pop(sort_order, None)
+        if image is None:
+            product.images.append(ProductImage(image_url=image_url, sort_order=sort_order))
+        else:
+            image.image_url = image_url
+    for stale_image in existing_images.values():
+        product.images.remove(stale_image)
+
+    existing_variants = {
+        (variant.color.name, variant.size): variant
+        for variant in product.variants
+    }
+    active_keys: set[tuple[str, str]] = set()
+    sort_order = 0
+    for color_data in record.get("colors", []):
+        color = _upsert_color(session, color_data)
+        for size in record.get("sizes", []):
+            key = (color.name, size)
+            active_keys.add(key)
+            variant = existing_variants.get(key)
+            if variant is None:
+                variant = ProductVariant(
+                    product=product,
+                    color=color,
+                    size=size,
+                    sku=f"{record['id']}-{_slug(color.name)}-{_slug(size)}",
+                    price=record["price"],
+                    original_price=record["originalPrice"],
+                    sort_order=sort_order,
+                )
+                session.add(variant)
+                session.flush()
+                variant.inventory = Inventory(
+                    quantity_on_hand=int(record.get("inventoryByColor", {}).get(color.name, {}).get(size, 0))
+                )
+            else:
+                variant.color = color
+                variant.price = record["price"]
+                variant.original_price = record["originalPrice"]
+                variant.is_active = True
+                variant.sort_order = sort_order
+                if variant.inventory is None:
+                    variant.inventory = Inventory()
+                variant.inventory.quantity_on_hand = int(
+                    record.get("inventoryByColor", {}).get(color.name, {}).get(size, 0)
+                )
+            sort_order += 1
+
+    for key, variant in existing_variants.items():
+        if key not in active_keys:
+            variant.is_active = False
+
+
 def seed_catalog(session: Session) -> int:
     ensure_demo_seed_allowed()
     records = load_seed_records()
     with session.begin():
         for record in records:
-            values = {
-                model_field: record[seed_field]
-                for seed_field, model_field in SEED_TO_MODEL.items()
-                if seed_field in record
-            }
-            product = session.scalar(select(Product).where(Product.id == values["id"]))
-            if product is None:
-                session.add(Product(**values))
-            else:
-                for field, value in values.items():
-                    setattr(product, field, value)
+            _upsert_product(session, record)
     return len(records)

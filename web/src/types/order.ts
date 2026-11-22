@@ -1,6 +1,6 @@
 import type { CartItem } from './cart'
 
-export type PaymentMethod = 'cod' | 'paymob'
+export type PaymentMethod = 'cod'
 
 export interface DeliveryDetails {
   fullName: string
@@ -12,9 +12,9 @@ export interface DeliveryDetails {
 
 export interface Order {
   id: string
-  status: 'confirmed' | 'pending_payment'
+  status: 'confirmed'
   paymentMethod: PaymentMethod
-  paymentStatus: 'pending' | 'cod'
+  paymentStatus: 'cod'
   delivery: DeliveryDetails
   items: CartItem[]
   subtotal: number

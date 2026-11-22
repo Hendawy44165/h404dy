@@ -3,11 +3,11 @@
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Check, CreditCard, Truck } from 'lucide-react'
+import { Check, Truck } from 'lucide-react'
 import { placeOrder } from '@/services/orders'
 import { useAppDispatch, useAppSelector } from '@/lib/hooks'
 import { cartLoaded } from '@/lib/features/cartSlice'
-import type { DeliveryDetails, PaymentMethod } from '@/types/order'
+import type { DeliveryDetails } from '@/types/order'
 
 const governorates = ['القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'الشرقية', 'القليوبية', 'البحر الأحمر', 'أسوان']
 
@@ -15,7 +15,7 @@ export default function CheckoutView() {
   const router = useRouter()
   const dispatch = useAppDispatch()
   const { cart, status } = useAppSelector((state) => state.cart)
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod')
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [delivery, setDelivery] = useState<DeliveryDetails>({
@@ -31,10 +31,12 @@ export default function CheckoutView() {
     if (!cart?.items.length) return
     setSubmitting(true)
     setError('')
+    const requestKey = idempotencyKey ?? crypto.randomUUID()
+    setIdempotencyKey(requestKey)
     try {
-      const order = await placeOrder({ delivery, paymentMethod })
+      const order = await placeOrder({ delivery, paymentMethod: 'cod' }, requestKey)
       dispatch(cartLoaded({ items: [], totalItems: 0, subtotal: 0 }))
-      sessionStorage.setItem(`h4-order-${order.id}`, JSON.stringify(order))
+      setIdempotencyKey(null)
       router.push(`/orders/${encodeURIComponent(order.id)}`)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'تعذر إتمام الطلب. حاول مرة أخرى.')
@@ -94,15 +96,10 @@ export default function CheckoutView() {
           <section>
             <h2>طريقة الدفع</h2>
             <div className="payment-options">
-              <label className={paymentMethod === 'cod' ? 'payment-option selected' : 'payment-option'}>
-                <input type="radio" name="payment" value="cod" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} />
+              <label className="payment-option selected">
+                <input type="radio" name="payment" value="cod" checked readOnly />
                 <Truck size={20} />
                 <span><strong>الدفع عند الاستلام</strong><small>ادفع نقداً عند وصول الطلب</small></span>
-              </label>
-              <label className={paymentMethod === 'paymob' ? 'payment-option selected' : 'payment-option'}>
-                <input type="radio" name="payment" value="paymob" checked={paymentMethod === 'paymob'} onChange={() => setPaymentMethod('paymob')} />
-                <CreditCard size={20} />
-                <span><strong>الدفع الإلكتروني</strong><small>تجربة دفع Paymob تجريبية</small></span>
               </label>
             </div>
           </section>

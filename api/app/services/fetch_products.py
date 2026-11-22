@@ -1,5 +1,7 @@
 from typing import Any
 
+from sqlalchemy.orm import Session
+
 from ..models.fetch_products import (
     FetchProductResponse,
     FetchProductsResponse,
@@ -17,14 +19,15 @@ class CategoryNotFoundError(Exception):
 class ProductService:
     @staticmethod
     def fetch_products_page_by_category(
+        session: Session,
         category: str,
         page_number: int,
     ) -> FetchProductsResponse | NoItemsFoundResponse:
-        if not DatabaseService.category_exists(category):
+        if not DatabaseService.category_exists(session, category):
             raise CategoryNotFoundError
 
-        #! this uses the wrong schema
         products = DatabaseService.fetch_products_by_category(
+            session,
             category,
             offset=(page_number - 1) * PRODUCTS_PER_PAGE,
             limit=PRODUCTS_PER_PAGE,

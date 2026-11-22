@@ -1,0 +1,243 @@
+Table users {
+  id bigint [pk, increment]
+
+  account_type varchar(20) [not null, default: 'guest',
+    note: 'guest or registered']
+
+  email varchar(255) [unique,
+    note: 'NULL for guest identities']
+
+  password_hash varchar(255)
+  full_name varchar(150)
+  phone varchar(30)
+
+  role varchar(20) [not null, default: 'customer',
+    note: 'customer or admin']
+
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  Note: 'Guest identities can be converted into registered accounts while retaining the same user ID. Registered accounts require email and password_hash.'
+}
+Table sessions {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+
+  session_token_hash varchar(64) [not null, unique,
+    note: 'Hash of a cryptographically random token; never store the raw token']
+
+  created_at timestamptz [not null]
+  last_seen_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz
+
+  indexes {
+    user_id
+    expires_at
+  }
+
+  Note: 'Connects a browser session to a guest or registered identity. The raw session token belongs in a secure browser cookie.'
+}
+
+Table categories {
+  id bigint [pk, increment]
+  name varchar(100) [not null, unique]
+  slug varchar(120) [not null, unique]
+}
+
+Table products {
+  id bigint [pk, increment]
+  catalog_key varchar(100) [not null, unique,
+    note: 'Stable public API identifier from the catalog seed']
+  category_id bigint [not null]
+  name varchar(200) [not null]
+  name_en varchar(200) [not null]
+  name_ar varchar(200) [not null]
+  slug varchar(220) [not null, unique]
+  description text
+  fabric text
+  is_active boolean [not null, default: true]
+  tags json [not null]
+  featured boolean [not null, default: false]
+  campaign boolean [not null, default: false]
+  badge varchar(100)
+  image_alt text [not null]
+  gallery json [not null]
+  fit_profile varchar(30)
+  recommended_size varchar(30)
+  measurement_guide json
+  details json [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table product_images {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  color_id bigint
+  image_url text [not null]
+  sort_order integer [not null, default: 0]
+}
+
+Table product_variants {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  sku varchar(100) [not null, unique]
+  size varchar(30) [not null]
+  color_id bigint [not null]
+  price decimal(12,2) [not null]
+  original_price decimal(12,2) [not null]
+  is_active boolean [not null, default: true]
+  sort_order integer [not null, default: 0]
+
+  indexes {
+    (product_id, size, color_id) [unique]
+  }
+
+  Note: 'price must be nonnegative and original_price must be greater than or equal to price'
+}
+
+Table inventory {
+  variant_id bigint [pk]
+  quantity_on_hand integer [not null, default: 0,
+    note: 'Must be greater than or equal to zero']
+  updated_at timestamptz [not null]
+}
+
+Table carts {
+  id bigint [pk, increment]
+  user_id bigint [not null, unique]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table cart_items {
+  id bigint [pk, increment]
+  cart_id bigint [not null]
+  variant_id bigint [not null]
+  quantity integer [not null, note: 'Must be greater than zero']
+
+  indexes {
+    (cart_id, variant_id) [unique]
+  }
+}
+
+Table orders {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  order_number varchar(50) [not null, unique]
+  idempotency_key varchar(100) [not null, unique]
+  payment_method varchar(30) [not null]
+
+  // Customer information snapshot
+  customer_name varchar(150) [not null]
+  customer_email varchar(255) [not null]
+  customer_phone varchar(30) [not null]
+
+  // Shipping address snapshot
+  shipping_address text [not null]
+  shipping_city varchar(100) [not null]
+  shipping_country varchar(100) [not null]
+  shipping_notes text [not null, default: '']
+
+  subtotal decimal(12,2) [not null]
+  shipping_fee decimal(12,2) [not null, default: 0]
+  total decimal(12,2) [not null]
+  payment_status varchar(30) [not null, default: 'pending']
+
+  status varchar(30) [not null, default: 'pending',
+    note: 'pending, confirmed, processing, shipped, delivered, cancelled']
+
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table order_items {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  product_id bigint [not null]
+  variant_id bigint [not null]
+
+  // Historical snapshots
+  product_name varchar(200) [not null]
+  product_name_ar varchar(200) [not null]
+  product_slug varchar(220) [not null]
+  product_image text [not null]
+  image_alt text [not null]
+  sku varchar(100) [not null]
+  size varchar(30) [not null]
+  color_id bigint [not null]
+  fabric text
+
+  quantity integer [not null]
+  unit_price decimal(12,2) [not null]
+}
+
+Table payments {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  provider varchar(50) [not null]
+  provider_transaction_id varchar(255)
+  idempotency_key varchar(255) [not null, unique]
+
+  amount decimal(12,2) [not null]
+  status varchar(30) [not null, default: 'pending',
+    note: 'pending, successful, failed, refunded']
+
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  indexes {
+    (provider, provider_transaction_id) [unique]
+  }
+}
+
+Table payment_events {
+  id bigint [pk, increment]
+  payment_id bigint [not null]
+  provider_event_id varchar(255) [not null, unique]
+  event_type varchar(100) [not null]
+  processed_at timestamptz
+  created_at timestamptz [not null]
+}
+
+Table colors {
+  id bigint [pk, increment]
+  name varchar(50) [not null, unique]
+  hex_code varchar(7)
+  name_ar varchar(100) [not null]
+  background varchar(120)
+}
+
+// ==========================================
+// RELATIONSHIPS
+// ==========================================
+
+// Identity and sessions
+Ref: sessions.user_id > users.id
+
+// Catalog
+Ref: products.category_id > categories.id
+Ref: product_images.product_id > products.id
+Ref: product_variants.product_id > products.id
+Ref: inventory.variant_id - product_variants.id
+
+// Carts
+Ref: carts.user_id > users.id
+Ref: cart_items.cart_id > carts.id
+Ref: cart_items.variant_id > product_variants.id
+
+// Orders
+Ref: orders.user_id > users.id
+Ref: order_items.order_id > orders.id
+Ref: order_items.product_id > products.id
+Ref: order_items.variant_id > product_variants.id
+
+// Payments
+Ref: payments.order_id > orders.id
+Ref: payment_events.payment_id > payments.id
+
+// Colors
+Ref: product_variants.color_id > colors.id
+Ref: product_images.color_id > colors.id
+Ref: order_items.color_id > colors.id

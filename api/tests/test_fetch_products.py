@@ -1,18 +1,10 @@
 from unittest.mock import Mock
 
 import pytest
-from fastapi.testclient import TestClient
 
-from api.app.main import app
 from api.app.models.fetch_products import FetchProductResponse, FetchProductsResponse, NoItemsFoundResponse
 from api.app.services.database import DatabaseService
 from api.app.services.fetch_products import CategoryNotFoundError, ProductService, PRODUCTS_PER_PAGE
-
-
-@pytest.fixture
-def client():
-    with TestClient(app) as test_client:
-        yield test_client
 
 
 def product_data() -> dict:
@@ -57,7 +49,8 @@ def test_endpoint_calls_product_service_and_returns_no_items_schema(monkeypatch,
         "message": "No items found",
         "pageNumber": 3,
     }
-    service_mock.assert_called_once_with("Accessories", 3)
+    assert service_mock.call_count == 1
+    assert service_mock.call_args.args[1:] == ("Accessories", 3)
 
 
 def test_endpoint_returns_exact_product_schema_including_stock_and_images(monkeypatch, client):
@@ -101,13 +94,15 @@ def test_endpoint_uses_generic_error_for_unknown_category(monkeypatch, client):
 
 
 def test_service_calls_database_with_category_and_page_offset(monkeypatch):
+    session = Mock()
     monkeypatch.setattr(DatabaseService, "category_exists", Mock(return_value=True))
     fetch_mock = Mock(return_value=[product_data()])
     monkeypatch.setattr(DatabaseService, "fetch_products_by_category", fetch_mock)
 
-    response = ProductService.fetch_products_page_by_category("Accessories", 3)
+    response = ProductService.fetch_products_page_by_category(session, "Accessories", 3)
 
     fetch_mock.assert_called_once_with(
+        session,
         "Accessories",
         offset=(3 - 1) * PRODUCTS_PER_PAGE,
         limit=PRODUCTS_PER_PAGE,
@@ -120,21 +115,23 @@ def test_service_calls_database_with_category_and_page_offset(monkeypatch):
 
 
 def test_service_does_not_query_products_for_missing_category(monkeypatch):
+    session = Mock()
     monkeypatch.setattr(DatabaseService, "category_exists", Mock(return_value=False))
     fetch_mock = Mock()
     monkeypatch.setattr(DatabaseService, "fetch_products_by_category", fetch_mock)
 
     with pytest.raises(CategoryNotFoundError):
-        ProductService.fetch_products_page_by_category("Unknown", 1)
+        ProductService.fetch_products_page_by_category(session, "Unknown", 1)
 
     fetch_mock.assert_not_called()
 
 
 def test_service_returns_no_items_schema_for_empty_page(monkeypatch):
+    session = Mock()
     monkeypatch.setattr(DatabaseService, "category_exists", Mock(return_value=True))
     monkeypatch.setattr(DatabaseService, "fetch_products_by_category", Mock(return_value=[]))
 
-    response = ProductService.fetch_products_page_by_category("Accessories", 4)
+    response = ProductService.fetch_products_page_by_category(session, "Accessories", 4)
 
     assert response.model_dump(by_alias=True) == {
         "status": "no_items_found",
@@ -143,12 +140,12 @@ def test_service_returns_no_items_schema_for_empty_page(monkeypatch):
     }
 
 
-def test_seeded_category_endpoint_accepts_camel_case_catalog_records(client):
-    categories = client.get("/api/v1/fetch-categories")
+def test_seeded_category_endpoint_accepts_camel_case_catalog_records(seeded_client):
+    categories = seeded_client.get("/api/v1/fetch-categories")
     assert categories.status_code == 200
     category_slug = categories.json()["items"][0]["slug"]
 
-    response = client.get(
+    response = seeded_client.get(
         "/api/v1/fetch-products",
         params={"category": category_slug, "pageNumber": 1},
     )
