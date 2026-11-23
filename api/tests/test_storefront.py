@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from api.app.main import app
-from api.app.models.entities import Color, Inventory, Product, ProductVariant
+from api.app.database.entities import Color, Inventory, Product, ProductVariant
 
 
 def _available_variant(product: dict) -> tuple[str, str]:
@@ -85,16 +85,8 @@ def test_catalog_cart_checkout_and_order_persist_in_the_database(seeded_client):
 
 def test_cart_rejects_an_out_of_stock_variant_without_adding_it(seeded_client):
     listing = seeded_client.get("/api/v1/products", params={"limit": 24}).json()
-    product = next(
-        item
-        for item in listing["items"]
-        if any(quantity == 0 for sizes in item["inventoryByColor"].values() for quantity in sizes.values())
-    )
-    color, sizes = next(
-        (color, sizes)
-        for color, sizes in product["inventoryByColor"].items()
-        if any(quantity == 0 for quantity in sizes.values())
-    )
+    product = next(item for item in listing["items"] if any(quantity == 0 for sizes in item["inventoryByColor"].values() for quantity in sizes.values()))
+    color, sizes = next((color, sizes) for color, sizes in product["inventoryByColor"].items() if any(quantity == 0 for quantity in sizes.values()))
     size = next(size for size, quantity in sizes.items() if quantity == 0)
     response = seeded_client.post(
         "/api/v1/cart/items",
@@ -134,9 +126,7 @@ def test_catalog_search_variant_filters_and_price_sort_use_database_values(seede
         "/api/v1/products",
         params={"sort": "price-asc", "limit": 24},
     ).json()["items"]
-    assert [item["price"] for item in all_products] == sorted(
-        item["price"] for item in all_products
-    )
+    assert [item["price"] for item in all_products] == sorted(item["price"] for item in all_products)
 
 
 def test_checkout_uses_current_database_price_and_revalidates_inventory(
@@ -186,9 +176,7 @@ def test_checkout_uses_current_database_price_and_revalidates_inventory(
     assert checkout.status_code == 200
     assert checkout.json()["total"] == original_price + 125
 
-    next_product = seeded_client.get(
-        f"/api/v1/products/{product['slug']}"
-    ).json()
+    next_product = seeded_client.get(f"/api/v1/products/{product['slug']}").json()
     next_color, next_size = _available_variant(next_product)
     added_again = seeded_client.post(
         "/api/v1/cart/items",

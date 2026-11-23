@@ -7,7 +7,7 @@ from ..models.fetch_products import (
     FetchProductsResponse,
     NoItemsFoundResponse,
 )
-from .database import DatabaseService
+from ..database.database import H404dyDB
 
 PRODUCTS_PER_PAGE = 8
 
@@ -23,10 +23,10 @@ class ProductService:
         category: str,
         page_number: int,
     ) -> FetchProductsResponse | NoItemsFoundResponse:
-        if not DatabaseService.category_exists(session, category):
+        if not H404dyDB.category_exists(session, category):
             raise CategoryNotFoundError
 
-        products = DatabaseService.fetch_products_by_category(
+        products = H404dyDB.fetch_products_by_category(
             session,
             category,
             offset=(page_number - 1) * PRODUCTS_PER_PAGE,
@@ -46,8 +46,10 @@ class ProductService:
         if inventory_by_color is None:
             raise ValueError("Product inventory is missing")
         in_stock = any(quantity > 0 for sizes in inventory_by_color.values() for quantity in sizes.values())
-        return FetchProductResponse.model_validate({
-            **product,
-            "inStock": in_stock,
-            "outOfStock": not in_stock,
-        })
+        return FetchProductResponse.model_validate(
+            {
+                **product,
+                "inStock": in_stock,
+                "outOfStock": not in_stock,
+            }
+        )

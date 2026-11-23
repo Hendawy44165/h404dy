@@ -5,9 +5,9 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from api.app.main import app
-from api.app.models.entities import Base
+from api.app.database.entities import Base
 from api.app.seed import seed_catalog
-from api.app.services.database import get_session
+from api.app.database.database import get_session
 
 
 @pytest.fixture

@@ -6,7 +6,7 @@ from ..models.fetch_categories import (
     FetchCategoriesResponse,
     FetchCategoryResponse,
 )
-from .database import DatabaseConfigurationError, DatabaseService
+from ..database.database import DatabaseConfigurationError, H404dyDB
 
 
 class CategoryDatabaseError(Exception):
@@ -17,7 +17,7 @@ class CategoryService:
     @staticmethod
     def fetch_categories(session: Session) -> FetchCategoriesResponse:
         try:
-            rows = DatabaseService.fetch_categories(session)
+            rows = H404dyDB.fetch_categories(session)
             items = [
                 FetchCategoryResponse(
                     name=row["name"],

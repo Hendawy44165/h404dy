@@ -6,7 +6,7 @@ from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Re
 from sqlalchemy.orm import Session
 
 from ..models.storefront import CartItemInput, CheckoutInput, ProductQuery, QuantityInput
-from ..services.database import get_session
+from ..database.database import get_session
 from ..services.storefront import StorefrontError, StorefrontService
 
 router = APIRouter()

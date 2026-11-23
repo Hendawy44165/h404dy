@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload, sessionmaker
 
 from ..config import get_database_url
-from ..models.entities import (
+from .entities import (
     Base,
     Cart,
     CartItem,
@@ -109,9 +109,7 @@ def product_payload(product: Product) -> dict[str, Any]:
         )
         if variant.size not in sizes:
             sizes.append(variant.size)
-        inventory_by_color.setdefault(color.name, {})[variant.size] = (
-            variant.inventory.quantity_on_hand if variant.inventory else 0
-        )
+        inventory_by_color.setdefault(color.name, {})[variant.size] = variant.inventory.quantity_on_hand if variant.inventory else 0
 
     image_rows = sorted(product.images, key=lambda image: image.sort_order)
     gallery = [image.image_url for image in image_rows] or list(product.gallery or [])
@@ -144,26 +142,15 @@ def product_payload(product: Product) -> dict[str, Any]:
     }
 
 
-class DatabaseService:
+class H404dyDB:
     @staticmethod
     def fetch_categories(session: Session) -> list[dict[str, str]]:
-        rows = session.execute(
-            select(Category.name, Category.slug)
-            .join(Product, Product.category_id == Category.id)
-            .where(Product.is_active.is_(True))
-            .distinct()
-            .order_by(Category.slug)
-        ).all()
+        rows = session.execute(select(Category.name, Category.slug).join(Product, Product.category_id == Category.id).where(Product.is_active.is_(True)).distinct().order_by(Category.slug)).all()
         return [{"name": name, "slug": slug} for name, slug in rows]
 
     @staticmethod
     def category_exists(session: Session, category: str) -> bool:
-        return session.scalar(
-            select(Category.id)
-            .join(Product, Product.category_id == Category.id)
-            .where(Category.slug == category, Product.is_active.is_(True))
-            .limit(1)
-        ) is not None
+        return session.scalar(select(Category.id).join(Product, Product.category_id == Category.id).where(Category.slug == category, Product.is_active.is_(True)).limit(1)) is not None
 
     @staticmethod
     def fetch_products_by_category(
@@ -173,15 +160,7 @@ class DatabaseService:
         offset: int,
         limit: int,
     ) -> list[dict[str, Any]]:
-        products = session.scalars(
-            select(Product)
-            .join(Category, Product.category_id == Category.id)
-            .where(Category.slug == category, Product.is_active.is_(True))
-            .options(*_product_options())
-            .order_by(Product.id)
-            .offset(offset)
-            .limit(limit)
-        ).all()
+        products = session.scalars(select(Product).join(Category, Product.category_id == Category.id).where(Category.slug == category, Product.is_active.is_(True)).options(*_product_options()).order_by(Product.id).offset(offset).limit(limit)).all()
         return [product_payload(product) for product in products]
 
     @staticmethod
@@ -205,14 +184,16 @@ class DatabaseService:
         query = q.strip()
         if query:
             pattern = f"%{query}%"
-            stmt = stmt.where(or_(
-                Product.name_ar.ilike(pattern),
-                Product.name_en.ilike(pattern),
-                Product.description.ilike(pattern),
-                Product.fabric.ilike(pattern),
-                Category.name.ilike(pattern),
-                cast(Product.tags, Text).ilike(pattern),
-            ))
+            stmt = stmt.where(
+                or_(
+                    Product.name_ar.ilike(pattern),
+                    Product.name_en.ilike(pattern),
+                    Product.description.ilike(pattern),
+                    Product.fabric.ilike(pattern),
+                    Category.name.ilike(pattern),
+                    cast(Product.tags, Text).ilike(pattern),
+                )
+            )
         if material.strip():
             stmt = stmt.where(Product.fabric.ilike(f"%{material.strip()}%"))
         if featured is not None:
@@ -240,18 +221,27 @@ class DatabaseService:
             stmt = stmt.where(variant_filter.exists())
 
         if in_stock is False:
-            stock_exists = select(Inventory.variant_id).join(ProductVariant).where(
-                ProductVariant.product_id == Product.id,
-                ProductVariant.is_active.is_(True),
-                Inventory.quantity_on_hand > 0,
-            ).exists()
+            stock_exists = (
+                select(Inventory.variant_id)
+                .join(ProductVariant)
+                .where(
+                    ProductVariant.product_id == Product.id,
+                    ProductVariant.is_active.is_(True),
+                    Inventory.quantity_on_hand > 0,
+                )
+                .exists()
+            )
             stmt = stmt.where(~stock_exists)
         count = session.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
         if sort in {"price-asc", "price-desc"}:
-            lowest_price = select(func.min(ProductVariant.price)).where(
-                ProductVariant.product_id == Product.id,
-                ProductVariant.is_active.is_(True),
-            ).scalar_subquery()
+            lowest_price = (
+                select(func.min(ProductVariant.price))
+                .where(
+                    ProductVariant.product_id == Product.id,
+                    ProductVariant.is_active.is_(True),
+                )
+                .scalar_subquery()
+            )
             stmt = stmt.order_by(
                 lowest_price.desc() if sort == "price-desc" else lowest_price.asc(),
                 Product.id.asc(),
@@ -259,27 +249,17 @@ class DatabaseService:
         else:
             stmt = stmt.order_by(Product.id)
 
-        products = session.scalars(
-            stmt.options(*_product_options()).offset(offset).limit(limit)
-        ).all()
+        products = session.scalars(stmt.options(*_product_options()).offset(offset).limit(limit)).all()
         return [product_payload(product) for product in products], count
 
     @staticmethod
     def fetch_product_by_slug(session: Session, slug: str) -> dict[str, Any] | None:
-        product = session.scalar(
-            select(Product)
-            .where(Product.slug == slug, Product.is_active.is_(True))
-            .options(*_product_options())
-        )
+        product = session.scalar(select(Product).where(Product.slug == slug, Product.is_active.is_(True)).options(*_product_options()))
         return product_payload(product) if product else None
 
     @staticmethod
     def fetch_product_by_id(session: Session, product_id: str) -> dict[str, Any] | None:
-        product = session.scalar(
-            select(Product)
-            .where(Product.catalog_key == product_id, Product.is_active.is_(True))
-            .options(*_product_options())
-        )
+        product = session.scalar(select(Product).where(Product.catalog_key == product_id, Product.is_active.is_(True)).options(*_product_options()))
         return product_payload(product) if product else None
 
     @staticmethod
@@ -319,15 +299,7 @@ class DatabaseService:
             return token, cart
 
         user_session.last_seen_at = datetime.now(UTC)
-        cart = session.scalar(
-            select(Cart)
-            .where(Cart.user_id == user_session.user_id)
-            .options(
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.product)
-            )
-        )
+        cart = session.scalar(select(Cart).where(Cart.user_id == user_session.user_id).options(selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product)))
         if cart is None:
             cart = Cart(user_id=user_session.user_id)
             session.add(cart)
@@ -340,24 +312,10 @@ class DatabaseService:
             select(Cart)
             .where(Cart.id == cart_id)
             .options(
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.product)
-                .selectinload(Product.category),
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.product)
-                .selectinload(Product.images),
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.product)
-                .selectinload(Product.variants)
-                .selectinload(ProductVariant.color),
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.product)
-                .selectinload(Product.variants)
-                .selectinload(ProductVariant.inventory),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product).selectinload(Product.category),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product).selectinload(Product.images),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product).selectinload(Product.variants).selectinload(ProductVariant.color),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product).selectinload(Product.variants).selectinload(ProductVariant.inventory),
                 selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.color),
                 selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.inventory),
             )
@@ -370,17 +328,9 @@ class DatabaseService:
             select(Cart)
             .where(Cart.id == cart_id)
             .options(
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.product)
-                .selectinload(Product.images),
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.product)
-                .selectinload(Product.category),
-                selectinload(Cart.items)
-                .selectinload(CartItem.variant)
-                .selectinload(ProductVariant.color),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product).selectinload(Product.images),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product).selectinload(Product.category),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.color),
             )
             .with_for_update()
             .execution_options(populate_existing=True)
@@ -429,14 +379,8 @@ class DatabaseService:
             selectinload(ProductVariant.inventory),
         ]
         if include_product_images:
-            options.append(
-                selectinload(ProductVariant.product).selectinload(Product.images)
-            )
-        stmt = (
-            select(ProductVariant)
-            .where(ProductVariant.id == variant_id)
-            .options(*options)
-        )
+            options.append(selectinload(ProductVariant.product).selectinload(Product.images))
+        stmt = select(ProductVariant).where(ProductVariant.id == variant_id).options(*options)
         if lock:
             stmt = stmt.with_for_update()
         return session.scalar(stmt)
@@ -544,7 +488,7 @@ class DatabaseService:
 
 __all__ = [
     "DatabaseConfigurationError",
-    "DatabaseService",
+    "H404dyDB",
     "database_is_ready",
     "get_engine",
     "get_session",

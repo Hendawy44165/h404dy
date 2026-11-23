@@ -1,4 +1,4 @@
-from .entities import (
+from ..database.entities import (
     Base,
     Cart,
     CartItem,

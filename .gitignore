@@ -8,4 +8,7 @@ specs/features/*
 !specs/features/p0-storefront-db/validation.md
 .prettierrc
 .agent/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+.docker/

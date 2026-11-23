@@ -56,7 +56,7 @@ flowchart LR
 - Add SQLAlchemy 2.x and a PostgreSQL driver; align `uv.lock`.
 - Add ORM models for the entities in `store.dbml`; make any required seed/API
   columns explicit in both ORM and DBML.
-- Replace file-backed `DatabaseService` with session-scoped PostgreSQL
+- Replace file-backed `H404dyDB` with session-scoped PostgreSQL
   operations; do not retain runtime file fallbacks.
 - Add explicit database bootstrap/health checks and ensure `.env` is loaded
   through documented commands rather than hidden defaults.
