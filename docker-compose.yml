@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: h4o4dy-postgres
+    restart: "no"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: h4o4dy
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./.docker/postgres/data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d h4o4dy"]
+      interval: 1s
+      timeout: 2s
+      retries: 30

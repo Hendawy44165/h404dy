@@ -1,0 +1,51 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "FastAPI / Uvicorn: debug",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["app.main:app", "--host", "127.0.0.1", "--port", "8000"],
+            "cwd": "${workspaceFolder}/api",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "preLaunchTask": "docker-postgres-start",
+            "postDebugTask": "docker-postgres-stop"
+        },
+        {
+            "name": "Next.js: server debug",
+            "type": "node",
+            "request": "launch",
+            "program": "${workspaceFolder}/web/node_modules/next/dist/bin/next",
+            "args": ["dev", "--port", "3000"],
+            "runtimeArgs": ["--inspect"],
+            "cwd": "${workspaceFolder}/web",
+            "console": "integratedTerminal",
+            "skipFiles": ["<node_internals>/**"],
+            "serverReadyAction": {
+                "pattern": "- Local:.+(https?://.+)",
+                "action": "startDebugging",
+                "name": "Brave: client debug"
+            }
+        },
+        {
+            "name": "Brave: client debug",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:3000",
+            "webRoot": "${workspaceFolder}/web",
+            "runtimeExecutable": "/snap/bin/brave",
+            "runtimeArgs": ["--remote-debugging-port=9222"],
+            "userDataDir": "${workspaceFolder}/.vscode/brave-debug-profile"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Full app: Next + FastAPI + Brave",
+            "configurations": ["FastAPI / Uvicorn: debug", "Next.js: server debug"],
+            "preLaunchTask": "docker-postgres-start",
+            "stopAll": true
+        }
+    ]
+}
