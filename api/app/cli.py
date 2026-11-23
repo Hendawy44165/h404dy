@@ -1,8 +1,8 @@
 import argparse
 
-from .models.entities import Base
+from .database.entities import Base
 from .seed import seed_catalog
-from .services.database import get_engine, get_session_factory, initialize_schema
+from .database.database import get_engine, get_session_factory, initialize_schema
 
 
 def main() -> None:

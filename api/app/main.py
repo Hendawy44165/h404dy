@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .router.router import router
 from .seed import seed_catalog
-from .services.database import (
+from .database.database import (
     DatabaseConfigurationError,
     database_is_ready,
     get_session_factory,

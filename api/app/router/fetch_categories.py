@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from ..services.database import get_session
+from ..database.database import get_session
 from ..models.fetch_categories import (
     FetchCategoriesErrorResponse,
     FetchCategoriesResponse,
@@ -30,7 +30,5 @@ def fetch_categories_endpoint(
     except CategoryDatabaseError:
         return JSONResponse(
             status_code=503,
-            content=FetchCategoriesErrorResponse(
-                detail="Unable to fetch categories"
-            ).model_dump(),
+            content=FetchCategoriesErrorResponse(detail="Unable to fetch categories").model_dump(),
         )

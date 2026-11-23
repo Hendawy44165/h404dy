@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from api.app.models.entities import (
+from api.app.database.entities import (
     Cart,
     CartItem,
     Category,
@@ -19,8 +19,8 @@ from api.app.models.entities import (
     UserSession,
 )
 from api.app.seed import seed_catalog
-from api.app.services.database import (
-    DatabaseService,
+from api.app.database.database import (
+    H404dyDB,
     get_session,
     get_session_factory,
     initialize_schema,
@@ -29,7 +29,7 @@ from api.app.services.database import (
 
 def test_get_session_generator_lifecycle(session_factory, monkeypatch):
     """Verify get_session yields an active session and closes it cleanly upon exit."""
-    monkeypatch.setattr("api.app.services.database.get_session_factory", lambda: session_factory)
+    monkeypatch.setattr("api.app.database.database.get_session_factory", lambda: session_factory)
     gen = get_session()
     session = next(gen)
     assert isinstance(session, Session)
@@ -54,14 +54,14 @@ def test_database_service_categories(session_factory):
     """Verify category listing and existence queries against active products."""
     with session_factory() as session:
         seed_catalog(session)
-        categories = DatabaseService.fetch_categories(session)
+        categories = H404dyDB.fetch_categories(session)
         assert len(categories) > 0
         assert all("name" in cat and "slug" in cat for cat in categories)
 
         # First seeded category exists
         first_slug = categories[0]["slug"]
-        assert DatabaseService.category_exists(session, first_slug) is True
-        assert DatabaseService.category_exists(session, "non-existent-category") is False
+        assert H404dyDB.category_exists(session, first_slug) is True
+        assert H404dyDB.category_exists(session, "non-existent-category") is False
 
 
 def test_database_service_catalog_search_and_filters(session_factory):
@@ -70,28 +70,28 @@ def test_database_service_catalog_search_and_filters(session_factory):
         seed_catalog(session)
 
         # Arabic keyword search
-        arabic_results, ar_count = DatabaseService.fetch_catalog(session, q="هودي")
+        arabic_results, ar_count = H404dyDB.fetch_catalog(session, q="هودي")
         assert ar_count > 0
         assert len(arabic_results) > 0
 
         # English keyword search
-        eng_results, en_count = DatabaseService.fetch_catalog(session, q="hoodie")
+        eng_results, en_count = H404dyDB.fetch_catalog(session, q="hoodie")
         assert en_count > 0
 
         # Filtering by size
-        size_results, size_count = DatabaseService.fetch_catalog(session, size=["L"])
+        size_results, size_count = H404dyDB.fetch_catalog(session, size=["L"])
         assert size_count > 0
         for prod in size_results:
             assert "L" in prod["sizes"]
 
         # Filtering by in_stock
-        in_stock_results, in_stock_count = DatabaseService.fetch_catalog(session, in_stock=True)
+        in_stock_results, in_stock_count = H404dyDB.fetch_catalog(session, in_stock=True)
         assert in_stock_count > 0
         assert all(prod["inStock"] is True for prod in in_stock_results)
 
         # Price sorting: ascending and descending
-        asc_results, _ = DatabaseService.fetch_catalog(session, sort="price-asc", limit=10)
-        desc_results, _ = DatabaseService.fetch_catalog(session, sort="price-desc", limit=10)
+        asc_results, _ = H404dyDB.fetch_catalog(session, sort="price-asc", limit=10)
+        desc_results, _ = H404dyDB.fetch_catalog(session, sort="price-desc", limit=10)
         assert asc_results[0]["price"] <= asc_results[-1]["price"]
         assert desc_results[0]["price"] >= desc_results[-1]["price"]
 
@@ -100,68 +100,68 @@ def test_database_service_product_lookup(session_factory):
     """Verify product retrieval by slug and by catalog key."""
     with session_factory() as session:
         seed_catalog(session)
-        products, _ = DatabaseService.fetch_catalog(session, limit=1)
+        products, _ = H404dyDB.fetch_catalog(session, limit=1)
         target = products[0]
 
-        by_slug = DatabaseService.fetch_product_by_slug(session, target["slug"])
+        by_slug = H404dyDB.fetch_product_by_slug(session, target["slug"])
         assert by_slug is not None
         assert by_slug["id"] == target["id"]
         assert by_slug["slug"] == target["slug"]
 
-        by_id = DatabaseService.fetch_product_by_id(session, target["id"])
+        by_id = H404dyDB.fetch_product_by_id(session, target["id"])
         assert by_id is not None
         assert by_id["slug"] == target["slug"]
 
-        assert DatabaseService.fetch_product_by_slug(session, "unknown-slug") is None
-        assert DatabaseService.fetch_product_by_id(session, "unknown-id") is None
+        assert H404dyDB.fetch_product_by_slug(session, "unknown-slug") is None
+        assert H404dyDB.fetch_product_by_id(session, "unknown-id") is None
 
 
 def test_database_service_guest_session_and_cart_lifecycle(session_factory):
     """Verify guest user session creation, session token lookup, and cart retrieval."""
     with session_factory() as session:
         # Create a new guest session and cart
-        token, cart = DatabaseService.resolve_guest_cart(session, None)
+        token, cart = H404dyDB.resolve_guest_cart(session, None)
         session.commit()
         assert token is not None
         assert cart.id is not None
 
         # Re-resolve with existing token retrieves the same cart
-        same_token, same_cart = DatabaseService.resolve_guest_cart(session, token)
+        same_token, same_cart = H404dyDB.resolve_guest_cart(session, token)
         assert same_token == token
         assert same_cart.id == cart.id
 
         # Verify session_user_id helper
-        user_id = DatabaseService.session_user_id(session, token)
+        user_id = H404dyDB.session_user_id(session, token)
         assert user_id == cart.user_id
-        assert DatabaseService.session_user_id(session, "invalid-token") is None
-        assert DatabaseService.session_user_id(session, None) is None
+        assert H404dyDB.session_user_id(session, "invalid-token") is None
+        assert H404dyDB.session_user_id(session, None) is None
 
         # Verify load_cart
-        loaded = DatabaseService.load_cart(session, cart.id)
+        loaded = H404dyDB.load_cart(session, cart.id)
         assert loaded is not None
         assert loaded.id == cart.id
-        assert DatabaseService.load_cart(session, 999999) is None
+        assert H404dyDB.load_cart(session, 999999) is None
 
 
 def test_database_service_variant_and_inventory_queries(session_factory):
     """Verify variant lookup by attributes, ID, and corresponding inventory."""
     with session_factory() as session:
         seed_catalog(session)
-        products, _ = DatabaseService.fetch_catalog(session, limit=1)
+        products, _ = H404dyDB.fetch_catalog(session, limit=1)
         product = products[0]
         color_name = product["colors"][0]["name"]
         size = product["sizes"][0]
 
-        variant = DatabaseService.find_variant(session, product["id"], color_name, size)
+        variant = H404dyDB.find_variant(session, product["id"], color_name, size)
         assert variant is not None
         assert variant.size == size
         assert variant.color.name == color_name
 
-        by_id = DatabaseService.find_variant_by_id(session, variant.id, include_product_images=True)
+        by_id = H404dyDB.find_variant_by_id(session, variant.id, include_product_images=True)
         assert by_id is not None
         assert by_id.id == variant.id
 
-        inv = DatabaseService.find_inventory(session, variant.id)
+        inv = H404dyDB.find_inventory(session, variant.id)
         assert inv is not None
         assert inv.variant_id == variant.id
 
@@ -191,17 +191,17 @@ def test_database_service_orders_and_idempotency(session_factory):
         session.add(order)
         session.commit()
 
-        by_idemp = DatabaseService.order_by_idempotency_key(session, user.id, "idemp-key-12345")
+        by_idemp = H404dyDB.order_by_idempotency_key(session, user.id, "idemp-key-12345")
         assert by_idemp is not None
         assert by_idemp.order_number == "H4-TEST-001"
 
-        assert DatabaseService.order_by_idempotency_key(session, user.id, "nonexistent-key") is None
+        assert H404dyDB.order_by_idempotency_key(session, user.id, "nonexistent-key") is None
 
-        by_num = DatabaseService.order_for_user(session, user.id, "H4-TEST-001")
+        by_num = H404dyDB.order_for_user(session, user.id, "H4-TEST-001")
         assert by_num is not None
         assert by_num.id == order.id
 
-        user_orders = DatabaseService.orders_for_user(session, user.id)
+        user_orders = H404dyDB.orders_for_user(session, user.id)
         assert len(user_orders) == 1
         assert user_orders[0].id == order.id
 

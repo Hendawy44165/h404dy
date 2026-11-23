@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from .models.entities import (
+from .database.entities import (
     Category,
     Color,
     Inventory,
@@ -32,29 +32,16 @@ def ensure_demo_seed_allowed(
     environment: str | None = None,
     allow_demo_seed: str | None = None,
 ) -> None:
-    current_environment = (
-        environment if environment is not None else os.getenv("APP_ENV", "")
-    ).strip().lower()
-    explicit_opt_in = (
-        allow_demo_seed if allow_demo_seed is not None else os.getenv("ALLOW_DEMO_SEED", "")
-    ).strip().lower()
+    current_environment = (environment if environment is not None else os.getenv("APP_ENV", "")).strip().lower()
+    explicit_opt_in = (allow_demo_seed if allow_demo_seed is not None else os.getenv("ALLOW_DEMO_SEED", "")).strip().lower()
     if current_environment not in SEED_ALLOWED_ENVIRONMENTS:
-        raise RuntimeError(
-            "Demo seeding is allowed only in APP_ENV=development, local, or test "
-            "with ALLOW_DEMO_SEED=1."
-        )
+        raise RuntimeError("Demo seeding is allowed only in APP_ENV=development, local, or test " "with ALLOW_DEMO_SEED=1.")
     if current_environment == "development":
         if explicit_opt_in in {"0", "false", "no"}:
-            raise RuntimeError(
-                "Demo seeding is allowed only in APP_ENV=development, local, or test "
-                "with ALLOW_DEMO_SEED=1."
-            )
+            raise RuntimeError("Demo seeding is allowed only in APP_ENV=development, local, or test " "with ALLOW_DEMO_SEED=1.")
         return
     if explicit_opt_in != "1":
-        raise RuntimeError(
-            "Demo seeding is allowed only in APP_ENV=development, local, or test "
-            "with ALLOW_DEMO_SEED=1."
-        )
+        raise RuntimeError("Demo seeding is allowed only in APP_ENV=development, local, or test " "with ALLOW_DEMO_SEED=1.")
 
 
 def _slug(value: str) -> str:
@@ -123,10 +110,7 @@ def _upsert_product(session: Session, record: dict[str, Any]) -> None:
     for stale_image in existing_images.values():
         product.images.remove(stale_image)
 
-    existing_variants = {
-        (variant.color.name, variant.size): variant
-        for variant in product.variants
-    }
+    existing_variants = {(variant.color.name, variant.size): variant for variant in product.variants}
     active_keys: set[tuple[str, str]] = set()
     sort_order = 0
     for color_data in record.get("colors", []):
@@ -147,9 +131,7 @@ def _upsert_product(session: Session, record: dict[str, Any]) -> None:
                 )
                 session.add(variant)
                 session.flush()
-                variant.inventory = Inventory(
-                    quantity_on_hand=int(record.get("inventoryByColor", {}).get(color.name, {}).get(size, 0))
-                )
+                variant.inventory = Inventory(quantity_on_hand=int(record.get("inventoryByColor", {}).get(color.name, {}).get(size, 0)))
             else:
                 variant.color = color
                 variant.price = record["price"]
@@ -158,9 +140,7 @@ def _upsert_product(session: Session, record: dict[str, Any]) -> None:
                 variant.sort_order = sort_order
                 if variant.inventory is None:
                     variant.inventory = Inventory()
-                variant.inventory.quantity_on_hand = int(
-                    record.get("inventoryByColor", {}).get(color.name, {}).get(size, 0)
-                )
+                variant.inventory.quantity_on_hand = int(record.get("inventoryByColor", {}).get(color.name, {}).get(size, 0))
             sort_order += 1
 
     for key, variant in existing_variants.items():

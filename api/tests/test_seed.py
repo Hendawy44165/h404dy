@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import func, select
 
-from api.app.models.entities import Category, Inventory, Product, ProductVariant
+from api.app.database.entities import Category, Inventory, Product, ProductVariant
 from api.app.seed import ensure_demo_seed_allowed, load_seed_records, seed_catalog
 
 

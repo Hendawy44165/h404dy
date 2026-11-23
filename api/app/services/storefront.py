@@ -5,7 +5,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from ..models.entities import (
+from ..database.entities import (
     Cart,
     CartItem,
     Inventory,
@@ -14,7 +14,7 @@ from ..models.entities import (
     ProductVariant,
 )
 from ..models.storefront import CartItemInput, CheckoutInput, ProductQuery, QuantityInput
-from .database import DatabaseService, product_payload
+from ..database.database import H404dyDB, product_payload
 
 
 class StorefrontError(Exception):
@@ -42,13 +42,13 @@ class StorefrontService:
     def list_products(session: Session, query: ProductQuery) -> dict[str, Any]:
         values = query.model_dump()
         values["color_names"] = values.pop("color_name")
-        records, total = DatabaseService.fetch_catalog(session, **values)
+        records, total = H404dyDB.fetch_catalog(session, **values)
         next_offset = query.offset + query.limit if query.offset + query.limit < total else None
         return {"items": records, "totalCount": total, "nextOffset": next_offset}
 
     @staticmethod
     def get_product(session: Session, slug: str) -> dict[str, Any]:
-        product = DatabaseService.fetch_product_by_slug(session, slug)
+        product = H404dyDB.fetch_product_by_slug(session, slug)
         if product is None:
             raise StorefrontNotFound("المنتج غير موجود")
         return product
@@ -93,8 +93,8 @@ class StorefrontService:
 
     @staticmethod
     def _resolve_cart(session: Session, token: str | None) -> tuple[str, Cart]:
-        token, cart = DatabaseService.resolve_guest_cart(session, token)
-        loaded_cart = DatabaseService.load_cart(session, cart.id)
+        token, cart = H404dyDB.resolve_guest_cart(session, token)
+        loaded_cart = H404dyDB.load_cart(session, cart.id)
         if loaded_cart is None:
             raise RuntimeError("The guest cart could not be loaded after it was resolved")
         return token, loaded_cart
@@ -114,7 +114,7 @@ class StorefrontService:
     ) -> tuple[str, dict[str, Any]]:
         with session.begin():
             resolved_token, cart = StorefrontService._resolve_cart(session, token)
-            variant = DatabaseService.find_variant(
+            variant = H404dyDB.find_variant(
                 session,
                 item.product_id,
                 item.color_name,
@@ -123,8 +123,8 @@ class StorefrontService:
             )
             if variant is None:
                 raise StorefrontNotFound("اللون أو المقاس غير متوفر")
-            inventory = DatabaseService.find_inventory(session, variant.id, lock=True)
-            existing = DatabaseService.find_cart_item_by_variant(
+            inventory = H404dyDB.find_inventory(session, variant.id, lock=True)
+            existing = H404dyDB.find_cart_item_by_variant(
                 session,
                 cart.id,
                 variant.id,
@@ -138,7 +138,7 @@ class StorefrontService:
             else:
                 session.add(CartItem(cart_id=cart.id, variant_id=variant.id, quantity=item.quantity))
             session.flush()
-            refreshed_cart = DatabaseService.load_cart(session, cart.id)
+            refreshed_cart = H404dyDB.load_cart(session, cart.id)
             if refreshed_cart is None:
                 raise RuntimeError("The updated cart could not be reloaded")
             result = StorefrontService._cart_payload(refreshed_cart)
@@ -157,7 +157,7 @@ class StorefrontService:
                 item_id = int(item_key)
             except ValueError as error:
                 raise StorefrontNotFound("عنصر الحقيبة غير موجود") from error
-            line = DatabaseService.find_cart_item(
+            line = H404dyDB.find_cart_item(
                 session,
                 cart.id,
                 item_id,
@@ -165,13 +165,13 @@ class StorefrontService:
             )
             if line is None:
                 raise StorefrontNotFound("عنصر الحقيبة غير موجود")
-            variant = DatabaseService.find_variant_by_id(session, line.variant_id, lock=True)
-            inventory = DatabaseService.find_inventory(session, line.variant_id, lock=True)
+            variant = H404dyDB.find_variant_by_id(session, line.variant_id, lock=True)
+            inventory = H404dyDB.find_inventory(session, line.variant_id, lock=True)
             if variant is None or not variant.is_active or inventory is None or quantity.quantity > inventory.quantity_on_hand:
                 raise StockConflict("المقاس غير متوفر بالكمية المطلوبة")
             line.quantity = quantity.quantity
             session.flush()
-            refreshed_cart = DatabaseService.load_cart(session, cart.id)
+            refreshed_cart = H404dyDB.load_cart(session, cart.id)
             if refreshed_cart is None:
                 raise RuntimeError("The updated cart could not be reloaded")
             result = StorefrontService._cart_payload(refreshed_cart)
@@ -189,12 +189,12 @@ class StorefrontService:
                 item_id = int(item_key)
             except ValueError as error:
                 raise StorefrontNotFound("عنصر الحقيبة غير موجود") from error
-            line = DatabaseService.find_cart_item(session, cart.id, item_id, lock=True)
+            line = H404dyDB.find_cart_item(session, cart.id, item_id, lock=True)
             if line is None:
                 raise StorefrontNotFound("عنصر الحقيبة غير موجود")
             session.delete(line)
             session.flush()
-            refreshed_cart = DatabaseService.load_cart(session, cart.id)
+            refreshed_cart = H404dyDB.load_cart(session, cart.id)
             if refreshed_cart is None:
                 raise RuntimeError("The updated cart could not be reloaded")
             result = StorefrontService._cart_payload(refreshed_cart)
@@ -261,10 +261,8 @@ class StorefrontService:
 
         with session.begin():
             resolved_token, cart = StorefrontService._resolve_cart(session, token)
-            scoped_idempotency_key = hashlib.sha256(
-                f"{cart.user_id}:{idempotency_key}".encode("utf-8")
-            ).hexdigest()
-            existing_order = DatabaseService.order_by_idempotency_key(
+            scoped_idempotency_key = hashlib.sha256(f"{cart.user_id}:{idempotency_key}".encode("utf-8")).hexdigest()
+            existing_order = H404dyDB.order_by_idempotency_key(
                 session,
                 cart.user_id,
                 scoped_idempotency_key,
@@ -272,26 +270,20 @@ class StorefrontService:
             if existing_order is not None:
                 return resolved_token, StorefrontService._order_payload(existing_order)
 
-            cart = DatabaseService.load_cart_for_checkout(session, cart.id)
+            cart = H404dyDB.load_cart_for_checkout(session, cart.id)
             if cart is None or not cart.items:
                 raise EmptyCart("حقيبتك فارغة")
 
             locked_items: list[tuple[CartItem, ProductVariant, Inventory]] = []
             for line in sorted(cart.items, key=lambda item: item.variant_id):
-                variant = DatabaseService.find_variant_by_id(
+                variant = H404dyDB.find_variant_by_id(
                     session,
                     line.variant_id,
                     lock=True,
                     include_product_images=True,
                 )
-                inventory = DatabaseService.find_inventory(session, line.variant_id, lock=True)
-                if (
-                    variant is None
-                    or not variant.is_active
-                    or not variant.product.is_active
-                    or inventory is None
-                    or inventory.quantity_on_hand < line.quantity
-                ):
+                inventory = H404dyDB.find_inventory(session, line.variant_id, lock=True)
+                if variant is None or not variant.is_active or not variant.product.is_active or inventory is None or inventory.quantity_on_hand < line.quantity:
                     name = variant.product.name_ar if variant else "المنتج"
                     raise StockConflict(f"المقاس غير متوفر: {name}")
                 locked_items.append((line, variant, inventory))
@@ -352,18 +344,18 @@ class StorefrontService:
         token: str | None,
         order_number: str,
     ) -> dict[str, Any]:
-        user_id = DatabaseService.session_user_id(session, token)
+        user_id = H404dyDB.session_user_id(session, token)
         if user_id is None:
             raise StorefrontNotFound("الطلب غير موجود")
-        order = DatabaseService.order_for_user(session, user_id, order_number.upper())
+        order = H404dyDB.order_for_user(session, user_id, order_number.upper())
         if order is None:
             raise StorefrontNotFound("الطلب غير موجود")
         return StorefrontService._order_payload(order)
 
     @staticmethod
     def get_orders(session: Session, token: str | None) -> list[dict[str, Any]]:
-        user_id = DatabaseService.session_user_id(session, token)
+        user_id = H404dyDB.session_user_id(session, token)
         if user_id is None:
             return []
-        orders = DatabaseService.orders_for_user(session, user_id)
+        orders = H404dyDB.orders_for_user(session, user_id)
         return [StorefrontService._order_payload(order) for order in orders]

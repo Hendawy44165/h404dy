@@ -4,7 +4,7 @@ from api.app.models.fetch_categories import (
     FetchCategoriesResponse,
     FetchCategoryResponse,
 )
-from api.app.services.database import DatabaseConfigurationError, DatabaseService
+from api.app.database.database import DatabaseConfigurationError, H404dyDB
 from api.app.services.fetch_categories import (
     CategoryDatabaseError,
     CategoryService,
@@ -71,7 +71,7 @@ def test_service_delegates_to_database_and_deduplicates(monkeypatch):
             {"name": "Utility wear", "slug": "utility-wear"},
         ]
     )
-    monkeypatch.setattr(DatabaseService, "fetch_categories", fetch_mock)
+    monkeypatch.setattr(H404dyDB, "fetch_categories", fetch_mock)
 
     session = Mock()
     response = CategoryService.fetch_categories(session)
@@ -87,7 +87,7 @@ def test_service_delegates_to_database_and_deduplicates(monkeypatch):
 
 def test_service_maps_database_failure_to_domain_error(monkeypatch):
     monkeypatch.setattr(
-        DatabaseService,
+        H404dyDB,
         "fetch_categories",
         Mock(side_effect=DatabaseConfigurationError("DATABASE_URL is required")),
     )

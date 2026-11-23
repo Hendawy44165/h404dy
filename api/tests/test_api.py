@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from api.app.main import app
-from api.app.services.database import get_engine, get_session_factory
+from api.app.database.database import get_engine, get_session_factory
 
 
 def test_fetch_products_endpoint_validates_required_pagination_parameters(client):
@@ -110,7 +110,7 @@ def test_route_dependency_injects_live_session_and_persists_to_engine(monkeypatc
 
         # Query the database directly via a separate session from the engine
         from sqlalchemy import select
-        from api.app.models.entities import CartItem
+        from api.app.database.entities import CartItem
 
         with get_session_factory()() as direct_session:
             persisted_items = direct_session.scalars(select(CartItem)).all()
@@ -141,12 +141,12 @@ def test_health_endpoint_reports_connected_and_handles_disconnection(monkeypatch
 def test_database_error_during_route_execution_returns_503(monkeypatch, client):
     """Verify unexpected SQLAlchemy errors in route operations map cleanly to HTTP 503."""
     from sqlalchemy.exc import SQLAlchemyError
-    from api.app.services.database import DatabaseService
+    from api.app.database.database import H404dyDB
 
     def mock_fetch_catalog(*args, **kwargs):
         raise SQLAlchemyError("Simulated database connection loss")
 
-    monkeypatch.setattr(DatabaseService, "fetch_catalog", mock_fetch_catalog)
+    monkeypatch.setattr(H404dyDB, "fetch_catalog", mock_fetch_catalog)
 
     response = client.get("/api/v1/products")
     assert response.status_code == 503

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from ..services.database import get_session
+from ..database.database import get_session
 from ..models.fetch_products import (
     FetchProductsErrorResponse,
     FetchProductsRequest,

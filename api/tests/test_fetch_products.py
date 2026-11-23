@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import pytest
 
 from api.app.models.fetch_products import FetchProductResponse, FetchProductsResponse, NoItemsFoundResponse
-from api.app.services.database import DatabaseService
+from api.app.database.database import H404dyDB
 from api.app.services.fetch_products import CategoryNotFoundError, ProductService, PRODUCTS_PER_PAGE
 
 
@@ -95,9 +95,9 @@ def test_endpoint_uses_generic_error_for_unknown_category(monkeypatch, client):
 
 def test_service_calls_database_with_category_and_page_offset(monkeypatch):
     session = Mock()
-    monkeypatch.setattr(DatabaseService, "category_exists", Mock(return_value=True))
+    monkeypatch.setattr(H404dyDB, "category_exists", Mock(return_value=True))
     fetch_mock = Mock(return_value=[product_data()])
-    monkeypatch.setattr(DatabaseService, "fetch_products_by_category", fetch_mock)
+    monkeypatch.setattr(H404dyDB, "fetch_products_by_category", fetch_mock)
 
     response = ProductService.fetch_products_page_by_category(session, "Accessories", 3)
 
@@ -116,9 +116,9 @@ def test_service_calls_database_with_category_and_page_offset(monkeypatch):
 
 def test_service_does_not_query_products_for_missing_category(monkeypatch):
     session = Mock()
-    monkeypatch.setattr(DatabaseService, "category_exists", Mock(return_value=False))
+    monkeypatch.setattr(H404dyDB, "category_exists", Mock(return_value=False))
     fetch_mock = Mock()
-    monkeypatch.setattr(DatabaseService, "fetch_products_by_category", fetch_mock)
+    monkeypatch.setattr(H404dyDB, "fetch_products_by_category", fetch_mock)
 
     with pytest.raises(CategoryNotFoundError):
         ProductService.fetch_products_page_by_category(session, "Unknown", 1)
@@ -128,8 +128,8 @@ def test_service_does_not_query_products_for_missing_category(monkeypatch):
 
 def test_service_returns_no_items_schema_for_empty_page(monkeypatch):
     session = Mock()
-    monkeypatch.setattr(DatabaseService, "category_exists", Mock(return_value=True))
-    monkeypatch.setattr(DatabaseService, "fetch_products_by_category", Mock(return_value=[]))
+    monkeypatch.setattr(H404dyDB, "category_exists", Mock(return_value=True))
+    monkeypatch.setattr(H404dyDB, "fetch_products_by_category", Mock(return_value=[]))
 
     response = ProductService.fetch_products_page_by_category(session, "Accessories", 4)
 
