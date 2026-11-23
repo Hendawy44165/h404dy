@@ -37,8 +37,20 @@ def ensure_demo_seed_allowed(
     ).strip().lower()
     explicit_opt_in = (
         allow_demo_seed if allow_demo_seed is not None else os.getenv("ALLOW_DEMO_SEED", "")
-    )
-    if current_environment not in SEED_ALLOWED_ENVIRONMENTS or explicit_opt_in != "1":
+    ).strip().lower()
+    if current_environment not in SEED_ALLOWED_ENVIRONMENTS:
+        raise RuntimeError(
+            "Demo seeding is allowed only in APP_ENV=development, local, or test "
+            "with ALLOW_DEMO_SEED=1."
+        )
+    if current_environment == "development":
+        if explicit_opt_in in {"0", "false", "no"}:
+            raise RuntimeError(
+                "Demo seeding is allowed only in APP_ENV=development, local, or test "
+                "with ALLOW_DEMO_SEED=1."
+            )
+        return
+    if explicit_opt_in != "1":
         raise RuntimeError(
             "Demo seeding is allowed only in APP_ENV=development, local, or test "
             "with ALLOW_DEMO_SEED=1."

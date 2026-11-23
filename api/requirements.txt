@@ -2,3 +2,4 @@ fastapi
 pytest
 httpx2
 uvicorn
+dotenv
