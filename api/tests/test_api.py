@@ -75,3 +75,79 @@ def test_production_startup_initializes_schema_without_seeding(monkeypatch, tmp_
         get_session_factory.cache_clear()
         get_engine.cache_clear()
 
+
+def test_route_dependency_injects_live_session_and_persists_to_engine(monkeypatch, tmp_path):
+    """Verify route uses the injected get_session dependency and persists mutations to the engine."""
+    db_file = tmp_path / "live_injection.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file}")
+    monkeypatch.setenv("APP_ENV", "development")
+    get_session_factory.cache_clear()
+    get_engine.cache_clear()
+
+    try:
+        # Start client without any dependency overrides
+        with TestClient(app) as live_client:
+            # Fetch products to get a seeded product and variant
+            catalog_resp = live_client.get("/api/v1/products")
+            assert catalog_resp.status_code == 200
+            items = catalog_resp.json()["items"]
+            assert len(items) > 0
+            product = next(item for item in items if item["inStock"])
+            color_name = product["colors"][0]["name"]
+            size = product["sizes"][0]
+
+            # Add to cart via API endpoint
+            add_resp = live_client.post(
+                "/api/v1/cart/items",
+                json={
+                    "productId": product["id"],
+                    "colorName": color_name,
+                    "size": size,
+                    "quantity": 1,
+                },
+            )
+            assert add_resp.status_code == 200
+
+        # Query the database directly via a separate session from the engine
+        from sqlalchemy import select
+        from api.app.models.entities import CartItem
+
+        with get_session_factory()() as direct_session:
+            persisted_items = direct_session.scalars(select(CartItem)).all()
+            assert len(persisted_items) == 1
+            assert persisted_items[0].quantity == 1
+    finally:
+        get_session_factory.cache_clear()
+        get_engine.cache_clear()
+
+
+def test_health_endpoint_reports_connected_and_handles_disconnection(monkeypatch):
+    """Verify /health returns 200 when DB is ready and 503 when DB is unavailable."""
+    # Healthy case
+    monkeypatch.setattr("api.app.main.database_is_ready", lambda: True)
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok", "database": "connected"}
+
+    # Unhealthy case
+    monkeypatch.setattr("api.app.main.database_is_ready", lambda: False)
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 503
+        assert response.json() == {"detail": "Database unavailable"}
+
+
+def test_database_error_during_route_execution_returns_503(monkeypatch, client):
+    """Verify unexpected SQLAlchemy errors in route operations map cleanly to HTTP 503."""
+    from sqlalchemy.exc import SQLAlchemyError
+    from api.app.services.database import DatabaseService
+
+    def mock_fetch_catalog(*args, **kwargs):
+        raise SQLAlchemyError("Simulated database connection loss")
+
+    monkeypatch.setattr(DatabaseService, "fetch_catalog", mock_fetch_catalog)
+
+    response = client.get("/api/v1/products")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Database unavailable"}
