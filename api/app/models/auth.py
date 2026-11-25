@@ -7,6 +7,9 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from api.app.models.cart import CartSummary
+from api.app.models.order import OrderSummary
+
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -53,51 +56,6 @@ class UserResponse(BaseAuthModel):
     full_name: str | None = Field(default=None, alias="fullName")
     phone: str | None = None
     created_at: datetime | None = Field(default=None, alias="createdAt")
-
-
-# TODO explain
-class CartSummaryItem(BaseAuthModel):
-    variant_id: int = Field(alias="variantId")
-    product_name: str = Field(alias="productName")
-    size: str
-    color_name: str = Field(alias="colorName")
-    quantity: int
-    price: Decimal
-
-
-# TODO explain
-class CartSummary(BaseAuthModel):
-    id: int
-    user_id: int = Field(alias="userId")
-    total_items: int = Field(alias="totalItems")
-    items: list[CartSummaryItem] = Field(default_factory=list)
-
-
-# TODO explain
-class OrderSummaryItem(BaseAuthModel):
-    variant_id: int = Field(alias="variantId")
-    product_name: str = Field(alias="productName")
-    sku: str
-    size: str
-    color_name: str = Field(alias="colorName")
-    quantity: int
-    unit_price: Decimal = Field(alias="unitPrice")
-    subtotal: Decimal
-
-
-# TODO explain
-class OrderSummary(BaseAuthModel):
-    id: int
-    order_number: str = Field(alias="orderNumber")
-    status: str
-    payment_method: str = Field(alias="paymentMethod")
-    total_amount: Decimal = Field(alias="totalAmount")
-    customer_name: str = Field(alias="customerName")
-    customer_phone: str = Field(alias="customerPhone")
-    shipping_address: str = Field(alias="shippingAddress")
-    shipping_city: str = Field(alias="shippingCity")
-    created_at: datetime = Field(alias="createdAt")
-    items: list[OrderSummaryItem] = Field(default_factory=list)
 
 
 class AuthResponse(BaseAuthModel):
