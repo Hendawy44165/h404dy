@@ -14,7 +14,9 @@ from .database.entities import (
     Product,
     ProductImage,
     ProductVariant,
+    User,
 )
+from .services.security import hash_password
 
 CATALOG_FILE = Path(__file__).resolve().parent.parent / "seed" / "catalog.json"
 SEED_ALLOWED_ENVIRONMENTS = {"development", "local", "test"}
@@ -148,10 +150,27 @@ def _upsert_product(session: Session, record: dict[str, Any]) -> None:
             variant.is_active = False
 
 
+def seed_admin_user(session: Session, email: str = "admin@h4o4dy.store", password: str = "admin123456") -> User:
+    ensure_demo_seed_allowed()
+    admin = session.scalar(select(User).where(User.email == email))
+    if admin is None:
+        admin = User(
+            email=email,
+            password_hash=hash_password(password),
+            full_name="H404DY Admin",
+            role="admin",
+            account_type="registered",
+        )
+        session.add(admin)
+        session.flush()
+    return admin
+
+
 def seed_catalog(session: Session) -> int:
     ensure_demo_seed_allowed()
     records = load_seed_records()
     with session.begin():
         for record in records:
             _upsert_product(session, record)
+        seed_admin_user(session)
     return len(records)

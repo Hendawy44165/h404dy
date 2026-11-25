@@ -485,6 +485,130 @@ class H404dyDB:
             )
         )
 
+    @staticmethod
+    def find_user_by_id(session: Session, user_id: int) -> User | None:
+        return session.scalar(select(User).where(User.id == user_id))
+
+    @staticmethod
+    def find_user_by_email(session: Session, email: str) -> User | None:
+        return session.scalar(select(User).where(func.lower(User.email) == email.strip().lower()))
+
+    @staticmethod
+    def create_user(
+        session: Session,
+        *,
+        account_type: str = "guest",
+        role: str = "customer",
+        email: str | None = None,
+        password_hash: str | None = None,
+        full_name: str | None = None,
+        phone: str | None = None,
+    ) -> User:
+        user = User(
+            account_type=account_type,
+            role=role,
+            email=email.strip().lower() if email else None,
+            password_hash=password_hash,
+            full_name=full_name,
+            phone=phone,
+        )
+        session.add(user)
+        session.flush()
+        return user
+
+    @staticmethod
+    def create_session(
+        session: Session,
+        *,
+        user_id: int,
+        token_hash: str,
+        expires_at: datetime,
+    ) -> UserSession:
+        user_session = UserSession(
+            user_id=user_id,
+            session_token_hash=token_hash,
+            expires_at=expires_at,
+        )
+        session.add(user_session)
+        session.flush()
+        return user_session
+
+    @staticmethod
+    def find_valid_session(session: Session, token_hash: str) -> UserSession | None:
+        return session.scalar(
+            select(UserSession).where(
+                UserSession.session_token_hash == token_hash,
+                UserSession.revoked_at.is_(None),
+                UserSession.expires_at > datetime.now(UTC),
+            )
+        )
+
+    @staticmethod
+    def revoke_session(session: Session, token_hash: str) -> bool:
+        user_session = session.scalar(
+            select(UserSession).where(UserSession.session_token_hash == token_hash)
+        )
+        if user_session and user_session.revoked_at is None:
+            user_session.revoked_at = datetime.now(UTC)
+            session.flush()
+            return True
+        return False
+
+    @staticmethod
+    def get_or_create_user_cart(session: Session, user_id: int) -> Cart:
+        cart = session.scalar(
+            select(Cart)
+            .where(Cart.user_id == user_id)
+            .options(
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product).selectinload(Product.images),
+                selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.color),
+            )
+        )
+        if cart is None:
+            cart = Cart(user_id=user_id)
+            session.add(cart)
+            session.flush()
+        return cart
+
+    @staticmethod
+    def merge_guest_cart(
+        session: Session,
+        *,
+        guest_user_id: int,
+        target_user_id: int,
+    ) -> None:
+        """Merges items from a guest user's cart into the target user's cart and removes the guest cart."""
+        if guest_user_id == target_user_id:
+            return
+
+        guest_cart = session.scalar(
+            select(Cart)
+            .where(Cart.user_id == guest_user_id)
+            .options(selectinload(Cart.items))
+        )
+        if not guest_cart or not guest_cart.items:
+            return
+
+        target_cart = H404dyDB.get_or_create_user_cart(session, target_user_id)
+        target_items_by_variant = {item.variant_id: item for item in target_cart.items}
+
+        for g_item in guest_cart.items:
+            if g_item.variant_id in target_items_by_variant:
+                target_items_by_variant[g_item.variant_id].quantity += g_item.quantity
+            else:
+                new_item = CartItem(
+                    cart_id=target_cart.id,
+                    variant_id=g_item.variant_id,
+                    quantity=g_item.quantity,
+                )
+                session.add(new_item)
+
+        # Clear guest cart items first so cascade/orphan handling doesn't conflict
+        for item in list(guest_cart.items):
+            session.delete(item)
+        session.delete(guest_cart)
+        session.flush()
+
 
 __all__ = [
     "DatabaseConfigurationError",

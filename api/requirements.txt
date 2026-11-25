@@ -3,3 +3,6 @@ pytest
 httpx2
 uvicorn
 dotenv
+pwdlib[argon2]
+pyjwt
+pydantic-settings
