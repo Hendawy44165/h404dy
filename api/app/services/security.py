@@ -11,6 +11,7 @@ from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 
 from ..config import (
+    ALLOWED_SYMMETRIC_JWT_ALGORITHMS,
     get_access_token_expire_minutes,
     get_jwt_algorithm,
     get_jwt_secret,
@@ -74,8 +75,24 @@ def create_refresh_token(user_id: int) -> tuple[str, str, datetime]:
     return encoded, token_hash, expires
 
 
+def _verify_symmetric_jwt(token: str, algorithm: str) -> dict[str, Any]:
+    """Verify a JWT strictly on the symmetric HMAC path."""
+    if algorithm not in ALLOWED_SYMMETRIC_JWT_ALGORITHMS:
+        raise ValueError("Unsupported symmetric JWT algorithm")
+    return jwt.decode(token, get_jwt_secret(), algorithms=[algorithm])
+
+
 def decode_token(token: str) -> dict[str, Any] | None:
     try:
-        return jwt.decode(token, get_jwt_secret(), algorithms=[get_jwt_algorithm()])
-    except (jwt.PyJWTError, ValueError):
+        header = jwt.get_unverified_header(token)
+        header_alg = header.get("alg")
+        if not isinstance(header_alg, str) or header_alg.strip().lower() == "none":
+            return None
+
+        expected_alg = get_jwt_algorithm()
+        if header_alg != expected_alg or header_alg not in ALLOWED_SYMMETRIC_JWT_ALGORITHMS:
+            return None
+
+        return _verify_symmetric_jwt(token, expected_alg)
+    except (jwt.PyJWTError, ValueError, RuntimeError):
         return None

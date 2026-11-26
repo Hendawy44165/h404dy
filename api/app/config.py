@@ -1,5 +1,7 @@
 import os
 
+ALLOWED_SYMMETRIC_JWT_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
+
 
 def get_database_url() -> str:
     value = os.getenv("DATABASE_URL")
@@ -13,7 +15,13 @@ def get_jwt_secret() -> str:
 
 
 def get_jwt_algorithm() -> str:
-    return os.getenv("JWT_ALGORITHM")
+    value = os.getenv("JWT_ALGORITHM")
+    if not value:
+        raise RuntimeError("JWT_ALGORITHM is required")
+    algorithm = value.strip()
+    if algorithm.upper() not in ALLOWED_SYMMETRIC_JWT_ALGORITHMS:
+        raise RuntimeError(f"Unsupported JWT_ALGORITHM: {algorithm!r}")
+    return algorithm
 
 
 def get_access_token_expire_minutes() -> int:
