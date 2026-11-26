@@ -19,3 +19,6 @@ dependencies = [
 
 [tool.pytest.ini_options]
 pythonpath = [".."]
+markers = [
+    "integration: unmocked integration tests against PostgreSQL",
+]

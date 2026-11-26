@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Generator
 
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
@@ -10,12 +10,8 @@ from ..database.entities import User
 from ..services.security import decode_token, verify_csrf_token
 
 
-def get_db() -> Session:
-    session = get_session()
-    try:
-        yield session
-    finally:
-        session.close()
+def get_db() -> Generator[Session, None, None]:
+    yield from get_session()
 
 
 def get_token_from_cookie(request: Request, cookie_name: str = "access_token") -> str | None:

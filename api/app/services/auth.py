@@ -92,7 +92,7 @@ class AuthService:
             payload = decode_token(current_access_token)
             if payload and payload.get("type") == "access":
                 user_id = int(payload["sub"])
-        elif current_refresh_token:
+        if user_id is None and current_refresh_token:
             payload = decode_token(current_refresh_token)
             if payload and payload.get("type") == "refresh":
                 # Check DB for valid session

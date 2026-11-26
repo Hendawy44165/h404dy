@@ -2,10 +2,10 @@ import os
 
 
 def get_database_url() -> str:
-    value = os.getenv("DATABASE_URL").strip()
+    value = os.getenv("DATABASE_URL")
     if not value:
         raise RuntimeError("DATABASE_URL is required")
-    return value
+    return value.strip()
 
 
 def get_jwt_secret() -> str:

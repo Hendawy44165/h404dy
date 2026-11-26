@@ -9,16 +9,14 @@ from ..config import get_access_token_expire_minutes, get_refresh_token_expire_d
 from ..database.entities import Cart, Order, User
 from ..models.auth import (
     AuthResponse,
-    CartSummary,
-    CartSummaryItem,
     LoginRequest,
     MessageResponse,
-    OrderSummary,
-    OrderSummaryItem,
     RegisterRequest,
     UserProfileResponse,
     UserResponse,
 )
+from ..models.cart import CartSummary, CartSummaryItem
+from ..models.order import OrderSummary, OrderSummaryItem
 from ..services.auth import (
     AlreadyAuthenticatedError,
     AuthError,
