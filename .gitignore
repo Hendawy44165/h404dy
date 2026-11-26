@@ -1,11 +1,5 @@
 specs/*
-!specs/store.dbml
-!specs/features/
-specs/features/*
-!specs/features/p0-storefront-db/
-!specs/features/p0-storefront-db/requirements.md
-!specs/features/p0-storefront-db/plan.md
-!specs/features/p0-storefront-db/validation.md
+!specs/prd.md
 .prettierrc
 .agent/
 .vscode/*
