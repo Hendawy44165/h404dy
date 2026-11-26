@@ -18,6 +18,8 @@ from ..config import (
     get_refresh_token_expire_days,
 )
 
+UNTRUSTED_JWT_HEADER_PARAMS = frozenset({"jwk", "jku", "x5u", "x5c"})
+
 # Password hashing using Argon2
 password_hash_helper = PasswordHash((Argon2Hasher(),))
 
@@ -85,6 +87,9 @@ def _verify_symmetric_jwt(token: str, algorithm: str) -> dict[str, Any]:
 def decode_token(token: str) -> dict[str, Any] | None:
     try:
         header = jwt.get_unverified_header(token)
+        if any(param in header for param in UNTRUSTED_JWT_HEADER_PARAMS):
+            return None
+
         header_alg = header.get("alg")
         if not isinstance(header_alg, str) or header_alg.strip().lower() == "none":
             return None
