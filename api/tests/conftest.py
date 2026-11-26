@@ -8,6 +8,7 @@ from api.app.main import app
 from api.app.database.entities import Base
 from api.app.seed import seed_catalog
 from api.app.database.database import get_session
+from api.app.router.dependencies import get_db
 
 
 @pytest.fixture
@@ -39,11 +40,13 @@ def client(session_factory):
             yield session
 
     app.dependency_overrides[get_session] = override_session
+    app.dependency_overrides[get_db] = override_session
     try:
         with TestClient(app) as test_client:
             yield test_client
     finally:
         app.dependency_overrides.pop(get_session, None)
+        app.dependency_overrides.pop(get_db, None)
 
 
 @pytest.fixture
