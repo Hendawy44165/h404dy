@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ProductDiscovery from './ProductDiscovery'
+import { useProductDiscovery } from './useProductDiscovery'
+import ProductFilters from './ProductFilters'
+import ProductResults from './ProductResults'
 import { getProducts } from '@/services/catalog'
 import type { Product, ProductPage } from '@/types/catalog'
 
@@ -21,7 +23,7 @@ afterEach(() => {
 describe('product discovery collection', () => {
   it('restores query and filter values from URL state', async () => {
     getProductsMock.mockResolvedValue(page([product('shirt')], 1, null))
-    render(<ProductDiscovery query="q=linen&size=M&colorName=Bone&minPrice=700&sort=price-desc" onQueryChange={vi.fn()} />)
+    render(<ProductDiscoveryHarness query="q=linen&size=M&colorName=Bone&minPrice=700&sort=price-desc" onQueryChange={vi.fn()} />)
 
     expect(screen.getByLabelText('بحث')).toHaveValue('linen')
     expect(screen.getByLabelText('M')).toBeChecked()
@@ -41,7 +43,7 @@ describe('product discovery collection', () => {
   it('submits combined search, filters, availability, price, and sort as URL query state', async () => {
     getProductsMock.mockResolvedValue(page([], 0, null))
     const onQueryChange = vi.fn()
-    render(<ProductDiscovery query="" onQueryChange={onQueryChange} />)
+    render(<ProductDiscoveryHarness query="" onQueryChange={onQueryChange} />)
 
     fireEvent.change(screen.getByLabelText('بحث'), { target: { value: 'linen' } })
     fireEvent.click(screen.getByLabelText('M'))
@@ -72,7 +74,7 @@ describe('product discovery collection', () => {
       takeRecords() { return [] }
     })
 
-    render(<ProductDiscovery query="" onQueryChange={vi.fn()} />)
+    render(<ProductDiscoveryHarness query="" onQueryChange={vi.fn()} />)
 
     expect(await screen.findByText('وصلت إلى نهاية النتائج.')).toBeInTheDocument()
     expect(getProductsMock).toHaveBeenNthCalledWith(2, expect.anything(), 1, 8)
@@ -82,7 +84,7 @@ describe('product discovery collection', () => {
 
   it('shows an empty result explanation when the API returns no matches', async () => {
     getProductsMock.mockResolvedValue(page([], 0, null))
-    render(<ProductDiscovery query="q=not-found" onQueryChange={vi.fn()} />)
+    render(<ProductDiscoveryHarness query="q=not-found" onQueryChange={vi.fn()} />)
 
     expect(await screen.findByText(/لم نعثر على منتجات تطابق اختياراتك/)).toBeInTheDocument()
   })
@@ -91,7 +93,7 @@ describe('product discovery collection', () => {
     getProductsMock
       .mockRejectedValueOnce(new Error('تعذر الاتصال بالخدمة'))
       .mockResolvedValueOnce(page([product('shirt')], 1, null))
-    render(<ProductDiscovery query="" onQueryChange={vi.fn()} />)
+    render(<ProductDiscoveryHarness query="" onQueryChange={vi.fn()} />)
 
     const failure = await screen.findByRole('alert')
     expect(within(failure).getByText('تعذر الاتصال بالخدمة')).toBeInTheDocument()
@@ -100,6 +102,47 @@ describe('product discovery collection', () => {
     expect(await screen.findByText('قميص تجريبي')).toBeInTheDocument()
     expect(getProductsMock).toHaveBeenCalledTimes(2)
   })
+
+  function ProductDiscoveryHarness({ query, onQueryChange }: { query: string; onQueryChange: (query: string) => void }) {
+    const {
+      draft,
+      setDraft,
+      submitFilters,
+      toggleValue,
+      updatePrice,
+      error,
+      nextOffset,
+      products,
+      requestState,
+      sentinelRef,
+      totalCount,
+      loadMore,
+      retry,
+    } = useProductDiscovery(query, onQueryChange)
+
+    return (
+      <main>
+        <ProductFilters
+          draft={draft}
+          onDraftChange={setDraft}
+          onSubmit={submitFilters}
+          onClear={() => onQueryChange('')}
+          onToggle={toggleValue}
+          onPriceChange={updatePrice}
+        />
+        <ProductResults
+          error={error}
+          nextOffset={nextOffset}
+          products={products}
+          requestState={requestState}
+          sentinelRef={sentinelRef}
+          totalCount={totalCount}
+          onLoadMore={loadMore}
+          onRetry={retry}
+        />
+      </main>
+    )
+  }
 })
 
 function page(items: Product[], totalCount: number, nextOffset: number | null): ProductPage {

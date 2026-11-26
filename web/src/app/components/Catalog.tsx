@@ -4,8 +4,8 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react'
 import { getProducts } from '@/services/catalog'
-import { catalogFailed, catalogLoaded, catalogLoading } from '@/lib/features/catalogSlice'
-import { useAppDispatch, useAppSelector } from '@/lib/hooks'
+import { catalogFailed, catalogLoaded, catalogLoading } from '@/store/features/catalogSlice'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 
 export default function Catalog() {
   const dispatch = useAppDispatch()

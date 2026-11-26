@@ -3,9 +3,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Provider } from 'react-redux'
 import { getCart } from '@/services/cart'
-import { cartFailed, cartLoaded, cartLoading } from '@/lib/features/cartSlice'
-import { useAppDispatch } from '@/lib/hooks'
-import { makeStore, type AppStore } from '@/lib/store'
+import { cartFailed, cartLoaded, cartLoading } from '@/store/features/cartSlice'
+import { useAppDispatch } from '@/store/hooks'
+import { makeStore, type AppStore } from '@/store/store'
 
 function CartBootstrap() {
   const dispatch = useAppDispatch()
