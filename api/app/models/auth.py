@@ -7,8 +7,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from api.app.models.cart import CartSummary
-from api.app.models.order import OrderSummary
+from ..models.cart import CartSummary
+from ..models.order import OrderSummary
 
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
