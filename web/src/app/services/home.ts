@@ -1,4 +1,4 @@
-import { apiRequest } from './api'
+import { apiRequest } from '@/services/api'
 import type { Product } from '@/types/catalog'
 
 export interface HomeCategory {

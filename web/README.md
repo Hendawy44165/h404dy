@@ -41,10 +41,12 @@ official request/webhook protocol and server configuration are verified.
 
 ## Ownership
 
-- `src/app/`: App Router pages/layouts and Redux provider.
-- `src/components/`: reusable and feature UI.
-- `src/services/`: typed HTTP calls to FastAPI; errors are surfaced to the UI.
-- `src/lib/`: Redux Toolkit store, slices, and URL-query helpers.
+- `src/app/`: App Router pages/layouts and the Redux provider. Each route's `page.tsx` composes that screen from its adjacent `components/` folder; the homepage uses `src/app/components/`.
+- `src/components/`: application-wide UI, including the shared header, footer, and search.
+- `src/services/`: typed API operations shared across routes; errors are surfaced to the UI.
+- `src/app/services/`: route-specific orchestration, such as loading and combining homepage catalog data.
+- `src/store/`: the single Redux Toolkit store (`store.ts`), typed hooks (`hooks.ts`), and shared slices (`features/`).
+- `src/lib/`: small shared utilities such as product URL-query parsing and serialization.
 - `src/types/`: TypeScript shapes matching the API contract.
 
 Redux holds client-side interaction and API snapshots only. The backend's

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getHomeCatalog } from './home'
 import type { Product } from '@/types/catalog'
-import { apiRequest } from './api'
+import { apiRequest } from '@/services/api'
 
-vi.mock('./api', () => ({ apiRequest: vi.fn() }))
+vi.mock('@/services/api', () => ({ apiRequest: vi.fn() }))
 
 afterEach(() => {
   vi.clearAllMocks()

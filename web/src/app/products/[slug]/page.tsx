@@ -1,4 +1,4 @@
-import ProductDetail from '@/components/ProductDetail'
+import ProductDetail from './components/ProductDetail'
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

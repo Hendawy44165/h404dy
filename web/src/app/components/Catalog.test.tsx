@@ -8,7 +8,7 @@ const { dispatch, selector } = vi.hoisted(() => ({
   selector: vi.fn(),
 }))
 
-vi.mock('@/lib/hooks', () => ({
+vi.mock('@/store/hooks', () => ({
   useAppDispatch: () => dispatch,
   useAppSelector: (select: (state: unknown) => unknown) => selector(select),
 }))
