@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { Check, ShoppingBag } from 'lucide-react'
 
-const BLACK_HOODIE = '/images/clean_editorial_studio_flat_lay_of_an_architectural_oversized_streetwear_hoodie.webp'
-const SAND_HOODIE = '/images/editorial_studio_still_life_of_a_relaxed_architectural_beige_linen_streetwear.webp'
-const OLIVE_HOODIE = '/images/high_end_studio_product_photograph_of_pleated_dark_olive_utility_cargo_trousers.webp'
-const SLATE_HOODIE = '/images/studio_product_flat_lay_of_an_acid_washed_dark_grey_graphic_streetwear_boxy_t.webp'
+const BLACK_HOODIE = '/assets/H404dy.jpg'
+const SAND_HOODIE = '/assets/sand.jpg'
+const OLIVE_HOODIE = '/assets/oily.jpg'
+const SLATE_HOODIE = '/assets/blue.jpg'
 
 const BUNDLES = [
   {

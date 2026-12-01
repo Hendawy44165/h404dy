@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError } from '@/services/api'
 import FloatingContact from '@/components/FloatingContact'
-import { getHomeCatalog, type HomeCatalog } from './services/home'
+import { getHomeCatalog } from './services/home'
 import HomeCollectionBand from './components/HomeCollectionBand'
 import HomeDetailsSection from './components/HomeDetailsSection'
 import HomeFeatured from './components/HomeFeatured'
@@ -13,11 +13,9 @@ import HomeProductSection from './components/HomeProductSection'
 type LoadState = 'loading' | 'ready' | 'failed'
 
 export default function Page() {
-  const [catalog, setCatalog] = useState<HomeCatalog>({ categories: [], products: [] })
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [retryToken, setRetryToken] = useState(0)
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -25,9 +23,8 @@ export default function Page() {
     setErrorMessage('')
 
     getHomeCatalog()
-      .then((result) => {
+      .then(() => {
         if (!active) return
-        setCatalog(result)
         setLoadState('ready')
       })
       .catch((error: unknown) => {
@@ -43,25 +40,14 @@ export default function Page() {
     }
   }, [retryToken])
 
-  const visibleProducts = useMemo(
-    () => selectedCategory
-      ? catalog.products.filter((product) => product.category === selectedCategory)
-      : catalog.products,
-    [catalog.products, selectedCategory],
-  )
-
   return (
     <main className="home-page">
       <HomeHero />
       <HomeFeatured />
       <HomeCollectionBand />
       <HomeProductSection
-        categories={catalog.categories}
         loadState={loadState}
-        products={visibleProducts}
-        selectedCategory={selectedCategory}
         errorMessage={errorMessage}
-        onCategoryChange={setSelectedCategory}
         onRetry={() => setRetryToken((token) => token + 1)}
       />
       <HomeDetailsSection />

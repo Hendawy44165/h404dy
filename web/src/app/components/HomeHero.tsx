@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowLeft, ArrowLeftRight, Banknote, DoorOpen, Zap } from 'lucide-react'
 
-const heroImage = '/images/clean_editorial_studio_flat_lay_of_an_architectural_oversized_streetwear_hoodie.webp'
+const heroImage = '/assets/H404dy.jpg'
 
 export default function HomeHero() {
   return (

@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { Award, Layers, Shirt, ShoppingCart } from 'lucide-react'
 
-const BLACK_HOODIE = '/images/clean_editorial_studio_flat_lay_of_an_architectural_oversized_streetwear_hoodie.webp'
-const SAND_HOODIE = '/images/editorial_studio_still_life_of_a_relaxed_architectural_beige_linen_streetwear.webp'
+const BLACK_HOODIE = '/assets/H404dy.jpg'
+const SAND_HOODIE = '/assets/sand.jpg'
 
 export default function HomeCollectionBand() {
   return (
