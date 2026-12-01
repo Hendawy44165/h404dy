@@ -1,33 +1,52 @@
-import type { Product } from '@/types/catalog'
+import { Star } from 'lucide-react'
 
-export default function HomeDetailsSection({ loadState, products }: { loadState: 'loading' | 'ready' | 'failed'; products: Product[] }) {
+const REVIEWS = [
+  {
+    id: 'omar',
+    quote:
+      '"الهودي وزنه 450 جرام حقيقي وثابت جداً، الكابيشون واقف من غير ما ينام، والأهم إني جربت المقاس واللارج طلع مظبوط قبل ما أدفع للمندوب في التجمع."',
+    author: 'عمر كمال • القاهرة الجديدة',
+  },
+  {
+    id: 'yasmin',
+    quote:
+      '"أول براند مصري يعمل جودة قطن تنافس البراندات العالمية، بدون أي بوليستر رخيص. أخذت حزمة التريو وفرت 700 جنيه وتوصيلهم سريع جداً."',
+    author: 'ياسمين ممدوح • الزمالك',
+  },
+  {
+    id: 'karim',
+    quote:
+      '"دفعت بإنستاباي في ثانية واستلمت تاني يوم في الشيخ زايد. الخياطة مقفولة والقطن تقيل وناعم من جوة، شغل محترم جداً."',
+    author: 'كريم سامي • الشيخ زايد',
+  },
+]
+
+export default function HomeDetailsSection() {
   return (
-    <section className="home-details-section">
-      <div className="page-shell">
-        <div className="home-section-heading">
-          <div>
-            <p className="home-eyebrow">من تفاصيل المجموعة</p>
-            <h2>التصميم يبدأ من التفاصيل</h2>
-          </div>
-          <span>معلومات القطع كما وردت في الكتالوج</span>
-        </div>
-        {loadState === 'ready' && products.length > 0 ? (
-          <div className="home-details-grid">
-            {products.slice(0, 3).map((product) => (
-              <article className="home-detail-note" key={product.id}>
-                <span className="home-detail-stars" aria-hidden="true">✳ ✳ ✳</span>
-                <p>{product.descriptionAr}</p>
-                <span>{product.nameAr}</span>
-              </article>
-            ))}
-          </div>
-        ) : loadState === 'failed' ? (
-          <p className="home-empty-state">تعذّر تحميل تفاصيل المجموعة.</p>
-        ) : (
-          <div className="home-details-grid" aria-hidden="true">
-            {[0, 1, 2].map((item) => <div className="home-detail-note home-detail-placeholder" key={item} />)}
-          </div>
-        )}
+    <section className="home-section">
+      <div className="home-reviews-header">
+        <span className="home-section-eyebrow">تجارب عملاء القاهرة والمحافظات</span>
+        <h2>آراء مقتني قطع H404DY</h2>
+        <p>تقييم عام 4.9 من 5 استناداً لأكثر من 1,400 طلب مكتمل</p>
+      </div>
+
+      <div className="home-reviews-grid">
+        {REVIEWS.map((review) => (
+          <article className="home-review-card" key={review.id}>
+            <div>
+              <div className="home-review-stars" aria-label="تقييم 5 من 5 نجوم">
+                {Array.from({ length: 5 }, (_, idx) => (
+                  <Star key={idx} size={15} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                ))}
+              </div>
+              <p className="home-review-quote">{review.quote}</p>
+            </div>
+            <div className="home-review-footer">
+              <span className="home-review-author">{review.author}</span>
+              <span className="home-review-verified">مشتري موثق</span>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   )

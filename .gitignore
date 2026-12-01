@@ -6,3 +6,4 @@ specs/*
 !.vscode/tasks.json
 !.vscode/launch.json
 .docker/
+web/public/*

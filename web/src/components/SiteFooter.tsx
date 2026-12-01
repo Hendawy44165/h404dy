@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { MessageSquare } from 'lucide-react'
 
 export default function SiteFooter() {
   const isHome = usePathname() === '/'
@@ -9,33 +10,58 @@ export default function SiteFooter() {
   if (isHome) {
     return (
       <footer className="site-footer home-site-footer">
-        <div className="page-shell home-footer-grid">
-          <div className="home-footer-brand">
-            <Link className="wordmark" href="/">H404DY<span>®</span></Link>
-            <p>ملابس مستوحاة من عالم الهندسة، صُنعت في القاهرة.</p>
-            <span className="home-footer-made">H404DY / CAIRO</span>
+        <div className="home-footer-inner">
+          <div className="home-footer-grid">
+            <div className="home-footer-col">
+              <div className="home-footer-brand-row">
+                <Link className="wordmark" href="/">H404DY</Link>
+                <span className="home-footer-brand-cairo">CAIRO</span>
+              </div>
+              <p className="home-footer-desc">
+                أزياء شارع معمارية فاخرة مصنوعة من القطن المصري الممشط 450GSM في القاهرة. هندسة دقيقة، خامات خالية من البوليستر، وقصات منضبطة.
+              </p>
+              <a className="home-footer-wa" href="https://wa.me/201000000000" target="_blank" rel="noreferrer">
+                <MessageSquare size={16} aria-hidden="true" />
+                <span>واتساب المباشر: +20 01000000000</span>
+              </a>
+            </div>
+
+            <div className="home-footer-col">
+              <h4>خدمة العملاء والضمان</h4>
+              <ul className="home-footer-links">
+                <li><Link href="/products">دليل المقاسات بالسم</Link></li>
+                <li><Link href="/checkout">شروط القياس عند الباب</Link></li>
+                <li><Link href="/products">سياسة الاستبدال خلال 14 يوماً</Link></li>
+                <li><Link href="/checkout">مواعيد التوصيل ومناطق الشحن</Link></li>
+              </ul>
+            </div>
+
+            <div className="home-footer-col">
+              <h4>روابط سريعة</h4>
+              <ul className="home-footer-links">
+                <li><Link href="#bundles">عروض وحزم الهوديز</Link></li>
+                <li><Link href="#outfits">التنسيقات الكاملة</Link></li>
+                <li><Link href="#categories">هوديز 450GSM الثقيلة</Link></li>
+                <li><Link href="#categories">هوديز مطرزة هندسياً</Link></li>
+              </ul>
+            </div>
+
+            <div className="home-footer-col">
+              <h4>طرق الدفع الآمنة</h4>
+              <p className="home-footer-desc">خيارات دفع مرنة تناسب جميع العملاء في مصر:</p>
+              <div className="home-payment-chips">
+                <span className="home-payment-chip is-bold">الدفع عند الاستلام (COD)</span>
+                <span className="home-payment-chip is-instapay">إنستاباي (InstaPay)</span>
+                <span className="home-payment-chip">ميزة (Meeza)</span>
+                <span className="home-payment-chip">فيزا وماستركارد</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <h2>تسوّق</h2>
-            <Link href="/products">كل المنتجات</Link>
-            <Link href="/#collections">اختياراتنا</Link>
-            <Link href="/#catalog">تصفّح المجموعة</Link>
+
+          <div className="home-footer-bottom">
+            <p>© 2026 H404DY Cairo. جميع الحقوق محفوظة.</p>
+            <p>صُممت وصُنعت بنسبة 100% من خيوط القطن المصري طويل التيلة في القاهرة</p>
           </div>
-          <div>
-            <h2>استكشف</h2>
-            <Link href="/#story">عن المجموعة</Link>
-            <Link href="/#catalog">التصميم والخامة</Link>
-            <Link href="/cart">الحقيبة</Link>
-          </div>
-          <div>
-            <h2>H404DY</h2>
-            <p>تصميم من القاهرة، بهوية هندسية.</p>
-            <Link href="/">الصفحة الرئيسية</Link>
-          </div>
-        </div>
-        <div className="page-shell home-footer-bottom">
-          <span>© H404DY</span>
-          <span>صُنعت في القاهرة</span>
         </div>
       </footer>
     )

@@ -1,50 +1,113 @@
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
-import type { Product } from '@/types/catalog'
+import { Award, Layers, Shirt, ShoppingCart } from 'lucide-react'
 
-export default function HomeCollectionBand({ loadState, products }: { loadState: 'loading' | 'ready' | 'failed'; products: Product[] }) {
+const BLACK_HOODIE = '/assets/H404dy.jpg'
+const SAND_HOODIE = '/assets/sand.jpg'
+
+export default function HomeCollectionBand() {
   return (
-    <section className="home-collection-band" id="story">
-      <div className="page-shell home-collection-inner">
-        <div className="home-collection-copy">
-          <p className="home-eyebrow">تصميم وخامة</p>
-          <h2>قطع مختارة.<br />تفاصيل تستحق التأمل.</h2>
-          <p>استكشف صور المنتجات وتفاصيلها، واختر القطعة التي تناسب أسلوبك.</p>
-          <Link className="home-text-link" href="/products">اكتشف كل المنتجات <ArrowLeft size={15} aria-hidden="true" /></Link>
+    <section className="home-outfits-band" id="outfits">
+      <div className="home-section">
+        <div className="home-section-header">
+          <div>
+            <span className="home-section-eyebrow">تنسيقات الشارع المعماري</span>
+            <h2>أطقم وتنسيقات كاملة</h2>
+            <p className="home-section-subtitle">
+              لوكات منسقة بعناية تجمع الهودي الثقيل مع بنطال الكارجو والإكسسوارات بخصم الطقم
+            </p>
+          </div>
+          <span className="home-section-aside home-section-aside-muted">
+            توفير تلقائي عند طلب التنسيق كاملاً
+          </span>
         </div>
-        {loadState === 'ready' && products.length > 0 ? (
-          <div className="home-collection-cards">
-            {products.map((product) => <CollectionCard key={product.id} product={product} />)}
-          </div>
-        ) : (
-          <div className="home-collection-art">
-            <img src="/images/editorial_architectural_photograph_of_brutalist_cairo_urban_concrete_facade.webp" alt="واجهة معمارية من القاهرة" />
-            <span>H404DY — القاهرة</span>
-          </div>
-        )}
+
+        <div className="home-outfits-grid">
+          <article className="home-outfit-card">
+            <div>
+              <div className="home-bundle-top">
+                <span className="home-bundle-tag">طقم كامل 3 قطع</span>
+                <span className="home-bundle-save">وفر 550 ج.م</span>
+              </div>
+
+              <div className="home-outfit-items cols-3">
+                <div className="home-outfit-photo">
+                  <img src={BLACK_HOODIE} alt="هودي H404DY" loading="lazy" />
+                  <span className="home-outfit-photo-tag">هودي 450G</span>
+                </div>
+                <div className="home-outfit-tile" style={{ backgroundColor: '#333532' }}>
+                  <Shirt size={32} strokeWidth={1.5} aria-hidden="true" />
+                  <strong>بنطال كارجو</strong>
+                  <span>تويل زيتي مضلع</span>
+                </div>
+                <div className="home-outfit-tile" style={{ backgroundColor: '#222222' }}>
+                  <Award size={32} strokeWidth={1.5} aria-hidden="true" />
+                  <strong>كاب معماري</strong>
+                  <span>تطريز نغمي دقيق</span>
+                </div>
+              </div>
+
+              <h3>تنسيق: أونيكس كوت ستريت (Onyx Street Cut)</h3>
+              <p className="home-bundle-desc">
+                يتضمن: هودي H404DY كربوني 450 جرام + بنطال كارجو زيتي بجيوب هندسية مجسمة + كاب تويل أسود مطرز.
+              </p>
+            </div>
+
+            <div className="home-outfit-footer">
+              <div>
+                <span className="home-outfit-price-label">سعر الطقم الكامل</span>
+                <div className="home-bundle-price-row" style={{ marginBottom: 0 }}>
+                  <span className="home-bundle-price">3,400 ج.م</span>
+                  <span className="home-bundle-old-price">3,950 ج.م</span>
+                </div>
+              </div>
+              <Link className="home-outfit-cta" href="/products">
+                <span>طلب الطقم كامل</span>
+                <ShoppingCart size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+
+          <article className="home-outfit-card">
+            <div>
+              <div className="home-bundle-top">
+                <span className="home-bundle-tag">طقم كامل قطعتين</span>
+                <span className="home-bundle-save">وفر 400 ج.م</span>
+              </div>
+
+              <div className="home-outfit-items cols-2">
+                <div className="home-outfit-photo">
+                  <img src={SAND_HOODIE} alt="هودي بيج رملي" loading="lazy" />
+                  <span className="home-outfit-photo-tag">هودي 450G</span>
+                </div>
+                <div className="home-outfit-tile" style={{ backgroundColor: '#2b3038' }}>
+                  <Layers size={32} strokeWidth={1.5} aria-hidden="true" />
+                  <strong>بنطال وايد ليج</strong>
+                  <span>قطن حجري كحلي</span>
+                </div>
+              </div>
+
+              <h3>تنسيق: ديزرت ستون (Desert &amp; Stone)</h3>
+              <p className="home-bundle-desc">
+                يتضمن: هودي البيج الصحراوي بتطريز المكعب الهندسي + بنطال بقصة مستقيمة واسعة بلون الحجر الأزرق.
+              </p>
+            </div>
+
+            <div className="home-outfit-footer">
+              <div>
+                <span className="home-outfit-price-label">سعر الطقم الكامل</span>
+                <div className="home-bundle-price-row" style={{ marginBottom: 0 }}>
+                  <span className="home-bundle-price">2,800 ج.م</span>
+                  <span className="home-bundle-old-price">3,200 ج.م</span>
+                </div>
+              </div>
+              <Link className="home-outfit-cta" href="/products">
+                <span>طلب الطقم كامل</span>
+                <ShoppingCart size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   )
-}
-
-function CollectionCard({ product }: { product: Product }) {
-  return (
-    <Link className="home-collection-card" href={`/products/${product.slug}`}>
-      <img src={product.image} alt={product.imageAlt} loading="lazy" />
-      <span>{categoryLabel(product.category)}</span>
-      <strong>{product.nameAr}</strong>
-      <i><ArrowLeft size={14} aria-hidden="true" /></i>
-    </Link>
-  )
-}
-
-function categoryLabel(category: string) {
-  const labels: Record<string, string> = {
-    'Heavyweight basics': 'أساسيات قطنية ثقيلة',
-    'Utility wear': 'ملابس عملية',
-    'Desert linen': 'كتان صحراوي',
-    'Studio editions': 'إصدارات الاستوديو',
-    Accessories: 'إكسسوارات',
-  }
-  return labels[category] ?? category
 }
