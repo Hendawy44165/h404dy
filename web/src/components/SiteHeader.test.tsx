@@ -51,8 +51,18 @@ describe('site header', () => {
     expect(screen.getByRole('link', { name: /سلة التسوق/ })).toHaveTextContent('(3)')
   })
 
+  it.each(['/cart', '/checkout'])('renders the home chrome on %s', (route) => {
+    pathnameMock.mockReturnValue(route)
+
+    render(<SiteHeader />)
+
+    expect(screen.getByText(/شحن مجاني لكافة محافظات مصر/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'التشكيلات والخامات' })).toHaveAttribute('href', '/#categories')
+    expect(screen.getByRole('link', { name: /سلة التسوق/ })).toHaveAttribute('href', '/cart')
+  })
+
   it('keeps the legacy chrome on other routes', () => {
-    pathnameMock.mockReturnValue('/cart')
+    pathnameMock.mockReturnValue('/orders')
 
     render(<SiteHeader />)
 

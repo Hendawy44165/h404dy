@@ -11,7 +11,11 @@ export default function SiteHeader() {
     const cart = useAppSelector((state) => state.cart.cart);
     const pathname = usePathname();
     const isHome = pathname === '/';
-    const usesHomeChrome = isHome || pathname.startsWith('/products/');
+    const usesHomeChrome =
+        isHome ||
+        pathname.startsWith('/products/') ||
+        pathname === '/cart' ||
+        pathname === '/checkout';
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
     const [searchOpen, setSearchOpen] = useState(false);
 

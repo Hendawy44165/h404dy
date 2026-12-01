@@ -45,8 +45,18 @@ describe('site footer', () => {
     expect(screen.getAllByRole('link', { name: 'هوديز 450GSM الثقيلة' })[0]).toHaveAttribute('href', '/#categories')
   })
 
+  it.each(['/cart', '/checkout'])('renders the home footer on %s', (route) => {
+    pathnameMock.mockReturnValue(route)
+
+    render(<SiteFooter />)
+
+    expect(screen.getByRole('heading', { name: 'روابط سريعة' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'طرق الدفع الآمنة' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'عروض وحزم الهوديز' })).toHaveAttribute('href', '/#bundles')
+  })
+
   it('keeps the legacy footer on other routes', () => {
-    pathnameMock.mockReturnValue('/cart')
+    pathnameMock.mockReturnValue('/orders')
 
     render(<SiteFooter />)
 

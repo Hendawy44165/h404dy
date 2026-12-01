@@ -7,7 +7,11 @@ import { MessageSquare } from 'lucide-react';
 export default function SiteFooter() {
     const pathname = usePathname();
     const isHome = pathname === '/';
-    const usesHomeChrome = isHome || pathname.startsWith('/products/');
+    const usesHomeChrome =
+        isHome ||
+        pathname.startsWith('/products/') ||
+        pathname === '/cart' ||
+        pathname === '/checkout';
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
     if (usesHomeChrome) {

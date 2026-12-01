@@ -1,12 +1,20 @@
 'use client'
 
 import Link from 'next/link'
-import { getCart, removeCartItem, setCartItemQuantity } from '@/services/cart'
+import { CheckCircle2, ShoppingBag, Truck } from 'lucide-react'
+import { getCart } from '@/services/cart'
 import { cartFailed, cartLoaded, cartLoading, cartMutationFailed, cartMutationStarted } from '@/store/features/cartSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import type { Cart } from '@/types/cart'
+import CartGuarantees from './components/CartGuarantees'
 import CartItems from './components/CartItems'
 import CartSummary from './components/CartSummary'
+
+function itemCountLabel(count: number) {
+  if (count === 1) return '(قطعة واحدة)'
+  if (count === 2) return '(قطعتان)'
+  return `(${count.toLocaleString('ar-EG')} قطع)`
+}
 
 export default function CartPage() {
   const dispatch = useAppDispatch()
@@ -31,40 +39,90 @@ export default function CartPage() {
   }
 
   if (status === 'idle' || status === 'loading') {
-    return <main className="page-shell state-message">جارٍ تحميل الحقيبة…</main>
+    return (
+      <main className="cart-page">
+        <div className="cart-container">
+          <div className="cart-state-card" role="status">جارٍ تحميل الحقيبة…</div>
+        </div>
+      </main>
+    )
   }
   if (status === 'failed' || !cart) {
     return (
-      <main className="page-shell state-message error-message" role="alert">
-        <h1>تعذر تحميل الحقيبة</h1>
-        <p>{error}</p>
-        <button className="text-button" onClick={() => void reloadCart()}>إعادة المحاولة</button>
+      <main className="cart-page">
+        <div className="cart-container">
+          <div className="cart-state-card error-message" role="alert">
+            <h1>تعذر تحميل الحقيبة</h1>
+            <p>{error}</p>
+            <button className="text-button" onClick={() => void reloadCart()}>إعادة المحاولة</button>
+          </div>
+        </div>
       </main>
     )
   }
 
   return (
-    <main className="page-shell cart-page">
-      <div className="section-heading cart-heading">
-        <div><p className="eyebrow">حقيبتك</p><h1>القطع المختارة</h1></div>
-        <span>{cart.totalItems.toLocaleString('ar-EG')} منتجات</span>
+    <main className="cart-page">
+      <div className="cart-container">
+        <section className="cart-hero">
+          <nav className="cart-breadcrumb" aria-label="مسار التنقل">
+            <Link href="/">الرئيسية</Link>
+            <span aria-hidden="true">/</span>
+            <span className="is-current">حقيبة التسوق</span>
+          </nav>
+          <div className="cart-hero-row">
+            <div className="cart-hero-title">
+              <h1>سلة المشتريات</h1>
+              {cart.totalItems > 0 && <span className="cart-count-label">{itemCountLabel(cart.totalItems)}</span>}
+            </div>
+          </div>
+        </section>
+
+        {cart.items.length === 0 ? (
+          <div className="cart-empty-card">
+            <span className="cart-empty-icon"><ShoppingBag size={32} aria-hidden="true" /></span>
+            <p>حقيبتك فارغة حالياً.</p>
+            <Link className="cart-empty-link" href="/products">تصفح المنتجات</Link>
+          </div>
+        ) : (
+          <>
+            <section className="cart-shipping-banner" aria-label="ميزة الشحن المجاني">
+              <div className="cart-shipping-row">
+                <div className="cart-shipping-copy">
+                  <span className="cart-shipping-icon"><Truck size={20} aria-hidden="true" /></span>
+                  <div>
+                    <p className="cart-shipping-title">شحن مجاني لكافة محافظات مصر</p>
+                    <p className="cart-shipping-sub">طلبك مؤهل للشحن المجاني حتى باب بيتك</p>
+                  </div>
+                </div>
+                <span className="cart-shipping-badge">
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  تم التفعيل مجاناً
+                </span>
+              </div>
+              <div className="cart-shipping-track" aria-hidden="true">
+                <div className="cart-shipping-fill" />
+              </div>
+            </section>
+
+            {error && <p className="inline-error" role="alert">{error}</p>}
+
+            <div className="cart-layout">
+              <div className="cart-main">
+                <CartItems
+                  items={cart.items}
+                  mutationPending={mutationPending}
+                  onUpdate={update}
+                />
+                <CartGuarantees />
+              </div>
+              <div className="cart-summary-col">
+                <CartSummary cart={cart} />
+              </div>
+            </div>
+          </>
+        )}
       </div>
-      {error && <p className="inline-error" role="alert">{error}</p>}
-      {cart.items.length === 0 ? (
-        <div className="empty-cart">
-          <p>حقيبتك فارغة حالياً.</p>
-          <Link className="button-link" href="/">تصفح المنتجات</Link>
-        </div>
-      ) : (
-        <div className="cart-layout">
-          <CartItems
-            items={cart.items}
-            mutationPending={mutationPending}
-            onUpdate={update}
-          />
-          <CartSummary cart={cart} />
-        </div>
-      )}
     </main>
   )
 }
