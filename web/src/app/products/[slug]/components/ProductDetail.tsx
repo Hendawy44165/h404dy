@@ -87,21 +87,31 @@ export default function ProductDetail({ slug }: { slug: string }) {
     setQuantity((prev) => Math.max(1, Math.min(10, prev + delta)))
   }
 
-  if (status === 'loading') return <main className="page-shell state-message">جارٍ تحميل المنتج…</main>
+  if (status === 'loading') {
+    return (
+      <main className="pdp-page">
+        <div className="page-shell state-message">جارٍ تحميل المنتج…</div>
+      </main>
+    )
+  }
   if (status === 'not-found') {
     return (
-      <main className="page-shell state-message">
-        <h1>المنتج غير موجود</h1>
-        <p>{error}</p>
-        <Link className="text-link" href="/products">العودة إلى المنتجات</Link>
+      <main className="pdp-page">
+        <div className="page-shell state-message">
+          <h1>المنتج غير موجود</h1>
+          <p>{error}</p>
+          <Link className="text-link" href="/products">العودة إلى المنتجات</Link>
+        </div>
       </main>
     )
   }
   if (status === 'failed' || !product) {
     return (
-      <main className="page-shell state-message error-message" role="alert">
-        <p>{error}</p>
-        <button className="text-button" onClick={() => window.location.reload()}>إعادة المحاولة</button>
+      <main className="pdp-page">
+        <div className="page-shell state-message error-message" role="alert">
+          <p>{error}</p>
+          <button className="text-button" onClick={() => window.location.reload()}>إعادة المحاولة</button>
+        </div>
       </main>
     )
   }

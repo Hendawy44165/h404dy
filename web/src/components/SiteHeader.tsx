@@ -9,10 +9,13 @@ import HeaderSearch from './HeaderSearch';
 
 export default function SiteHeader() {
     const cart = useAppSelector((state) => state.cart.cart);
-    const isHome = usePathname() === '/';
+    const pathname = usePathname();
+    const isHome = pathname === '/';
+    const usesHomeChrome = isHome || pathname.startsWith('/products/');
+    const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
     const [searchOpen, setSearchOpen] = useState(false);
 
-    if (isHome) {
+    if (usesHomeChrome) {
         const itemCount = cart?.totalItems ?? 0;
 
         return (
@@ -42,11 +45,11 @@ export default function SiteHeader() {
                             <span className="home-brand-cairo">CAIRO</span>
                         </Link>
                         <nav className="home-main-nav" aria-label="التنقل الرئيسي">
-                            <Link className="is-active" href="#categories">
+                            <Link className={isHome ? 'is-active' : undefined} href={sectionHref('#categories')}>
                                 التشكيلات والخامات
                             </Link>
-                            <Link href="#bundles">عروض وحزم الهوديز</Link>
-                            <Link href="#outfits">تنسيقات كاملة</Link>
+                            <Link href={sectionHref('#bundles')}>عروض وحزم الهوديز</Link>
+                            <Link href={sectionHref('#outfits')}>تنسيقات كاملة</Link>
                             <Link href="/products">دليل المقاسات</Link>
                         </nav>
                     </div>

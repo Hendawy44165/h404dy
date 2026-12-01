@@ -5,9 +5,12 @@ import { usePathname } from 'next/navigation';
 import { MessageSquare } from 'lucide-react';
 
 export default function SiteFooter() {
-    const isHome = usePathname() === '/';
+    const pathname = usePathname();
+    const isHome = pathname === '/';
+    const usesHomeChrome = isHome || pathname.startsWith('/products/');
+    const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
-    if (isHome) {
+    if (usesHomeChrome) {
         return (
             <footer className="site-footer home-site-footer">
                 <div className="home-footer-inner">
@@ -48,16 +51,16 @@ export default function SiteFooter() {
                             <h4>روابط سريعة</h4>
                             <ul className="home-footer-links">
                                 <li>
-                                    <Link href="#bundles">عروض وحزم الهوديز</Link>
+                                    <Link href={sectionHref('#bundles')}>عروض وحزم الهوديز</Link>
                                 </li>
                                 <li>
-                                    <Link href="#outfits">التنسيقات الكاملة</Link>
+                                    <Link href={sectionHref('#outfits')}>التنسيقات الكاملة</Link>
                                 </li>
                                 <li>
-                                    <Link href="#categories">هوديز 450GSM الثقيلة</Link>
+                                    <Link href={sectionHref('#categories')}>هوديز 450GSM الثقيلة</Link>
                                 </li>
                                 <li>
-                                    <Link href="#categories">هوديز مطرزة هندسياً</Link>
+                                    <Link href={sectionHref('#categories')}>هوديز مطرزة هندسياً</Link>
                                 </li>
                             </ul>
                         </div>

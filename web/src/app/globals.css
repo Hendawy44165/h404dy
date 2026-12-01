@@ -2542,6 +2542,7 @@ a:focus-visible {
     width: 100%;
     background: var(--surface);
     min-height: 100vh;
+    padding-top: 112px;
     padding-bottom: 3rem;
 }
 .pdp-container {
@@ -3592,6 +3593,7 @@ a:focus-visible {
         display: none;
     }
     .pdp-page {
+        padding-top: 108px;
         padding-bottom: 5.5rem;
     }
 }
