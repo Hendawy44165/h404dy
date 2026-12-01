@@ -1,79 +1,97 @@
-'use client'
+'use client';
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { MessageSquare } from 'lucide-react'
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { MessageSquare } from 'lucide-react';
 
 export default function SiteFooter() {
-  const isHome = usePathname() === '/'
+    const isHome = usePathname() === '/';
 
-  if (isHome) {
+    if (isHome) {
+        return (
+            <footer className="site-footer home-site-footer">
+                <div className="home-footer-inner">
+                    <div className="home-footer-grid">
+                        <div className="home-footer-col">
+                            <div className="home-footer-brand-row">
+                                <Link className="wordmark" href="/">
+                                    H404DY
+                                </Link>
+                                <span className="home-footer-brand-cairo">CAIRO</span>
+                            </div>
+                            <p className="home-footer-desc">أزياء شارع معمارية فاخرة مصنوعة من القطن المصري الممشط 450GSM في القاهرة. هندسة دقيقة، خامات خالية من البوليستر، وقصات منضبطة.</p>
+                            <a className="home-footer-wa" href="https://wa.me/201000000000" target="_blank" rel="noreferrer">
+                                <MessageSquare size={16} aria-hidden="true" />
+                                <span>واتساب المباشر: +20 01000000000</span>
+                            </a>
+                        </div>
+
+                        <div className="home-footer-col">
+                            <h4>خدمة العملاء والضمان</h4>
+                            <ul className="home-footer-links">
+                                <li>
+                                    <Link href="/products">دليل المقاسات بالسم</Link>
+                                </li>
+                                <li>
+                                    <Link href="/checkout">شروط القياس عند الباب</Link>
+                                </li>
+                                <li>
+                                    <Link href="/products">سياسة الاستبدال خلال 14 يوماً</Link>
+                                </li>
+                                <li>
+                                    <Link href="/checkout">مواعيد التوصيل ومناطق الشحن</Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div className="home-footer-col">
+                            <h4>روابط سريعة</h4>
+                            <ul className="home-footer-links">
+                                <li>
+                                    <Link href="#bundles">عروض وحزم الهوديز</Link>
+                                </li>
+                                <li>
+                                    <Link href="#outfits">التنسيقات الكاملة</Link>
+                                </li>
+                                <li>
+                                    <Link href="#categories">هوديز 450GSM الثقيلة</Link>
+                                </li>
+                                <li>
+                                    <Link href="#categories">هوديز مطرزة هندسياً</Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div className="home-footer-col">
+                            <h4>طرق الدفع الآمنة</h4>
+                            <p className="home-footer-desc">خيارات دفع مرنة تناسب جميع العملاء في مصر:</p>
+                            <div className="home-payment-chips">
+                                <span className="home-payment-chip is-bold">الدفع عند الاستلام (COD)</span>
+                                <span className="home-payment-chip is-instapay">إنستاباي (InstaPay)</span>
+                                <span className="home-payment-chip">ميزة (Meeza)</span>
+                                <span className="home-payment-chip">فيزا وماستركارد</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="home-footer-bottom">
+                        <p>© 2026 H404DY Cairo. جميع الحقوق محفوظة.</p>
+                        <p>صُممت وصُنعت بنسبة 100% من خيوط القطن المصري طويل التيلة في القاهرة</p>
+                    </div>
+                </div>
+            </footer>
+        );
+    }
+
     return (
-      <footer className="site-footer home-site-footer">
-        <div className="home-footer-inner">
-          <div className="home-footer-grid">
-            <div className="home-footer-col">
-              <div className="home-footer-brand-row">
-                <Link className="wordmark" href="/">H404DY</Link>
-                <span className="home-footer-brand-cairo">CAIRO</span>
-              </div>
-              <p className="home-footer-desc">
-                أزياء شارع معمارية فاخرة مصنوعة من القطن المصري الممشط 450GSM في القاهرة. هندسة دقيقة، خامات خالية من البوليستر، وقصات منضبطة.
-              </p>
-              <a className="home-footer-wa" href="https://wa.me/201000000000" target="_blank" rel="noreferrer">
-                <MessageSquare size={16} aria-hidden="true" />
-                <span>واتساب المباشر: +20 01000000000</span>
-              </a>
+        <footer className="site-footer">
+            <div className="page-shell footer-inner">
+                <Link className="wordmark" href="/">
+                    H404DY<span>®</span>
+                </Link>
+                <p>ملابس مستوحاة من عالم الهندسة، صُنعت في القاهرة.</p>
+                <span>© H404DY</span>
             </div>
-
-            <div className="home-footer-col">
-              <h4>خدمة العملاء والضمان</h4>
-              <ul className="home-footer-links">
-                <li><Link href="/products">دليل المقاسات بالسم</Link></li>
-                <li><Link href="/checkout">شروط القياس عند الباب</Link></li>
-                <li><Link href="/products">سياسة الاستبدال خلال 14 يوماً</Link></li>
-                <li><Link href="/checkout">مواعيد التوصيل ومناطق الشحن</Link></li>
-              </ul>
-            </div>
-
-            <div className="home-footer-col">
-              <h4>روابط سريعة</h4>
-              <ul className="home-footer-links">
-                <li><Link href="#bundles">عروض وحزم الهوديز</Link></li>
-                <li><Link href="#outfits">التنسيقات الكاملة</Link></li>
-                <li><Link href="#categories">هوديز 450GSM الثقيلة</Link></li>
-                <li><Link href="#categories">هوديز مطرزة هندسياً</Link></li>
-              </ul>
-            </div>
-
-            <div className="home-footer-col">
-              <h4>طرق الدفع الآمنة</h4>
-              <p className="home-footer-desc">خيارات دفع مرنة تناسب جميع العملاء في مصر:</p>
-              <div className="home-payment-chips">
-                <span className="home-payment-chip is-bold">الدفع عند الاستلام (COD)</span>
-                <span className="home-payment-chip is-instapay">إنستاباي (InstaPay)</span>
-                <span className="home-payment-chip">ميزة (Meeza)</span>
-                <span className="home-payment-chip">فيزا وماستركارد</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="home-footer-bottom">
-            <p>© 2026 H404DY Cairo. جميع الحقوق محفوظة.</p>
-            <p>صُممت وصُنعت بنسبة 100% من خيوط القطن المصري طويل التيلة في القاهرة</p>
-          </div>
-        </div>
-      </footer>
-    )
-  }
-
-  return (
-    <footer className="site-footer">
-      <div className="page-shell footer-inner">
-        <Link className="wordmark" href="/">H404DY<span>®</span></Link>
-        <p>ملابس مستوحاة من عالم الهندسة، صُنعت في القاهرة.</p>
-        <span>© H404DY</span>
-      </div>
-    </footer>
-  )
+        </footer>
+    );
 }

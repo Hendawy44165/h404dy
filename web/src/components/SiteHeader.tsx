@@ -42,7 +42,9 @@ export default function SiteHeader() {
                             <span className="home-brand-cairo">CAIRO</span>
                         </Link>
                         <nav className="home-main-nav" aria-label="التنقل الرئيسي">
-                            <Link className="is-active" href="#categories">التشكيلات والخامات</Link>
+                            <Link className="is-active" href="#categories">
+                                التشكيلات والخامات
+                            </Link>
                             <Link href="#bundles">عروض وحزم الهوديز</Link>
                             <Link href="#outfits">تنسيقات كاملة</Link>
                             <Link href="/products">دليل المقاسات</Link>
@@ -50,23 +52,13 @@ export default function SiteHeader() {
                     </div>
 
                     <div className="home-nav-actions">
-                        <button
-                            type="button"
-                            className="home-icon-btn"
-                            aria-label="بحث"
-                            aria-expanded={searchOpen}
-                            onClick={() => setSearchOpen((open) => !open)}
-                        >
+                        <button type="button" className="home-icon-btn" aria-label="بحث" aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>
                             <Search size={22} strokeWidth={1.7} aria-hidden="true" />
                         </button>
                         <Link className="home-icon-btn" href="/products" aria-label="المفضلة">
                             <Heart size={22} strokeWidth={1.7} aria-hidden="true" />
                         </Link>
-                        <Link
-                            className="home-bag-btn"
-                            href="/cart"
-                            aria-label={`سلة التسوق، ${itemCount} منتجات`}
-                        >
+                        <Link className="home-bag-btn" href="/cart" aria-label={`سلة التسوق، ${itemCount} منتجات`}>
                             <ShoppingBag size={20} strokeWidth={1.7} aria-hidden="true" />
                             <span>({itemCount})</span>
                         </Link>
