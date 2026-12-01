@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { ApiError } from '@/services/api'
+import FloatingContact from '@/components/FloatingContact'
 import { getHomeCatalog, type HomeCatalog } from './services/home'
-import type { Product } from '@/types/catalog'
 import HomeCollectionBand from './components/HomeCollectionBand'
 import HomeDetailsSection from './components/HomeDetailsSection'
 import HomeFeatured from './components/HomeFeatured'
@@ -49,14 +49,12 @@ export default function Page() {
       : catalog.products,
     [catalog.products, selectedCategory],
   )
-  const featuredProducts = catalog.products.filter((product) => product.featured).slice(0, 3)
-  const collectionProducts = catalog.products.slice(0, 2)
 
   return (
     <main className="home-page">
       <HomeHero />
-      <HomeFeatured loadState={loadState} products={featuredProducts} />
-      <HomeCollectionBand loadState={loadState} products={collectionProducts} />
+      <HomeFeatured />
+      <HomeCollectionBand />
       <HomeProductSection
         categories={catalog.categories}
         loadState={loadState}
@@ -66,7 +64,8 @@ export default function Page() {
         onCategoryChange={setSelectedCategory}
         onRetry={() => setRetryToken((token) => token + 1)}
       />
-      <HomeDetailsSection loadState={loadState} products={catalog.products} />
+      <HomeDetailsSection />
+      <FloatingContact />
     </main>
   )
 }

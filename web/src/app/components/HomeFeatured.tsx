@@ -1,86 +1,127 @@
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
-import type { Product } from '@/types/catalog'
+import { Check, ShoppingBag } from 'lucide-react'
 
-export default function HomeFeatured({ loadState, products }: { loadState: 'loading' | 'ready' | 'failed'; products: Product[] }) {
+const BLACK_HOODIE = '/images/clean_editorial_studio_flat_lay_of_an_architectural_oversized_streetwear_hoodie.webp'
+const SAND_HOODIE = '/images/editorial_studio_still_life_of_a_relaxed_architectural_beige_linen_streetwear.webp'
+const OLIVE_HOODIE = '/images/high_end_studio_product_photograph_of_pleated_dark_olive_utility_cargo_trousers.webp'
+const SLATE_HOODIE = '/images/studio_product_flat_lay_of_an_acid_washed_dark_grey_graphic_streetwear_boxy_t.webp'
+
+const BUNDLES = [
+  {
+    id: 'duo-basic',
+    tag: 'حزمة الديو الأساسية',
+    savings: 'خصم 500 ج.م',
+    title: 'باك 2 هودي: الفحمي + الرملي',
+    description: 'هودي H404DY الأيقوني باللون الكربوني مع هودي بيج صحراوي بتطريز هندسي. 100% قطن مصري 450 جرام.',
+    perks: ['شحن مجاني فوري لباب البيت', 'إمكانية اختيار مقاس مختلف لكل هودي'],
+    price: '2,950 ج.م',
+    originalPrice: '3,450 ج.م',
+    cta: 'اطلب الحزمة الآن',
+    popular: false,
+    images: [
+      { src: BLACK_HOODIE, alt: 'هودي أسود كربوني' },
+      { src: SAND_HOODIE, alt: 'هودي بيج رملي' },
+    ],
+  },
+  {
+    id: 'trio-winter',
+    tag: 'التشكيلة الثلاثية الكاملة',
+    savings: 'خصم 700 ج.م',
+    title: 'تريو الشتاء: فحمي + زيتي + كحلي',
+    description: 'ثلاث قطع متكاملة لخزانتك الشتوية: الهودي الفحمي، الزيتي برسم هندسي إيزومتري، والكحلي الحجري بتيبوغرافي عربي.',
+    perks: ['شحن مجاني + حقيبة كانفاس H404DY هدية', 'معاينة وقياس عند الباب قبل الاستلام'],
+    price: '4,350 ج.م',
+    originalPrice: '5,050 ج.م',
+    cta: 'اطلب باقة التريو بخصم 700 ج',
+    popular: true,
+    images: [
+      { src: BLACK_HOODIE, alt: 'هودي أسود' },
+      { src: OLIVE_HOODIE, alt: 'هودي زيتي غابات' },
+      { src: SLATE_HOODIE, alt: 'هودي كحلي حجري' },
+    ],
+  },
+  {
+    id: 'earth-duo',
+    tag: 'حزمة الألوان الترابية',
+    savings: 'خصم 450 ج.م',
+    title: 'باك الألوان الطبيعية: بيج + زيتي',
+    description: 'درجات الطبيعة المعمارية: البيج الصحراوي النقي مع الزيتي الغامق برسم المكعبات الهندسية.',
+    perks: ['شحن مجاني بالقاهرة والإسكندرية', 'دفع فوري عبر إنستاباي أو كاش'],
+    price: '2,850 ج.م',
+    originalPrice: '3,300 ج.م',
+    cta: 'اطلب الحزمة الآن',
+    popular: false,
+    images: [
+      { src: SAND_HOODIE, alt: 'هودي بيج' },
+      { src: OLIVE_HOODIE, alt: 'هودي زيتي غابات' },
+    ],
+  },
+]
+
+export default function HomeFeatured() {
   return (
-    <section className="home-section home-featured page-shell" id="collections">
-      <SectionHeading eyebrow="من المجموعة الحالية" title="اختيارات من H404DY" detail="تعرّف على قطع المجموعة" />
-      {loadState === 'loading' && <ProductSkeleton count={3} />}
-      {loadState === 'failed' && <p className="home-empty-state">تعذّر تحميل اختيارات المجموعة.</p>}
-      {loadState === 'ready' && products.length === 0 && (
-        <p className="home-empty-state">لا توجد اختيارات متاحة حالياً.</p>
-      )}
-      {loadState === 'ready' && products.length > 0 && (
-        <div className="home-featured-grid">
-          {products.map((product) => <FeaturedCard key={product.id} product={product} />)}
+    <section className="home-section" id="bundles">
+      <div className="home-section-header">
+        <div>
+          <div className="home-section-badge">وفر حتى 700 ج.م</div>
+          <h2>عروض حصرية وحزم الهوديز</h2>
+          <p className="home-section-subtitle">
+            اختر باقتك المفضلة من الهوديز الثقيلة بخصم فوري مع الشحن المجاني
+          </p>
         </div>
-      )}
+        <span className="home-section-aside">توصيل مجاني + كاش / إنستاباي</span>
+      </div>
+
+      <div className="home-bundles-grid">
+        {BUNDLES.map((bundle) => (
+          <article
+            key={bundle.id}
+            className={`home-bundle-card${bundle.popular ? ' is-popular' : ''}`}
+          >
+            {bundle.popular && (
+              <div className="home-bundle-popular-pill">الأكثر طلباً بالقاهرة</div>
+            )}
+
+            <div>
+              <div className="home-bundle-top">
+                <span className="home-bundle-tag">{bundle.tag}</span>
+                <span className="home-bundle-save">{bundle.savings}</span>
+              </div>
+
+              <div className={`home-bundle-thumbs cols-${bundle.images.length}`}>
+                {bundle.images.map((image) => (
+                  <div className="home-bundle-thumb" key={image.alt}>
+                    <img src={image.src} alt={image.alt} loading="lazy" />
+                  </div>
+                ))}
+              </div>
+
+              <h3>{bundle.title}</h3>
+              <p className="home-bundle-desc">{bundle.description}</p>
+
+              <div className="home-bundle-perks">
+                {bundle.perks.map((perk) => (
+                  <div className="home-bundle-perk" key={perk}>
+                    <Check size={15} strokeWidth={2.4} aria-hidden="true" />
+                    <span>{perk}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="home-bundle-footer">
+              <div className="home-bundle-price-row">
+                <span className="home-bundle-price">{bundle.price}</span>
+                <span className="home-bundle-old-price">{bundle.originalPrice}</span>
+              </div>
+              <Link className="home-bundle-cta" href="/products">
+                <span>{bundle.cta}</span>
+                <ShoppingBag size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
   )
-}
-
-function SectionHeading({ eyebrow, title, detail }: { eyebrow: string; title: string; detail: string }) {
-  return (
-    <div className="home-section-heading">
-      <div>
-        <p className="home-eyebrow">{eyebrow}</p>
-        <h2>{title}</h2>
-      </div>
-      <span>{detail}</span>
-    </div>
-  )
-}
-
-function ProductSkeleton({ count }: { count: number }) {
-  return (
-    <div className="home-product-grid home-skeleton-grid" aria-label="جارٍ تحميل المنتجات" role="status">
-      {Array.from({ length: count }, (_, index) => <div className="home-skeleton-card" key={index} />)}
-    </div>
-  )
-}
-
-function FeaturedCard({ product }: { product: Product }) {
-  return (
-    <article className="home-featured-card">
-      <Link href={`/products/${product.slug}`} className="home-featured-image" aria-label={`عرض ${product.nameAr}`}>
-        <img src={product.image} alt={product.imageAlt} loading="lazy" />
-        <span className="home-card-badge">{product.badge ? badgeLabel(product.badge) : 'من المجموعة'}</span>
-      </Link>
-      <div className="home-featured-info">
-        <span className="home-card-category">{categoryLabel(product.category)}</span>
-        <Link href={`/products/${product.slug}`}><h3>{product.nameAr}</h3></Link>
-        <ProductPrice product={product} />
-        <Link className="home-card-button" href={`/products/${product.slug}`}>اختر اللون والمقاس <ArrowLeft size={14} aria-hidden="true" /></Link>
-      </div>
-    </article>
-  )
-}
-
-function ProductPrice({ product }: { product: Product }) {
-  return (
-    <span className="home-price">
-      <strong>{product.price.toLocaleString('ar-EG')} ج.م</strong>
-      {product.originalPrice > product.price && <del>{product.originalPrice.toLocaleString('ar-EG')} ج.م</del>}
-    </span>
-  )
-}
-
-function categoryLabel(category: string) {
-  const labels: Record<string, string> = {
-    'Heavyweight basics': 'أساسيات قطنية ثقيلة',
-    'Utility wear': 'ملابس عملية',
-    'Desert linen': 'كتان صحراوي',
-    'Studio editions': 'إصدارات الاستوديو',
-    Accessories: 'إكسسوارات',
-  }
-  return labels[category] ?? category
-}
-
-function badgeLabel(badge: string) {
-  const labels: Record<string, string> = {
-    'Signature piece': 'قطعة مميزة',
-    'New arrival': 'وصل حديثاً',
-  }
-  return labels[badge] ?? badge
 }

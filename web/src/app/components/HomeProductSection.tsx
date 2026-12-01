@@ -1,5 +1,8 @@
+'use client'
+
+import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowDownLeft, ArrowLeft } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import type { HomeCategory } from '../services/home'
 import type { Product } from '@/types/catalog'
 
@@ -23,55 +26,50 @@ export default function HomeProductSection({
   onRetry,
 }: HomeProductSectionProps) {
   return (
-    <section className="home-section home-products page-shell" id="catalog">
-      <SectionHeading eyebrow="تسوّق حسب التصميم والخامة" title="تشكيلات حسب التصميم والخامة" detail="اكتشف تفاصيل كل قطعة" />
-      <div className="home-category-bar" aria-label="تصنيف المنتجات">
-        <button
-          type="button"
-          className={!selectedCategory ? 'is-selected' : ''}
-          aria-pressed={!selectedCategory}
-          onClick={() => onCategoryChange(null)}
-        >
-          كل المنتجات
-        </button>
-        {categories.map((category) => (
+    <section className="home-section" id="categories">
+      <div className="home-section-header home-catalog-header">
+        <div>
+          <span className="home-section-eyebrow">كتالوج الهوديز الحصري</span>
+          <h2>تشكيلات حسب التصميم والخامة</h2>
+        </div>
+
+        <div className="home-category-bar" aria-label="تصنيف المنتجات">
           <button
             type="button"
-            key={category.slug}
-            className={selectedCategory === category.name ? 'is-selected' : ''}
-            aria-pressed={selectedCategory === category.name}
-            onClick={() => onCategoryChange(category.name)}
+            className={!selectedCategory ? 'is-selected' : ''}
+            aria-pressed={!selectedCategory}
+            onClick={() => onCategoryChange(null)}
           >
-            {categoryLabel(category.name)}
+            الكل
           </button>
-        ))}
+          {categories.map((category) => (
+            <button
+              type="button"
+              key={category.slug}
+              className={selectedCategory === category.name ? 'is-selected' : ''}
+              aria-pressed={selectedCategory === category.name}
+              onClick={() => onCategoryChange(category.name)}
+            >
+              {categoryLabel(category.name)}
+            </button>
+          ))}
+        </div>
       </div>
+
       {loadState === 'loading' && <ProductSkeleton count={8} />}
       {loadState === 'failed' && <LoadError message={errorMessage} onRetry={onRetry} />}
       {loadState === 'ready' && products.length === 0 && (
         <p className="home-empty-state">لا توجد منتجات في هذا التصنيف حالياً.</p>
       )}
       {loadState === 'ready' && products.length > 0 && (
-        <div className="home-product-grid">
-          {products.map((product) => <ProductCard key={product.id} product={product} />)}
-        </div>
-      )}
-      {loadState === 'ready' && products.length > 0 && (
-        <Link className="home-view-all" href="/products">عرض كل المنتجات <ArrowLeft size={15} aria-hidden="true" /></Link>
+        <>
+          <div className="home-product-grid">
+            {products.map((product) => <ProductCard key={product.id} product={product} />)}
+          </div>
+          <p className="home-catalog-end">وصلت إلى نهاية التشكيلة المتاحة حالياً.</p>
+        </>
       )}
     </section>
-  )
-}
-
-function SectionHeading({ eyebrow, title, detail }: { eyebrow: string; title: string; detail: string }) {
-  return (
-    <div className="home-section-heading">
-      <div>
-        <p className="home-eyebrow">{eyebrow}</p>
-        <h2>{title}</h2>
-      </div>
-      <span>{detail}</span>
-    </div>
   )
 }
 
@@ -93,39 +91,63 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
 }
 
 function ProductCard({ product }: { product: Product }) {
+  const [selectedColorIndex, setSelectedColorIndex] = useState(0)
+  const activeColor = product.colors[selectedColorIndex] ?? product.colors[0]
+  const activeImage = product.gallery[selectedColorIndex] || product.image
+
   return (
     <article className="home-product-card">
-      <Link className="home-product-image" href={`/products/${product.slug}`} aria-label={`عرض ${product.nameAr}`}>
-        <img src={product.image} alt={product.imageAlt} loading="lazy" />
-        {product.badge && <span className="home-card-badge">{badgeLabel(product.badge)}</span>}
-      </Link>
-      <div className="home-product-meta">
-        <span>{categoryLabel(product.category)}</span>
-        <span>{product.details.weight}</span>
-      </div>
-      <Link className="home-product-name" href={`/products/${product.slug}`}>{product.nameAr}</Link>
-      <p className="home-product-description">{product.descriptionAr}</p>
-      <div className="home-product-bottom">
-        <ProductPrice product={product} />
-        <div className="home-swatches" aria-label="الألوان المتاحة">
-          {product.colors.map((color) => (
-            <span key={color.name} style={{ backgroundColor: color.hex }} title={color.nameAr} />
-          ))}
-        </div>
-      </div>
-      <Link className="home-add-button" href={`/products/${product.slug}`}>
-        اختر اللون والمقاس <ArrowDownLeft size={14} aria-hidden="true" />
-      </Link>
-    </article>
-  )
-}
+      <div>
+        <Link
+          className="home-product-image"
+          href={`/products/${product.slug}`}
+          aria-label={`عرض ${product.nameAr}`}
+        >
+          <img src={activeImage} alt={product.imageAlt} loading="lazy" />
+          {product.details.weight && (
+            <span className="home-card-badge-right">{product.details.weight}</span>
+          )}
+          {product.badge && (
+            <span className="home-card-badge-left">{badgeLabel(product.badge)}</span>
+          )}
+        </Link>
 
-function ProductPrice({ product }: { product: Product }) {
-  return (
-    <span className="home-price">
-      <strong>{product.price.toLocaleString('ar-EG')} ج.م</strong>
-      {product.originalPrice > product.price && <del>{product.originalPrice.toLocaleString('ar-EG')} ج.م</del>}
-    </span>
+        {product.colors.length > 0 && (
+          <div className="home-swatch-row">
+            <span className="home-color-label">
+              اللون: <b>{activeColor?.nameAr}</b>
+            </span>
+            <div className="home-swatches" aria-label="الألوان المتاحة">
+              {product.colors.map((color, index) => (
+                <button
+                  key={color.name}
+                  type="button"
+                  title={color.nameAr}
+                  aria-label={color.nameAr}
+                  aria-pressed={index === selectedColorIndex}
+                  className={`home-swatch-btn${index === selectedColorIndex ? ' is-active' : ''}`}
+                  style={{ backgroundColor: color.hex }}
+                  onClick={() => setSelectedColorIndex(index)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        <Link className="home-product-name" href={`/products/${product.slug}`}>
+          {product.nameAr}
+        </Link>
+        <p className="home-product-description">{product.descriptionAr}</p>
+      </div>
+
+      <div className="home-product-footer">
+        <span className="home-price">{product.price.toLocaleString('ar-EG')} ج.م</span>
+        <Link className="home-add-button" href={`/products/${product.slug}`}>
+          <span>إضافة للسلة</span>
+          <Plus size={15} aria-hidden="true" />
+        </Link>
+      </div>
+    </article>
   )
 }
 
@@ -142,7 +164,7 @@ function categoryLabel(category: string) {
 
 function badgeLabel(badge: string) {
   const labels: Record<string, string> = {
-    'Signature piece': 'قطعة مميزة',
+    'Signature piece': 'الأكثر مبيعاً',
     'New arrival': 'وصل حديثاً',
   }
   return labels[badge] ?? badge
