@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { placeOrder } from '@/services/orders'
@@ -42,11 +42,23 @@ function toDeliveryDetails(form: CheckoutFormState): DeliveryDetails {
 export default function CheckoutPage() {
   const router = useRouter()
   const dispatch = useAppDispatch()
+  const auth = useAppSelector((state) => state.auth)
   const { cart, status, error: cartError } = useAppSelector((state) => state.cart)
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState<CheckoutFormState>(initialForm)
+
+  useEffect(() => {
+    if (auth.status === 'failed') {
+      router.replace('/auth?next=/checkout')
+    } else if (
+      auth.status === 'ready' &&
+      (!auth.user || auth.user.accountType !== 'registered')
+    ) {
+      router.replace('/auth?next=/checkout')
+    }
+  }, [auth.status, auth.user, router])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -67,6 +79,26 @@ export default function CheckoutPage() {
     }
   }
 
+  if (auth.status === 'idle' || auth.status === 'loading') {
+    return (
+      <main className="checkout-page">
+        <div className="checkout-container">
+          <div className="checkout-state-card" role="status">جارٍ التحقق من حسابك…</div>
+        </div>
+      </main>
+    )
+  }
+  if (auth.status !== 'ready' || !auth.user || auth.user.accountType !== 'registered') {
+    return (
+      <main className="checkout-page">
+        <div className="checkout-container">
+          <div className="checkout-state-card" role="status">
+            جارٍ تحويلك إلى تسجيل الدخول لإتمام الطلب…
+          </div>
+        </div>
+      </main>
+    )
+  }
   if (status === 'loading' || status === 'idle') {
     return (
       <main className="checkout-page">

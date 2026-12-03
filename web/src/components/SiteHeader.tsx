@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, Search, ShoppingBag } from 'lucide-react';
+import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import HeaderSearch from './HeaderSearch';
 
 export default function SiteHeader() {
     const cart = useAppSelector((state) => state.cart.cart);
+    const auth = useAppSelector((state) => state.auth);
     const pathname = usePathname();
     const isHome = pathname === '/';
     const usesHomeChrome =
@@ -16,7 +17,12 @@ export default function SiteHeader() {
         pathname === '/products' ||
         pathname.startsWith('/products/') ||
         pathname === '/cart' ||
-        pathname === '/checkout';
+        pathname === '/checkout' ||
+        pathname === '/auth' ||
+        pathname === '/profile';
+    const isRegistered = auth.user?.accountType === 'registered';
+    const accountHref = isRegistered ? '/profile' : '/auth';
+    const accountLabel = isRegistered ? 'حسابي' : 'تسجيل الدخول';
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
     const [searchOpen, setSearchOpen] = useState(false);
 
@@ -66,6 +72,9 @@ export default function SiteHeader() {
                         <Link className="home-icon-btn" href="/products" aria-label="المفضلة">
                             <Heart size={22} strokeWidth={1.7} aria-hidden="true" />
                         </Link>
+                        <Link className="home-icon-btn" href={accountHref} aria-label={accountLabel}>
+                            <UserRound size={22} strokeWidth={1.7} aria-hidden="true" />
+                        </Link>
                         <Link className="home-bag-btn" href="/cart" aria-label={`سلة التسوق، ${itemCount} منتجات`}>
                             <ShoppingBag size={20} strokeWidth={1.7} aria-hidden="true" />
                             <span>({itemCount})</span>
@@ -91,6 +100,7 @@ export default function SiteHeader() {
                 <nav className="main-nav" aria-label="التنقل الرئيسي">
                     <Link href="/">الرئيسية</Link>
                     <Link href="/products">المنتجات</Link>
+                    <Link href={accountHref}>{accountLabel}</Link>
                 </nav>
 
                 <Link className="cart-link" href="/cart" aria-label={`الحقيبة، ${cart?.totalItems ?? 0} منتجات`}>

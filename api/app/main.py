@@ -49,7 +49,7 @@ async def database_unavailable_handler(
     error: Exception,
 ) -> JSONResponse:
     logger.error(
-        "Storefront database request failed for %s (%s)",
+        "Customer database request failed for %s (%s)",
         request.method,
         type(error).__name__,
     )

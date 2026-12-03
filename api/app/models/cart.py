@@ -12,6 +12,17 @@ class BaseCartModel(BaseModel):
     )
 
 
+class CartItemInput(BaseCartModel):
+    product_id: str = Field(alias="productId")
+    color_name: str = Field(alias="colorName")
+    size: str
+    quantity: int = Field(ge=1, le=20)
+
+
+class QuantityInput(BaseCartModel):
+    quantity: int = Field(ge=1, le=20)
+
+
 class CartSummaryItem(BaseCartModel):
     variant_id: int = Field(alias="variantId")
     product_name: str = Field(alias="productName")

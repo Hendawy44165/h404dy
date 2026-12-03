@@ -1,7 +1,7 @@
 # H404DY API
 
-FastAPI serves the storefront API at `/api/v1`. PostgreSQL is the source of
-truth for catalog, inventory, guest carts, and orders. Normal API requests never
+FastAPI serves the customer API at `/api/v1`. PostgreSQL is the source of
+truth for catalog, inventory, carts, and orders. Normal API requests never
 read `seed/catalog.json`; importing it is an explicit, opt-in development task.
 
 ## Local setup
@@ -27,18 +27,19 @@ environment variables are set. Keep those variables out of production.
 The API listens at `http://127.0.0.1:8000`; OpenAPI docs are at `/docs`, and
 `/health` returns `503` unless PostgreSQL is reachable.
 
-## Storefront API
+## Customer API
 
 - `GET /api/v1/fetch-categories` and `GET /api/v1/fetch-products` — legacy
   category contracts backed by PostgreSQL.
 - `GET /api/v1/products` and `GET /api/v1/products/{slug}` — catalog and detail.
 - `GET /api/v1/cart`, `POST /api/v1/cart/items`,
   `PATCH /api/v1/cart/items/{itemKey}`, and
-  `DELETE /api/v1/cart/items/{itemKey}` — persisted guest cart.
+  `DELETE /api/v1/cart/items/{itemKey}` — persisted cart for the authenticated
+  session. Guests may use the cart; mutations require the CSRF header.
 - `POST /api/v1/checkout` — transactional cash-on-delivery order creation and
-  inventory decrement.
-- `GET /api/v1/orders` and `GET /api/v1/orders/{orderId}` — current guest
-  session's persisted order history and detail.
+  inventory decrement. Requires a registered account.
+- `GET /api/v1/orders` and `GET /api/v1/orders/{orderId}` — the authenticated
+  user's persisted order history and detail.
 
 Product listing supports `q`, repeated `size` and `colorName`, `material`,
 `inStock`, `minPrice`, `maxPrice`, `sort=price-asc|price-desc`, `limit`, and
@@ -46,10 +47,24 @@ Product listing supports `q`, repeated `size` and `colorName`, `material`,
 read from PostgreSQL; checkout locks and rechecks inventory and current prices
 inside one database transaction.
 
-The host-only `h4_cart` cookie is `HttpOnly`, `SameSite=Lax`, and contains a
-random token. PostgreSQL stores only its hash. Cart/order ownership is scoped
-to that guest session. The cookie is marked `Secure` outside the development,
-local, and test environments.
+## Authentication
+
+All identity comes from `/api/v1/auth/*`:
+
+- `POST /api/v1/auth/guest` creates or reuses a guest session.
+- `POST /api/v1/auth/register` converts the current guest in place and keeps its
+  cart.
+- `POST /api/v1/auth/login` merges the current guest cart into the registered
+  account.
+- `POST /api/v1/auth/refresh` rotates the session tokens.
+- `POST /api/v1/auth/logout` revokes the refresh session and clears cookies.
+- `GET /api/v1/auth/me` returns the current user, cart, and orders.
+
+Access and refresh tokens are `HttpOnly` cookies. The readable `csrf_token`
+cookie must be sent as `X-CSRF-Token` on mutating auth, cart, and checkout
+requests. Access tokens are short-lived, so clients refresh and retry once on
+`401`. Cart and order ownership is scoped to the authenticated user id.
+
 
 Only cash on delivery is enabled. Paymob is intentionally rejected by the API
 and omitted from checkout until its current protocol and server configuration

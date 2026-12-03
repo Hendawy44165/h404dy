@@ -96,6 +96,12 @@ def test_route_dependency_injects_live_session_and_persists_to_engine(monkeypatc
             color_name = product["colors"][0]["name"]
             size = product["sizes"][0]
 
+            # Start an auth session before mutating the cart
+            guest_resp = live_client.post("/api/v1/auth/guest")
+            assert guest_resp.status_code == 200
+            csrf_token = guest_resp.cookies.get("csrf_token")
+            assert csrf_token
+
             # Add to cart via API endpoint
             add_resp = live_client.post(
                 "/api/v1/cart/items",
@@ -105,6 +111,7 @@ def test_route_dependency_injects_live_session_and_persists_to_engine(monkeypatc
                     "size": size,
                     "quantity": 1,
                 },
+                headers={"X-CSRF-Token": csrf_token},
             )
             assert add_resp.status_code == 200
 

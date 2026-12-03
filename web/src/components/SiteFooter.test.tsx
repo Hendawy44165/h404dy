@@ -45,7 +45,7 @@ describe('site footer', () => {
     expect(screen.getAllByRole('link', { name: 'هوديز 450GSM الثقيلة' })[0]).toHaveAttribute('href', '/#categories')
   })
 
-  it.each(['/products', '/cart', '/checkout'])('renders the home footer on %s', (route) => {
+  it.each(['/products', '/cart', '/checkout', '/auth', '/profile'])('renders the home footer on %s', (route) => {
     pathnameMock.mockReturnValue(route)
 
     render(<SiteFooter />)

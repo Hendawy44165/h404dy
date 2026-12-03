@@ -12,7 +12,9 @@ export default function SiteFooter() {
         pathname === '/products' ||
         pathname.startsWith('/products/') ||
         pathname === '/cart' ||
-        pathname === '/checkout';
+        pathname === '/checkout' ||
+        pathname === '/auth' ||
+        pathname === '/profile';
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
     if (usesHomeChrome) {

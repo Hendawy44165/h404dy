@@ -9,19 +9,26 @@ const harness = vi.hoisted(() => ({
   dispatch: vi.fn(),
   push: vi.fn(),
   state: {
-    cart: null as Cart | null,
-    status: 'ready',
-    error: null as string | null,
+    cart: {
+      cart: null as Cart | null,
+      status: 'ready',
+      error: null as string | null,
+    },
+    auth: {
+      user: null as { accountType: string } | null,
+      status: 'ready',
+      error: null as string | null,
+    },
   },
 }))
 
 vi.mock('@/store/hooks', () => ({
   useAppDispatch: () => harness.dispatch,
-  useAppSelector: () => harness.state,
+  useAppSelector: (selector: (state: typeof harness.state) => unknown) => selector(harness.state),
 }))
 vi.mock('@/services/orders', () => ({ placeOrder: vi.fn() }))
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: harness.push }),
+  useRouter: () => ({ push: harness.push, replace: harness.push }),
 }))
 vi.mock('next/link', () => ({
   default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
@@ -90,9 +97,16 @@ function submitOrder() {
 
 beforeEach(() => {
   harness.state = {
-    cart,
-    status: 'ready',
-    error: null,
+    cart: {
+      cart,
+      status: 'ready',
+      error: null,
+    },
+    auth: {
+      user: { accountType: 'registered' },
+      status: 'ready',
+      error: null,
+    },
   }
   vi.stubGlobal('crypto', { randomUUID: () => 'request-key' })
   vi.mocked(placeOrder).mockResolvedValue({
@@ -178,11 +192,22 @@ describe('checkout page', () => {
   })
 
   it('shows an empty state when the cart has no items', () => {
-    harness.state = { ...harness.state, cart: { items: [], totalItems: 0, subtotal: 0 } }
+    harness.state.cart.cart = { items: [], totalItems: 0, subtotal: 0 }
 
     render(<CheckoutPage />)
 
     expect(screen.getByText('أكمل اختيارك أولاً، ثم عد لإتمام الطلب.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'تصفح المنتجات' })).toHaveAttribute('href', '/products')
+  })
+
+  it('redirects guests to the login page with a checkout return path', async () => {
+    harness.state.auth.user = { accountType: 'guest' }
+
+    render(<CheckoutPage />)
+
+    await waitFor(() =>
+      expect(harness.push).toHaveBeenCalledWith('/auth?next=/checkout'),
+    )
+    expect(screen.getByText('جارٍ تحويلك إلى تسجيل الدخول لإتمام الطلب…')).toBeInTheDocument()
   })
 })

@@ -116,27 +116,18 @@ def test_database_service_product_lookup(session_factory):
         assert H404dyDB.fetch_product_by_id(session, "unknown-id") is None
 
 
-def test_database_service_guest_session_and_cart_lifecycle(session_factory):
-    """Verify guest user session creation, session token lookup, and cart retrieval."""
+def test_database_service_user_cart_lifecycle(session_factory):
+    """Verify user cart creation, reuse, and loading."""
     with session_factory() as session:
-        # Create a new guest session and cart
-        token, cart = H404dyDB.resolve_guest_cart(session, None)
+        user = H404dyDB.create_user(session, account_type="guest", role="customer")
+        cart = H404dyDB.get_or_create_user_cart(session, user.id)
         session.commit()
-        assert token is not None
         assert cart.id is not None
+        assert cart.user_id == user.id
 
-        # Re-resolve with existing token retrieves the same cart
-        same_token, same_cart = H404dyDB.resolve_guest_cart(session, token)
-        assert same_token == token
+        same_cart = H404dyDB.get_or_create_user_cart(session, user.id)
         assert same_cart.id == cart.id
 
-        # Verify session_user_id helper
-        user_id = H404dyDB.session_user_id(session, token)
-        assert user_id == cart.user_id
-        assert H404dyDB.session_user_id(session, "invalid-token") is None
-        assert H404dyDB.session_user_id(session, None) is None
-
-        # Verify load_cart
         loaded = H404dyDB.load_cart(session, cart.id)
         assert loaded is not None
         assert loaded.id == cart.id

@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -13,6 +13,27 @@ class BaseOrderModel(BaseModel):
         populate_by_name=True,
         extra="forbid",
     )
+
+
+class DeliveryDetails(BaseOrderModel):
+    full_name: str = Field(alias="fullName", min_length=2)
+    phone: str = Field(min_length=7)
+    governorate: str = Field(min_length=2)
+    address: str = Field(min_length=5)
+    notes: str = ""
+
+    @field_validator("phone")
+    @classmethod
+    def phone_digits(cls, value: str) -> str:
+        digits = "".join(character for character in value if character.isdigit())
+        if len(digits) < 7:
+            raise ValueError("رقم الهاتف غير صالح")
+        return value
+
+
+class CheckoutInput(BaseOrderModel):
+    delivery: DeliveryDetails
+    payment_method: Literal["cod", "paymob"] = Field(alias="paymentMethod")
 
 
 class OrderSummaryItem(BaseOrderModel):

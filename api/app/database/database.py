@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import hashlib
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any, Generator
 
@@ -263,50 +262,6 @@ class H404dyDB:
         return product_payload(product) if product else None
 
     @staticmethod
-    def resolve_guest_cart(
-        session: Session,
-        raw_token: str | None,
-    ) -> tuple[str, Cart]:
-        token = raw_token
-        user_session = None
-        if token:
-            token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
-            user_session = session.scalar(
-                select(UserSession)
-                .where(
-                    UserSession.session_token_hash == token_hash,
-                    UserSession.revoked_at.is_(None),
-                    UserSession.expires_at > datetime.now(UTC),
-                )
-                .with_for_update()
-            )
-
-        if user_session is None:
-            import secrets
-
-            token = secrets.token_urlsafe(32)
-            user = User(account_type="guest", role="customer")
-            session.add(user)
-            session.flush()
-            user_session = UserSession(
-                user_id=user.id,
-                session_token_hash=hashlib.sha256(token.encode("utf-8")).hexdigest(),
-                expires_at=datetime.now(UTC) + timedelta(days=180),
-            )
-            cart = Cart(user_id=user.id)
-            session.add_all([user_session, cart])
-            session.flush()
-            return token, cart
-
-        user_session.last_seen_at = datetime.now(UTC)
-        cart = session.scalar(select(Cart).where(Cart.user_id == user_session.user_id).options(selectinload(Cart.items).selectinload(CartItem.variant).selectinload(ProductVariant.product)))
-        if cart is None:
-            cart = Cart(user_id=user_session.user_id)
-            session.add(cart)
-            session.flush()
-        return token, cart
-
-    @staticmethod
     def load_cart(session: Session, cart_id: int) -> Cart | None:
         return session.scalar(
             select(Cart)
@@ -471,19 +426,6 @@ class H404dyDB:
                 selectinload(Order.items).selectinload(OrderItem.variant).selectinload(ProductVariant.product),
             )
         ).all()
-
-    @staticmethod
-    def session_user_id(session: Session, raw_token: str | None) -> int | None:
-        if not raw_token:
-            return None
-        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-        return session.scalar(
-            select(UserSession.user_id).where(
-                UserSession.session_token_hash == token_hash,
-                UserSession.revoked_at.is_(None),
-                UserSession.expires_at > datetime.now(UTC),
-            )
-        )
 
     @staticmethod
     def find_user_by_id(session: Session, user_id: int) -> User | None:
