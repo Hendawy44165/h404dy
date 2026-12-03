@@ -13,6 +13,7 @@ export default function SiteHeader() {
     const isHome = pathname === '/';
     const usesHomeChrome =
         isHome ||
+        pathname === '/products' ||
         pathname.startsWith('/products/') ||
         pathname === '/cart' ||
         pathname === '/checkout';

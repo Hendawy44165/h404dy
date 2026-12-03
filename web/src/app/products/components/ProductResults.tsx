@@ -25,40 +25,65 @@ export default function ProductResults({
   onLoadMore,
   onRetry,
 }: ProductResultsProps) {
+  const showCount = requestState !== 'loading' && requestState !== 'failed'
+
   return (
     <>
       <div className="results-heading" aria-live="polite">
-        <h2>النتائج</h2>
-        {requestState !== 'loading' && requestState !== 'failed' && <span>{totalCount.toLocaleString('ar-EG')} منتج</span>}
+        <div>
+          <span className="results-kicker">نتائج الكتالوج</span>
+          <h2>النتائج</h2>
+        </div>
+        {showCount && <span className="results-count">{totalCount.toLocaleString('ar-EG')} منتج</span>}
       </div>
-      {requestState === 'loading' && <p className="state-message" role="status">جارٍ تحميل المنتجات…</p>}
+
+      {requestState === 'loading' && (
+        <>
+          <p className="visually-hidden" role="status">جارٍ تحميل المنتجات…</p>
+          <div className="products-skeleton-grid" aria-hidden="true">
+            {Array.from({ length: 8 }, (_, index) => <div className="products-skeleton-card" key={index} />)}
+          </div>
+        </>
+      )}
+
       {requestState === 'failed' && (
-        <div className="state-message error-message" role="alert">
+        <div className="products-state-card error-message" role="alert">
+          <h2>تعذر تحميل المنتجات</h2>
           <p>{error}</p>
-          <button type="button" className="text-button" onClick={onRetry}>إعادة المحاولة</button>
+          <button type="button" className="products-state-action" onClick={onRetry}>إعادة المحاولة</button>
         </div>
       )}
-      {requestState !== 'loading' && requestState !== 'failed' && products.length === 0 && (
-        <p className="state-message">لم نعثر على منتجات تطابق اختياراتك. جرّب تغيير البحث أو مسح بعض الفلاتر.</p>
+
+      {showCount && products.length === 0 && (
+        <div className="products-state-card">
+          <h2>لا توجد نتائج مطابقة</h2>
+          <p>لم نعثر على منتجات تطابق اختياراتك. جرّب تغيير البحث أو مسح بعض الفلاتر.</p>
+        </div>
       )}
+
       {products.length > 0 && (
-        <div className="product-grid">
+        <div className="products-grid">
           {products.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
       )}
-      {requestState === 'loading-more' && <p className="load-state" role="status">جارٍ تحميل المزيد من المنتجات…</p>}
+
+      {requestState === 'loading-more' && <p className="products-load-state" role="status">جارٍ تحميل المزيد من المنتجات…</p>}
+
       {requestState === 'more-failed' && (
-        <div className="load-state error-message" role="alert">
+        <div className="products-load-error error-message" role="alert">
           <p>{error}</p>
-          <button type="button" className="text-button" onClick={onLoadMore}>إعادة المحاولة</button>
+          <button type="button" className="products-state-action" onClick={onLoadMore}>إعادة المحاولة</button>
         </div>
       )}
+
       {nextOffset !== null && requestState === 'ready' && (
-        <button type="button" className="load-more-button" onClick={onLoadMore}>تحميل المزيد</button>
+        <button type="button" className="products-load-more" onClick={onLoadMore}>تحميل المزيد</button>
       )}
+
       {requestState === 'ready' && nextOffset === null && products.length > 0 && (
-        <p className="load-state" role="status">وصلت إلى نهاية النتائج.</p>
+        <p className="products-end-note" role="status">وصلت إلى نهاية النتائج.</p>
       )}
+
       <div className="load-sentinel" ref={sentinelRef} aria-hidden="true" />
     </>
   )

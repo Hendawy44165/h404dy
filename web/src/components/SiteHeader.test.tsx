@@ -51,7 +51,7 @@ describe('site header', () => {
     expect(screen.getByRole('link', { name: /سلة التسوق/ })).toHaveTextContent('(3)')
   })
 
-  it.each(['/cart', '/checkout'])('renders the home chrome on %s', (route) => {
+  it.each(['/products', '/cart', '/checkout'])('renders the home chrome on %s', (route) => {
     pathnameMock.mockReturnValue(route)
 
     render(<SiteHeader />)

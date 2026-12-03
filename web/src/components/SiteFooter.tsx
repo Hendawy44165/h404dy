@@ -9,6 +9,7 @@ export default function SiteFooter() {
     const isHome = pathname === '/';
     const usesHomeChrome =
         isHome ||
+        pathname === '/products' ||
         pathname.startsWith('/products/') ||
         pathname === '/cart' ||
         pathname === '/checkout';
