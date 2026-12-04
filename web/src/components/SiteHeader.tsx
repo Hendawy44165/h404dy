@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * SiteHeader
+ *
+ * Global storefront header. Subscribes to the Redux auth and cart slices to
+ * show the account entry point and cart count, and switches between the rich
+ * home chrome (announcement bar, nav, icon actions, search drawer) and a
+ * minimal header based on the current route. Owns only local search-drawer
+ * visibility state.
+ */
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -7,6 +17,15 @@ import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import HeaderSearch from './HeaderSearch';
 
+/**
+ * SiteHeader component.
+ *
+ * Derives account/cart display values from the store and renders either the
+ * full home header or the compact header. Also exposes the search drawer
+ * toggle. The sectionHref helper keeps hash navigation home-relative.
+ *
+ * @returns The header markup for the active route.
+ */
 export default function SiteHeader() {
     const cart = useAppSelector((state) => state.cart.cart);
     const auth = useAppSelector((state) => state.auth);
@@ -23,6 +42,13 @@ export default function SiteHeader() {
     const isRegistered = auth.user?.accountType === 'registered';
     const accountHref = isRegistered ? '/profile' : '/auth';
     const accountLabel = isRegistered ? 'حسابي' : 'تسجيل الدخول';
+    /**
+     * Builds a hash link that stays on the current page when already home,
+     * otherwise prefixes the hash with `/` to target the home page.
+     *
+     * @param hash - Anchor such as `#categories`.
+     * @returns The resolved href for the current route.
+     */
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
     const [searchOpen, setSearchOpen] = useState(false);
 

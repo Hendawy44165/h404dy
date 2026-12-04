@@ -1,8 +1,18 @@
+/**
+ * Hero / above-the-fold section for the home page.
+ * Presents the brand headline, material description, service guarantees, primary
+ * calls to action, and the signature hoodie photo. Purely static markup.
+ */
 import Link from 'next/link'
 import { ArrowLeft, ArrowLeftRight, Banknote, DoorOpen, Zap } from 'lucide-react'
 
+/** Image path for the signature hoodie shown in the hero media panel. */
 const heroImage = '/assets/H404dy.jpg'
 
+/**
+ * Renders the landing hero section.
+ * @returns The hero copy, guarantees, CTA links, and product photo.
+ */
 export default function HomeHero() {
   return (
     <section className="home-hero">

@@ -1,3 +1,11 @@
+"""Unit-level tests for authentication endpoints and session flows.
+
+Covers guest session creation and reuse, guest-to-registered conversion,
+registration CSRF protection, login with cart merging, refresh/logout token
+revocation, the profile endpoint, and admin role checks using the in-memory
+SQLite fixtures.
+"""
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -7,6 +15,11 @@ from api.app.services.security import hash_password, create_access_token
 
 
 def test_guest_endpoint_creates_new_guest_when_no_cookies(client):
+    """Create a brand-new guest account when the request carries no cookies.
+
+    Asserts the guest payload, that the user is a customer, and that access,
+    refresh, and CSRF cookies are set.
+    """
     response = client.post("/api/v1/auth/guest")
     assert response.status_code == 200
     data = response.json()
@@ -22,6 +35,11 @@ def test_guest_endpoint_creates_new_guest_when_no_cookies(client):
 
 
 def test_guest_endpoint_reuses_existing_guest_when_guest_cookies_sent(client):
+    """Reuse the same guest identity when the guest's cookies are sent back.
+
+    Calls the guest endpoint twice and asserts both responses return the same
+    user id.
+    """
     res1 = client.post("/api/v1/auth/guest")
     assert res1.status_code == 200
     guest_id_1 = res1.json()["user"]["id"]
@@ -34,6 +52,11 @@ def test_guest_endpoint_reuses_existing_guest_when_guest_cookies_sent(client):
 
 
 def test_guest_endpoint_rejects_registered_user(client, session_factory):
+    """Reject guest initialization for an already-authenticated registered user.
+
+    Seeds a registered user, sends a valid access token cookie, and asserts a
+    400 response whose detail mentions the existing authentication.
+    """
     with session_factory() as session:
         reg_user = User(
             email="existing@example.com",
@@ -54,6 +77,10 @@ def test_guest_endpoint_rejects_registered_user(client, session_factory):
 
 
 def test_register_without_csrf_fails(client):
+    """Reject registration requests that omit the CSRF token.
+
+    Asserts a 403 response whose detail calls out the missing CSRF token.
+    """
     payload = {
         "email": "testuser@example.com",
         "password": "Password123!",
@@ -65,6 +92,12 @@ def test_register_without_csrf_fails(client):
 
 
 def test_register_converts_active_guest_in_place(seeded_client, session_factory):
+    """Convert an active guest into a registered user while keeping the cart.
+
+    Seeds a cart item for the guest, registers with a valid CSRF token, and
+    asserts the same user id is upgraded, the email/full name are stored, and
+    the cart retains its item count.
+    """
     # Step 1: Initialize guest
     guest_res = seeded_client.post("/api/v1/auth/guest")
     guest_id = guest_res.json()["user"]["id"]
@@ -105,6 +138,12 @@ def test_register_converts_active_guest_in_place(seeded_client, session_factory)
 
 
 def test_login_and_cart_merge(seeded_client, session_factory):
+    """Merge a guest cart into the registered user's cart on login.
+
+    Creates a registered user with one unit of a variant and a guest with two
+    units of that variant plus three of another, then logs in and asserts the
+    quantities are summed and the retired guest account is gone.
+    """
     # Retrieve two variants from seeded catalog
     with session_factory() as session:
         variants = session.scalars(select(ProductVariant).limit(2)).all()
@@ -167,6 +206,11 @@ def test_login_and_cart_merge(seeded_client, session_factory):
 
 
 def test_token_refresh_and_revocation(client, session_factory):
+    """Rotate tokens on refresh and reject a revoked refresh token after logout.
+
+    Starts a guest session, refreshes tokens, logs out, then reuses the old
+    refresh token and asserts a 401 with a revoked/expired detail.
+    """
     guest_res = client.post("/api/v1/auth/guest")
     csrf_token = guest_res.cookies.get("csrf_token")
     refresh_token = guest_res.cookies.get("refresh_token")
@@ -202,6 +246,11 @@ def test_token_refresh_and_revocation(client, session_factory):
 
 
 def test_me_endpoint_returns_profile_cart_and_orders(client, session_factory):
+    """Return the authenticated user's profile along with their orders.
+
+    Seeds a registered user and one order, sends an access token cookie, and
+    asserts the profile email and the order's number and total are returned.
+    """
     with session_factory() as session:
         user = User(
             email="orders_test@example.com",
@@ -244,6 +293,11 @@ def test_me_endpoint_returns_profile_cart_and_orders(client, session_factory):
 
 
 def test_admin_check_authorization(client, session_factory):
+    """Allow only admin users through the admin verification endpoint.
+
+    Seeds a customer and an admin, then asserts the customer receives 403 and
+    the admin receives 200 with an admin-verified message.
+    """
     # Customer user
     with session_factory() as session:
         cust = User(

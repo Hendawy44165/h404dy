@@ -1,7 +1,20 @@
+/**
+ * Product card component for the catalog grid.
+ * Displays a single product's image, badges, metadata, color swatches, price,
+ * and links to its detail page. Pure presentational component.
+ */
+
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import type { Product } from '@/types/catalog'
 
+/**
+ * Renders one catalog product as a card.
+ *
+ * @param props Component props.
+ * @param props.product Product record with images, colors, pricing, and availability.
+ * @returns An article card linking to `/products/{slug}`.
+ */
 export default function ProductCard({ product }: { product: Product }) {
   return (
     <article className="products-card">

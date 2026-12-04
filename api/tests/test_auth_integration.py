@@ -1,4 +1,12 @@
-"""Unmocked end-to-end integration tests for /api/v1/auth/* against real PostgreSQL."""
+"""Unmocked end-to-end integration tests for /api/v1/auth/* against real PostgreSQL.
+
+Exercises the full authentication surface against a real database rather than
+dependency-overridden SQLite: guest session lifecycle, registration and guest
+conversion, login and cart merging, refresh-token rotation and revocation,
+logout, profile retrieval, and admin access control. Each test seeds the
+catalog and starts from cleared tables. Requires PostgreSQL (see the note
+below) and is marked ``integration``.
+"""
 
 #! Spin up the DB with docker first
 
@@ -24,7 +32,11 @@ pytestmark = pytest.mark.integration
 
 
 def _clear_all_tables() -> None:
-    """Truncate every schema table so each integration test starts and ends clean."""
+    """Truncate every schema table so each integration test starts and ends clean.
+
+    Truncates in reverse metadata order with ``RESTART IDENTITY CASCADE`` so
+    primary keys reset and foreign-key dependents are cleared together.
+    """
     table_names = ", ".join(f'"{table.name}"' for table in reversed(Base.metadata.sorted_tables))
     with get_engine().begin() as conn:
         conn.execute(text(f"TRUNCATE TABLE {table_names} RESTART IDENTITY CASCADE"))
@@ -32,6 +44,15 @@ def _clear_all_tables() -> None:
 
 @pytest.fixture(scope="module", autouse=True)
 def _load_integration_env():
+    """Load integration environment settings and initialize the schema once per module.
+
+    Loads the API ``.env`` file, enables demo seeding, clears cached engine and
+    factory, and creates the schema before any test runs. Afterwards it clears
+    all tables and disposes of the engine.
+
+    Yields:
+        None, after module-wide setup has completed.
+    """
     env_path = Path(__file__).resolve().parents[1] / ".env"
     load_dotenv(env_path)
     os.environ.setdefault("ALLOW_DEMO_SEED", "1")
@@ -45,7 +66,15 @@ def _load_integration_env():
 
 @pytest.fixture
 def pg_client():
-    """Real FastAPI TestClient backed by seeded PostgreSQL, cleared after each test."""
+    """Provide a real ``TestClient`` backed by seeded PostgreSQL.
+
+    Clears every table, seeds the catalog, and yields a client against the
+    real app (no dependency overrides). Tables are cleared again after the
+    test so no state leaks between tests.
+
+    Yields:
+        A ``TestClient`` connected to the PostgreSQL instance.
+    """
     _clear_all_tables()
     with get_session_factory()() as session:
         seed_catalog(session)
@@ -57,6 +86,17 @@ def pg_client():
 
 
 def _make_expired_jwt(user_id: int, *, token_type: str, role: str = "customer", account_type: str = "guest") -> str:
+    """Build a signed JWT that expired five minutes ago.
+
+    Args:
+        user_id: Subject user identifier encoded in ``sub``.
+        token_type: Either ``"access"`` or ``"refresh"``; controls extra claims.
+        role: Role claim added only for access tokens.
+        account_type: Account-type claim added only for access tokens.
+
+    Returns:
+        An encoded JWT signed with the configured secret and algorithm.
+    """
     now = datetime.now(UTC)
     payload: dict[str, object] = {
         "sub": str(user_id),
@@ -73,6 +113,14 @@ def _make_expired_jwt(user_id: int, *, token_type: str, role: str = "customer", 
 
 
 def _set_cookie_headers(response) -> dict[str, str]:
+    """Map cookie names to their raw ``Set-Cookie`` header strings.
+
+    Args:
+        response: An HTTP response carrying one or more ``Set-Cookie`` headers.
+
+    Returns:
+        A dict keyed by cookie name whose values are the full header strings.
+    """
     return {header.split("=", 1)[0].strip(): header for header in response.headers.get_list("set-cookie")}
 
 
@@ -82,6 +130,11 @@ def _set_cookie_headers(response) -> dict[str, str]:
 
 
 def test_guest_creates_new_user_cart_session_and_cookies(pg_client: TestClient):
+    """Create a guest user, empty cart, active session, and correctly scoped cookies.
+
+    Asserts the response payload, cookie security attributes (HttpOnly on
+    access/refresh but not CSRF), and the persisted user/session rows.
+    """
     res = pg_client.post("/api/v1/auth/guest")
     assert res.status_code == 200
     body = res.json()
@@ -106,6 +159,11 @@ def test_guest_creates_new_user_cart_session_and_cookies(pg_client: TestClient):
 
 
 def test_guest_reuses_existing_guest_with_valid_access_token(pg_client: TestClient):
+    """Reuse the existing guest when a valid access token is presented.
+
+    Calls the guest endpoint twice and asserts the guest id is stable and only
+    one guest account exists in the database.
+    """
     res1 = pg_client.post("/api/v1/auth/guest")
     assert res1.status_code == 200
     guest_id = res1.json()["user"]["id"]
@@ -120,6 +178,11 @@ def test_guest_reuses_existing_guest_with_valid_access_token(pg_client: TestClie
 
 
 def test_guest_reuses_existing_guest_with_refresh_token_only(pg_client: TestClient):
+    """Reuse the guest from a refresh token alone and issue a fresh access token.
+
+    Clears all cookies except ``refresh_token``, calls the guest endpoint, and
+    asserts the same guest id plus a new access token cookie.
+    """
     res1 = pg_client.post("/api/v1/auth/guest")
     guest_id = res1.json()["user"]["id"]
     refresh_token = res1.cookies.get("refresh_token")
@@ -134,6 +197,11 @@ def test_guest_reuses_existing_guest_with_refresh_token_only(pg_client: TestClie
 
 
 def test_guest_falls_back_to_refresh_token_when_access_token_expired(pg_client: TestClient):
+    """Fall back to the refresh token when the access token has expired.
+
+    Seeds a guest cart item, replaces the access token with an expired JWT,
+    and asserts the guest and cart contents are preserved.
+    """
     res1 = pg_client.post("/api/v1/auth/guest")
     guest_id = res1.json()["user"]["id"]
     refresh_token = res1.cookies.get("refresh_token")
@@ -158,6 +226,11 @@ def test_guest_falls_back_to_refresh_token_when_access_token_expired(pg_client: 
 
 
 def test_guest_creates_new_guest_when_refresh_token_is_revoked(pg_client: TestClient):
+    """Create a fresh guest when the supplied refresh token was revoked by logout.
+
+    Logs the original guest out, replays its refresh token, and asserts the
+    endpoint returns a different guest id.
+    """
     res1 = pg_client.post("/api/v1/auth/guest")
     guest_id_1 = res1.json()["user"]["id"]
     refresh_token_1 = res1.cookies.get("refresh_token")
@@ -175,6 +248,11 @@ def test_guest_creates_new_guest_when_refresh_token_is_revoked(pg_client: TestCl
 
 
 def test_guest_rejects_authenticated_registered_user(pg_client: TestClient):
+    """Reject guest initialization when the caller is an authenticated registered user.
+
+    Registers a user, then calls the guest endpoint and asserts a 400 whose
+    detail indicates the caller is already authenticated.
+    """
     guest_res = pg_client.post("/api/v1/auth/guest")
     csrf = guest_res.cookies.get("csrf_token")
     reg_res = pg_client.post(
@@ -195,6 +273,10 @@ def test_guest_rejects_authenticated_registered_user(pg_client: TestClient):
 
 
 def test_register_requires_valid_csrf(pg_client: TestClient):
+    """Reject registration when the CSRF token is missing.
+
+    Asserts a 403 response whose detail references CSRF.
+    """
     res = pg_client.post(
         "/api/v1/auth/register",
         json={"email": "nocsrf@example.com", "password": "StrongPassword123!"},
@@ -204,6 +286,11 @@ def test_register_requires_valid_csrf(pg_client: TestClient):
 
 
 def test_register_creates_new_user_without_guest_session(pg_client: TestClient):
+    """Create a registered user from a CSRF-only pre-flight with no guest session.
+
+    Asserts the normalized email, role, and full name, and verifies the stored
+    password is an Argon2 hash rather than plaintext.
+    """
     # Obtain a CSRF token from guest endpoint, then clear auth tokens to simulate CSRF-only pre-flight
     guest_res = pg_client.post("/api/v1/auth/guest")
     csrf = guest_res.cookies.get("csrf_token")
@@ -236,6 +323,11 @@ def test_register_creates_new_user_without_guest_session(pg_client: TestClient):
 
 
 def test_register_converts_active_guest_and_preserves_cart(pg_client: TestClient):
+    """Convert an active guest to a registered account without losing cart contents.
+
+    Seeds three units in the guest cart, registers, and asserts the user id is
+    unchanged and the cart still reports three items.
+    """
     guest_res = pg_client.post("/api/v1/auth/guest")
     guest_id = guest_res.json()["user"]["id"]
     csrf = guest_res.cookies.get("csrf_token")
@@ -261,6 +353,11 @@ def test_register_converts_active_guest_and_preserves_cart(pg_client: TestClient
 
 
 def test_register_duplicate_email_returns_409_and_validation_errors_return_422(pg_client: TestClient):
+    """Return 409 for a duplicate email and 422 for malformed or extra input.
+
+    Attempts registration with the seeded admin email, a malformed email, a
+    too-short password, and an extra ``role`` field, asserting each status.
+    """
     guest_res = pg_client.post("/api/v1/auth/guest")
     csrf = guest_res.cookies.get("csrf_token")
 
@@ -300,6 +397,11 @@ def test_register_duplicate_email_returns_409_and_validation_errors_return_422(p
 
 
 def test_login_csrf_and_invalid_credentials(pg_client: TestClient):
+    """Reject login without CSRF, with a wrong password, or an unknown email.
+
+    Asserts 403 for the missing CSRF token and 401 for both credential
+    failures.
+    """
     no_csrf = pg_client.post(
         "/api/v1/auth/login",
         json={"email": "admin@h4o4dy.store", "password": "admin123456"},
@@ -325,6 +427,12 @@ def test_login_csrf_and_invalid_credentials(pg_client: TestClient):
 
 
 def test_login_succeeds_without_guest_and_merges_guest_cart_when_present(pg_client: TestClient):
+    """Log in with normalized email and merge overlapping guest cart quantities.
+
+    Gives the registered user one unit of a variant and the guest two of it
+    plus four of another, then asserts the merged quantity map, total, and the
+    removal of the guest account.
+    """
     # Register a user with 1 item in cart
     g1 = pg_client.post("/api/v1/auth/guest")
     csrf1 = g1.cookies.get("csrf_token")
@@ -386,6 +494,11 @@ def test_login_succeeds_without_guest_and_merges_guest_cart_when_present(pg_clie
 
 
 def test_refresh_rotation_reuse_rejection_and_error_cases(pg_client: TestClient):
+    """Rotate refresh tokens and reject reuse, wrong token types, and expiry.
+
+    Asserts 403 without CSRF, 401 without a refresh cookie, a new refresh token
+    on valid use, and 401 for a reused, wrong-type, or expired token.
+    """
     guest_res = pg_client.post("/api/v1/auth/guest")
     guest_id = guest_res.json()["user"]["id"]
     csrf1 = guest_res.cookies.get("csrf_token")
@@ -432,6 +545,11 @@ def test_refresh_rotation_reuse_rejection_and_error_cases(pg_client: TestClient)
 
 
 def test_logout_revokes_session_and_handles_missing_refresh_cookie(pg_client: TestClient):
+    """Revoke the server-side session on logout and tolerate a missing refresh cookie.
+
+    Asserts 403 without CSRF, 200 on valid logout, 401 when refreshing with the
+    revoked token, and 200 when logging out without a refresh token.
+    """
     guest_res = pg_client.post("/api/v1/auth/guest")
     csrf = guest_res.cookies.get("csrf_token")
     refresh = guest_res.cookies.get("refresh_token")
@@ -460,6 +578,11 @@ def test_logout_revokes_session_and_handles_missing_refresh_cookie(pg_client: Te
 
 
 def test_me_endpoint_unauthenticated_guest_and_registered_with_orders(pg_client: TestClient):
+    """Exercise /me across unauthenticated, guest, wrong-token, and registered states.
+
+    Asserts 401 when unauthenticated, wrong token type, or expired; empty
+    orders for a guest; and the profile, cart, and order for a registered user.
+    """
     # Unauthenticated -> 401
     assert pg_client.get("/api/v1/auth/me").status_code == 401
 
@@ -529,6 +652,11 @@ def test_me_endpoint_unauthenticated_guest_and_registered_with_orders(pg_client:
 
 
 def test_admin_check_enforces_authentication_and_admin_role(pg_client: TestClient):
+    """Enforce authentication and the admin role on the admin verification endpoint.
+
+    Asserts 401 when unauthenticated, 403 for guests and registered customers,
+    and 200 for the seeded admin after a successful login.
+    """
     # Unauthenticated -> 401
     assert pg_client.get("/api/v1/auth/admin/check").status_code == 401
 

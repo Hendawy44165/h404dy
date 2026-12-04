@@ -1,3 +1,11 @@
+"""Authentication HTTP endpoints.
+
+Exposes guest sessions, registration, login, token refresh, logout, the
+current-user profile and an admin access check. Handlers translate service
+results into response models, set or clear authentication cookies, and map
+domain errors to HTTP status codes.
+"""
+
 from __future__ import annotations
 
 from typing import Annotated
@@ -39,6 +47,16 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def _set_auth_cookies(response: Response, tokens: AuthTokens) -> None:
+    """Write the access, refresh and CSRF cookies onto a response.
+
+    Access and refresh tokens are HTTP-only; the CSRF token is deliberately
+    readable by the client so it can be echoed in the ``X-CSRF-Token`` header.
+    Cookie lifetime and security attributes come from the application config.
+
+    Args:
+        response: The outgoing FastAPI response to attach cookies to.
+        tokens: The token bundle to store in cookies.
+    """
     secure = is_cookie_secure()
     samesite = get_cookie_samesite()
     access_max_age = get_access_token_expire_minutes() * 60
@@ -74,6 +92,14 @@ def _set_auth_cookies(response: Response, tokens: AuthTokens) -> None:
 
 
 def _clear_auth_cookies(response: Response) -> None:
+    """Delete the authentication cookies from the client.
+
+    Removes ``access_token``, ``refresh_token`` and ``csrf_token`` using the
+    same path, security and SameSite attributes used when they were set.
+
+    Args:
+        response: The outgoing FastAPI response from which to expire cookies.
+    """
     secure = is_cookie_secure()
     samesite = get_cookie_samesite()
     for cookie_name in ("access_token", "refresh_token", "csrf_token"):
@@ -87,6 +113,16 @@ def _clear_auth_cookies(response: Response) -> None:
 
 
 def _serialize_cart(cart: Cart | None) -> CartSummary | None:
+    """Convert a cart entity into its API summary model.
+
+    Args:
+        cart: The cart to serialize, or ``None``.
+
+    Returns:
+        A :class:`CartSummary` with per-item details and totals, or ``None``
+        when no cart is supplied. Missing variant relations fall back to
+        neutral placeholder names and zero price.
+    """
     if not cart:
         return None
     items = []
@@ -116,6 +152,15 @@ def _serialize_cart(cart: Cart | None) -> CartSummary | None:
 
 
 def _serialize_order(order: Order) -> OrderSummary:
+    """Convert an order entity into its API summary model.
+
+    Args:
+        order: The order to serialize, including its line items.
+
+    Returns:
+        An :class:`OrderSummary` containing order metadata and item snapshots.
+        Missing variant relations fall back to placeholder values.
+    """
     items = []
     for item in order.items:
         p_name = item.variant.product.name if item.variant and item.variant.product else "Product"
@@ -150,6 +195,14 @@ def _serialize_order(order: Order) -> OrderSummary:
 
 
 def _serialize_user(user: User) -> UserResponse:
+    """Convert a user entity into its public API representation.
+
+    Args:
+        user: The user to serialize.
+
+    Returns:
+        A :class:`UserResponse` without credentials or security fields.
+    """
     return UserResponse(
         id=user.id,
         account_type=user.account_type,
@@ -167,6 +220,25 @@ def guest_endpoint(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ) -> AuthResponse:
+    """Initialize or resume a guest session.
+
+    HTTP: ``POST /auth/guest``. No authentication is required. If the request
+    already carries a valid guest access/refresh token, that guest is reused;
+    otherwise a new guest user and cart are created.
+
+    Args:
+        request: The incoming request, used to read existing auth cookies.
+        response: The outgoing response, used to set new auth cookies.
+        db: The request-scoped database session.
+
+    Returns:
+        An :class:`AuthResponse` containing the guest user, cart summary and a
+        confirmation message.
+
+    Raises:
+        HTTPException: 400 if the caller is already authenticated as a
+            registered account; 500 for unexpected failures.
+    """
     access_cookie = request.cookies.get("access_token")
     refresh_cookie = request.cookies.get("refresh_token")
     try:
@@ -197,6 +269,28 @@ def register(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User | None, Depends(get_current_user_optional)] = None,
 ) -> AuthResponse:
+    """Register a new account or upgrade an existing guest.
+
+    HTTP: ``POST /auth/register``. Requires a valid CSRF token. When the
+    caller is a guest, that guest account is converted in place so its cart
+    carries over; otherwise a new registered user is created.
+
+    Args:
+        payload: Validated registration fields (email, password, name, phone).
+        request: The incoming request.
+        response: The outgoing response, used to set auth cookies.
+        db: The request-scoped database session.
+        current_user: The optionally-authenticated caller, used to detect a
+            guest account for conversion.
+
+    Returns:
+        An :class:`AuthResponse` containing the registered user, cart summary
+        and a confirmation message.
+
+    Raises:
+        HTTPException: 409 if the email is already registered; 400 for other
+            validation or registration failures.
+    """
     guest_id = current_user.id if current_user and current_user.account_type == "guest" else None
     try:
         result = AuthService.register(
@@ -231,6 +325,27 @@ def login(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User | None, Depends(get_current_user_optional)] = None,
 ) -> AuthResponse:
+    """Authenticate a user and start a session.
+
+    HTTP: ``POST /auth/login``. Requires a valid CSRF token. If the caller is
+    a guest, that guest's cart is merged into the authenticated account and
+    the guest record is retired.
+
+    Args:
+        payload: Validated login credentials.
+        request: The incoming request.
+        response: The outgoing response, used to set auth cookies.
+        db: The request-scoped database session.
+        current_user: The optionally-authenticated caller, used to detect a
+            guest account whose cart should be merged.
+
+    Returns:
+        An :class:`AuthResponse` containing the user, cart summary and a
+        confirmation message.
+
+    Raises:
+        HTTPException: 401 for invalid email/password; 400 for other failures.
+    """
     guest_id = current_user.id if current_user and current_user.account_type == "guest" else None
     try:
         result = AuthService.login(
@@ -261,6 +376,24 @@ def refresh_tokens(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ) -> MessageResponse:
+    """Rotate the refresh token and issue a new token pair.
+
+    HTTP: ``POST /auth/refresh``. Requires a valid CSRF token and a
+    ``refresh_token`` cookie. On success the old session is revoked and new
+    access, refresh and CSRF cookies are set.
+
+    Args:
+        request: The incoming request, read for the refresh cookie.
+        response: The outgoing response, used to set or clear auth cookies.
+        db: The request-scoped database session.
+
+    Returns:
+        A :class:`MessageResponse` confirming the refresh.
+
+    Raises:
+        HTTPException: 401 if the refresh token is missing, invalid, revoked or
+            expired; 400 for other failures. Auth cookies are cleared on error.
+    """
     refresh_token = request.cookies.get("refresh_token")
     if not refresh_token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token missing")
@@ -287,6 +420,20 @@ def logout(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ) -> MessageResponse:
+    """End the current session and clear authentication cookies.
+
+    HTTP: ``POST /auth/logout``. Requires a valid CSRF token. The refresh
+    token's session is revoked when present; any failure is swallowed so the
+    client can always complete logout. Auth cookies are removed regardless.
+
+    Args:
+        request: The incoming request, read for the refresh cookie.
+        response: The outgoing response, used to clear auth cookies.
+        db: The request-scoped database session.
+
+    Returns:
+        A :class:`MessageResponse` confirming logout.
+    """
     refresh_token = request.cookies.get("refresh_token")
     try:
         AuthService.logout(db, refresh_token=refresh_token)
@@ -303,6 +450,22 @@ def get_current_profile(
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
 ) -> UserProfileResponse:
+    """Return the authenticated user's profile, cart and order history.
+
+    HTTP: ``GET /auth/me``. Requires authentication.
+
+    Args:
+        current_user: The authenticated user.
+        db: The request-scoped database session.
+
+    Returns:
+        A :class:`UserProfileResponse` with the serialized user, cart summary
+        and order summaries.
+
+    Raises:
+        HTTPException: 401 if the user is no longer found (surfaced by the
+            authentication dependency).
+    """
     user, cart, orders = AuthService.get_user_profile_and_orders(db, current_user.id)
     return UserProfileResponse(
         user=_serialize_user(user),
@@ -315,4 +478,18 @@ def get_current_profile(
 def admin_check(
     admin_user: Annotated[User, Depends(require_admin)],
 ) -> MessageResponse:
+    """Confirm that the caller has administrator privileges.
+
+    HTTP: ``GET /auth/admin/check``. Requires an authenticated admin user via
+    the :func:`require_admin` dependency.
+
+    Args:
+        admin_user: The authenticated administrator.
+
+    Returns:
+        A :class:`MessageResponse` naming the verified admin user.
+
+    Raises:
+        HTTPException: 403 if the caller is not an administrator.
+    """
     return MessageResponse(message=f"Admin access verified for user {admin_user.id}")

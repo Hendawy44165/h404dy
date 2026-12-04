@@ -1,3 +1,11 @@
+"""Aggregate application router.
+
+Collects the feature routers (authentication, cart, catalog, category and
+product fetching, and orders) into a single ``APIRouter`` instance that the
+FastAPI application mounts. No endpoint logic lives here; this module only
+wires the sub-routers together.
+"""
+
 from fastapi import APIRouter
 
 from .auth import router as auth_router

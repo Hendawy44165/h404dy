@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Storefront home page.
+ * Runs a catalog health check on mount to drive the product section's
+ * loading/ready/failed states, and composes the marketing sections in order.
+ */
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/services/api'
 import FloatingContact from '@/components/FloatingContact'
@@ -10,8 +15,15 @@ import HomeFeatured from './components/HomeFeatured'
 import HomeHero from './components/HomeHero'
 import HomeProductSection from './components/HomeProductSection'
 
+/** Lifecycle state for the home catalog health check. */
 type LoadState = 'loading' | 'ready' | 'failed'
 
+/**
+ * Home route component.
+ * Fetches the home catalog once per retry attempt and renders the hero,
+ * bundles, collection band, product catalog, reviews, and floating contact.
+ * @returns The composed landing page UI.
+ */
 export default function Page() {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [errorMessage, setErrorMessage] = useState('')

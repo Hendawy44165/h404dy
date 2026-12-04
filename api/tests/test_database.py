@@ -1,3 +1,10 @@
+"""Tests for the database service layer, ORM schema, and transactions.
+
+Covers the ``get_session`` generator lifecycle, catalog/category/product/cart/
+order queries, uniqueness and foreign-key constraints, cascade deletes, and
+transaction rollback semantics against the in-memory test database.
+"""
+
 import pytest
 from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
@@ -28,7 +35,11 @@ from api.app.database.database import (
 
 
 def test_get_session_generator_lifecycle(session_factory, monkeypatch):
-    """Verify get_session yields an active session and closes it cleanly upon exit."""
+    """Verify get_session yields an active session and closes it cleanly upon exit.
+
+    Wraps the session's ``close`` method with a spy, exhausts the generator,
+    and asserts ``StopIteration`` is raised after close was called.
+    """
     monkeypatch.setattr("api.app.database.database.get_session_factory", lambda: session_factory)
     gen = get_session()
     session = next(gen)
@@ -38,6 +49,7 @@ def test_get_session_generator_lifecycle(session_factory, monkeypatch):
     original_close = session.close
 
     def spy_close():
+        """Mark the session as closed, then delegate to the real close method."""
         nonlocal closed
         closed = True
         original_close()
@@ -51,7 +63,11 @@ def test_get_session_generator_lifecycle(session_factory, monkeypatch):
 
 
 def test_database_service_categories(session_factory):
-    """Verify category listing and existence queries against active products."""
+    """Verify category listing and existence queries against active products.
+
+    Seeds the catalog, asserts categories expose ``name`` and ``slug``, and
+    checks that existing and non-existent slugs are reported correctly.
+    """
     with session_factory() as session:
         seed_catalog(session)
         categories = H404dyDB.fetch_categories(session)
@@ -65,7 +81,11 @@ def test_database_service_categories(session_factory):
 
 
 def test_database_service_catalog_search_and_filters(session_factory):
-    """Verify catalog search with Arabic/English terms, filters, and price sorting."""
+    """Verify catalog search with Arabic/English terms, filters, and price sorting.
+
+    Seeds the catalog, searches in both languages, filters by size and stock,
+    and asserts ascending/descending price ordering at the boundaries.
+    """
     with session_factory() as session:
         seed_catalog(session)
 
@@ -97,7 +117,11 @@ def test_database_service_catalog_search_and_filters(session_factory):
 
 
 def test_database_service_product_lookup(session_factory):
-    """Verify product retrieval by slug and by catalog key."""
+    """Verify product retrieval by slug and by catalog key.
+
+    Fetches a seeded product, asserts both lookups resolve to the same record,
+    and confirms unknown identifiers return ``None``.
+    """
     with session_factory() as session:
         seed_catalog(session)
         products, _ = H404dyDB.fetch_catalog(session, limit=1)
@@ -117,7 +141,12 @@ def test_database_service_product_lookup(session_factory):
 
 
 def test_database_service_user_cart_lifecycle(session_factory):
-    """Verify user cart creation, reuse, and loading."""
+    """Verify user cart creation, reuse, and loading.
+
+    Creates a guest user and cart, asserts repeated creation reuses the same
+    cart, and that loading returns the cart while an unknown id returns
+    ``None``.
+    """
     with session_factory() as session:
         user = H404dyDB.create_user(session, account_type="guest", role="customer")
         cart = H404dyDB.get_or_create_user_cart(session, user.id)
@@ -135,7 +164,11 @@ def test_database_service_user_cart_lifecycle(session_factory):
 
 
 def test_database_service_variant_and_inventory_queries(session_factory):
-    """Verify variant lookup by attributes, ID, and corresponding inventory."""
+    """Verify variant lookup by attributes, ID, and corresponding inventory.
+
+    Seeds the catalog, resolves a variant by product/color/size and by id, and
+    asserts its inventory record references the same variant.
+    """
     with session_factory() as session:
         seed_catalog(session)
         products, _ = H404dyDB.fetch_catalog(session, limit=1)
@@ -158,7 +191,12 @@ def test_database_service_variant_and_inventory_queries(session_factory):
 
 
 def test_database_service_orders_and_idempotency(session_factory):
-    """Verify order retrieval by idempotency key and order number."""
+    """Verify order retrieval by idempotency key and order number.
+
+    Inserts a confirmed order, asserts it is found by idempotency key and
+    order number for its user, that an unknown key returns ``None``, and that
+    it appears in the user's order list.
+    """
     with session_factory() as session:
         user = User(account_type="guest", role="customer")
         session.add(user)
@@ -198,7 +236,11 @@ def test_database_service_orders_and_idempotency(session_factory):
 
 
 def test_schema_unique_constraints(session_factory):
-    """Verify unique constraint violations raise IntegrityError."""
+    """Verify unique constraint violations raise IntegrityError.
+
+    Attempts duplicate category slugs and duplicate product catalog keys,
+    asserting each second insert fails and can be rolled back.
+    """
     with session_factory() as session:
         # Category slug uniqueness
         cat1 = Category(name="Category A", slug="cat-slug")
@@ -240,7 +282,11 @@ def test_schema_unique_constraints(session_factory):
 
 
 def test_schema_foreign_key_and_cascade_constraints(session_factory):
-    """Verify foreign key enforcement and cascade deletion on products."""
+    """Verify foreign key enforcement and cascade deletion on products.
+
+    Asserts a product with a missing category raises ``IntegrityError``, and
+    that deleting a valid product also deletes its variants and images.
+    """
     with session_factory() as session:
         cat = Category(name="Apparel", slug="apparel")
         color = Color(name="Black", name_ar="أسود", hex_code="#000000")
@@ -299,7 +345,11 @@ def test_schema_foreign_key_and_cascade_constraints(session_factory):
 
 
 def test_transaction_atomicity_and_rollback(session_factory):
-    """Verify atomic rollback leaves database unmutated after an aborted transaction."""
+    """Verify atomic rollback leaves database unmutated after an aborted transaction.
+
+    Flushes a new user, rolls back before commit, and asserts the user count is
+    unchanged and the row is absent.
+    """
     with session_factory() as session:
         initial_users_count = len(session.scalars(select(User)).all())
 

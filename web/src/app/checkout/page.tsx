@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Checkout page.
+ * Guards the route so only registered users with a non-empty cart can check out,
+ * collects delivery details, and submits the order with an idempotency key before
+ * redirecting to the order confirmation route.
+ */
 import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -12,6 +18,7 @@ import CheckoutTrustBanner from './components/CheckoutTrustBanner'
 import DeliverySection, { type CheckoutFormState } from './components/DeliverySection'
 import PaymentSection from './components/PaymentSection'
 
+/** Blank checkout form values used to initialize the delivery form state. */
 const initialForm: CheckoutFormState = {
   fullName: '',
   phone: '',
@@ -23,6 +30,12 @@ const initialForm: CheckoutFormState = {
   notes: '',
 }
 
+/**
+ * Converts the checkout form state into the API delivery payload.
+ * Joins address parts and normalizes the phone number into E.164 (+20) format.
+ * @param form - The current checkout form values.
+ * @returns Delivery details shaped for the order service.
+ */
 function toDeliveryDetails(form: CheckoutFormState): DeliveryDetails {
   const address = [form.area, form.street, form.apartment, form.landmark]
     .map((part) => part.trim())
@@ -39,6 +52,10 @@ function toDeliveryDetails(form: CheckoutFormState): DeliveryDetails {
   }
 }
 
+/**
+ * Renders the checkout page and order-placement form.
+ * @returns The checkout UI, or an auth/cart state message when prerequisites are missing.
+ */
 export default function CheckoutPage() {
   const router = useRouter()
   const dispatch = useAppDispatch()
@@ -60,6 +77,12 @@ export default function CheckoutPage() {
     }
   }, [auth.status, auth.user, router])
 
+  /**
+   * Submits the order with cash-on-delivery payment and a stable idempotency key.
+   * Clears the cart and navigates to the confirmation page on success.
+   * @param event - The form submit event, prevented from causing a page reload.
+   * @returns A promise that resolves when submission settles.
+   */
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!cart?.items.length) return

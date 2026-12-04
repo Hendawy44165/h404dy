@@ -1,3 +1,9 @@
+/**
+ * Product reviews section.
+ * Renders a static, Arabic-language rating summary (average, distribution bars)
+ * and a feed of verified customer reviews for the product detail page.
+ */
+
 import { Star } from 'lucide-react'
 
 const PDP_REVIEWS = [
@@ -33,6 +39,11 @@ const RATING_BARS = [
   { label: '3 نجوم', pct: 1 },
 ]
 
+/**
+ * Renders the reviews summary and review feed.
+ *
+ * @returns The reviews section with rating cards and review articles.
+ */
 export default function ProductReviewsSection() {
   return (
     <section className="pdp-reviews-section" id="reviews-anchor">

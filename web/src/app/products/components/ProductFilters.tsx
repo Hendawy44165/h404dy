@@ -1,6 +1,16 @@
+/**
+ * Catalog filter form component.
+ * Provides search, size/color checkboxes, material, availability, price range,
+ * and sort controls. Filter values are owned by the parent via a draft state.
+ */
+
 import type { FormEvent } from 'react'
 import type { ProductQueryState } from '@/lib/productQuery'
 
+/**
+ * Props for {@link ProductFilters}.
+ * All filter values are controlled; the parent owns draft state and handlers.
+ */
 interface ProductFiltersProps {
   draft: ProductQueryState
   onDraftChange: (draft: ProductQueryState) => void
@@ -19,6 +29,20 @@ const colors = [
   ['Washed Charcoal', 'فحمي مغسول'],
 ]
 
+/**
+ * Renders the catalog filter panel.
+ * Emits draft changes on input, toggles on checkbox clicks, price updates on
+ * numeric input, and submits/clears through the provided callbacks.
+ *
+ * @param props Filter state and change/submit handlers.
+ * @param props.draft Current editable filter values.
+ * @param props.onDraftChange Replaces the draft when a text/select field changes.
+ * @param props.onSubmit Handles form submission.
+ * @param props.onClear Clears all filters.
+ * @param props.onToggle Toggles a size or color checkbox value.
+ * @param props.onPriceChange Updates a price bound.
+ * @returns A form element containing all filter fields.
+ */
 export default function ProductFilters({
   draft,
   onDraftChange,

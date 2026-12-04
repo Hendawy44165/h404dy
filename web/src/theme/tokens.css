@@ -1,3 +1,12 @@
+/*
+ * tokens.css
+ *
+ * Design-token stylesheet for the storefront. Declares the global CSS custom
+ * properties (colors, surfaces, brand accents and font stacks) on `:root` that
+ * the rest of the theme consumes. No selectors or component styles are defined
+ * beyond the token root.
+ */
+
 :root {
   color-scheme: light;
   --paper: #fbf9f6;

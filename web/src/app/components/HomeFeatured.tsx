@@ -1,11 +1,21 @@
+/**
+ * Featured bundles section ("exclusive offers").
+ * Renders three static hoodie bundle cards with imagery, perks, pricing, and a
+ * link to the products page; the popular bundle receives highlighted styling.
+ */
 import Link from 'next/link'
 import { Check, ShoppingBag } from 'lucide-react'
 
+/** Image path for the black signature hoodie. */
 const BLACK_HOODIE = '/assets/H404dy.jpg'
+/** Image path for the sand-colored hoodie. */
 const SAND_HOODIE = '/assets/sand.jpg'
+/** Image path for the olive-colored hoodie. */
 const OLIVE_HOODIE = '/assets/oily.jpg'
+/** Image path for the slate/navy hoodie. */
 const SLATE_HOODIE = '/assets/blue.jpg'
 
+/** Static bundle definitions (copy, pricing, perks, and imagery) for the offers grid. */
 const BUNDLES = [
   {
     id: 'duo-basic',
@@ -58,6 +68,10 @@ const BUNDLES = [
   },
 ]
 
+/**
+ * Renders the bundle offers section, including the "popular" highlight card.
+ * @returns The featured bundles UI.
+ */
 export default function HomeFeatured() {
   return (
     <section className="home-section" id="bundles">

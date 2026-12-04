@@ -1,17 +1,26 @@
 'use client'
 
+/**
+ * Home product catalog section with design-based filter tabs.
+ * Owns the active filter state and renders skeleton, error, or a grid of static
+ * hoodie cards (each with client-side color selection) depending on the load state
+ * supplied by the parent page.
+ */
 import { useState } from 'react'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 
+/** Filter tab keys used to narrow the hoodie catalog by design category. */
 type FilterKey = 'all' | 'heavy' | 'geometric' | 'calligraphy'
 
+/** A selectable hoodie color with its display name, swatch hex, and image path. */
 interface ColorOption {
   name: string
   hex: string
   image: string
 }
 
+/** Static catalog entry for a hoodie card. */
 interface HoodieItem {
   id: string
   slug: string
@@ -26,6 +35,7 @@ interface HoodieItem {
   defaultColorIndex: number
 }
 
+/** Available color options used by every hoodie card's swatch selector. */
 const COLOR_OPTIONS: ColorOption[] = [
   { name: 'أسود فحمي', hex: '#1b1c1b', image: '/assets/H404dy.jpg' },
   { name: 'بيج صحراوي', hex: '#d6c7b2', image: '/assets/sand.jpg' },
@@ -33,6 +43,7 @@ const COLOR_OPTIONS: ColorOption[] = [
   { name: 'كحلي حجري', hex: '#465463', image: '/assets/blue.jpg' },
 ]
 
+/** Filter tab definitions mapping each key to its Arabic label. */
 const FILTER_TABS: Array<{ key: FilterKey; label: string }> = [
   { key: 'all', label: 'الكل' },
   { key: 'heavy', label: 'هوديز 450GSM قطن ثقيل' },
@@ -40,6 +51,7 @@ const FILTER_TABS: Array<{ key: FilterKey; label: string }> = [
   { key: 'calligraphy', label: 'هوديز كاليجرافي وتيبوغرافي' },
 ]
 
+/** Static hoodie catalog entries rendered by the product grid. */
 const HOODIE_ITEMS: HoodieItem[] = [
   {
     id: '1',
@@ -142,12 +154,20 @@ const HOODIE_ITEMS: HoodieItem[] = [
   },
 ]
 
+/** Props for the home product section, driven by the parent's catalog load state. */
 interface HomeProductSectionProps {
   loadState: 'loading' | 'ready' | 'failed'
   errorMessage: string
   onRetry: () => void
 }
 
+/**
+ * Renders the filterable home product catalog.
+ * @param loadState - Current catalog load status controlling which UI state is shown.
+ * @param errorMessage - Localized message displayed when loading failed.
+ * @param onRetry - Callback invoked by the retry button to re-attempt loading.
+ * @returns The product section with filter tabs and state-aware content.
+ */
 export default function HomeProductSection({
   loadState,
   errorMessage,
@@ -196,6 +216,11 @@ export default function HomeProductSection({
   )
 }
 
+/**
+ * Renders placeholder skeleton cards while the catalog loads.
+ * @param count - Number of skeleton cards to render.
+ * @returns A status-announced grid of skeleton placeholders.
+ */
 function ProductSkeleton({ count }: { count: number }) {
   return (
     <div className="home-product-grid home-skeleton-grid" aria-label="جارٍ تحميل المنتجات" role="status">
@@ -204,6 +229,12 @@ function ProductSkeleton({ count }: { count: number }) {
   )
 }
 
+/**
+ * Renders the catalog load-error message with a retry action.
+ * @param message - Localized error text to display.
+ * @param onRetry - Callback invoked when the user requests a retry.
+ * @returns The alert container with a retry button.
+ */
 function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="home-load-error" role="alert">
@@ -213,6 +244,11 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
   )
 }
 
+/**
+ * Renders a single hoodie card with badge overlays and a local color selector.
+ * @param item - Static hoodie catalog data used to populate the card.
+ * @returns The product card with image, swatches, description, price, and add link.
+ */
 function HoodieCard({ item }: { item: HoodieItem }) {
   const [selectedColorIndex, setSelectedColorIndex] = useState(item.defaultColorIndex)
   const activeColor = COLOR_OPTIONS[selectedColorIndex] ?? COLOR_OPTIONS[0]

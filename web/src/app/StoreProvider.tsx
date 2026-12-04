@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Redux store provider for the App Router.
+ * Creates a single store instance per client, bootstraps the auth/cart session
+ * on mount, and refreshes the auth session on a recurring interval.
+ */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Provider } from 'react-redux'
 import { ApiError, refreshAuthSession } from '@/services/api'
@@ -10,8 +15,15 @@ import { cartFailed, cartLoaded, cartLoading } from '@/store/features/cartSlice'
 import { useAppDispatch } from '@/store/hooks'
 import { makeStore, type AppStore } from '@/store/store'
 
+/** How often the auth session is silently refreshed, in milliseconds. */
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000
 
+/**
+ * Invisible bootstrap component mounted inside the store provider.
+ * Loads the current user (falling back to a guest session on 401), hydrates the
+ * cart, and periodically refreshes the auth session.
+ * @returns Nothing; renders null and only performs side effects.
+ */
 function SessionBootstrap() {
   const dispatch = useAppDispatch()
 
@@ -61,6 +73,11 @@ function SessionBootstrap() {
   return null
 }
 
+/**
+ * Client wrapper that supplies the Redux store to the app.
+ * @param children - React subtree that receives the Redux context.
+ * @returns The react-redux Provider with session bootstrap and children.
+ */
 export default function StoreProvider({ children }: { children: ReactNode }) {
   const storeRef = useRef<AppStore | null>(null)
   if (!storeRef.current) storeRef.current = makeStore()

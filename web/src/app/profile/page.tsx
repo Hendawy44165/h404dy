@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Profile route (`/profile`).
+ * Guards registered-user access, loads the profile and order history, formats
+ * Arabic dates/statuses, and supports logging out back to a guest session.
+ */
+
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -21,6 +27,9 @@ import { cartLoaded } from '@/store/features/cartSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import type { UserProfileResponse } from '@/types/auth'
 
+/**
+ * Maps order status codes to Arabic display labels.
+ */
 const statusLabels: Record<string, string> = {
   confirmed: 'مؤكد',
   pending: 'قيد الانتظار',
@@ -30,6 +39,12 @@ const statusLabels: Record<string, string> = {
   cancelled: 'ملغي',
 }
 
+/**
+ * Formats an ISO date string as a long Arabic (Egypt) date.
+ *
+ * @param value Date string, or null.
+ * @returns A formatted date, or an em dash for missing/invalid values.
+ */
 function formatDate(value: string | null): string {
   if (!value) return '—'
   const date = new Date(value)
@@ -41,14 +56,33 @@ function formatDate(value: string | null): string {
   }).format(date)
 }
 
+/**
+ * Resolves an order status code to its Arabic label.
+ *
+ * @param status Order status code.
+ * @returns The translated label, or the raw status when unknown.
+ */
 function statusLabel(status: string): string {
   return statusLabels[status] ?? status
 }
 
+/**
+ * Sums the quantities of all items in an order.
+ *
+ * @param order Order from the profile response.
+ * @returns Total number of pieces in the order.
+ */
 function itemCount(order: UserProfileResponse['orders'][number]): number {
   return order.items.reduce((total, item) => total + item.quantity, 0)
 }
 
+/**
+ * Registered user's profile and order history view.
+ * Redirects guests to auth, fetches profile data once authenticated, and
+ * renders loading/error states, account details, and the order list.
+ *
+ * @returns The profile page content for the current auth state.
+ */
 export default function ProfilePage() {
   const router = useRouter()
   const dispatch = useAppDispatch()
@@ -91,6 +125,10 @@ export default function ProfilePage() {
     }
   }, [auth.status, auth.user, router])
 
+  /**
+   * Logs the user out, resets to a guest session, refreshes the cart, and
+   * navigates home. Restores the page on failure.
+   */
   async function handleLogout() {
     leavingRef.current = true
     setLoggingOut(true)

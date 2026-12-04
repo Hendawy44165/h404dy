@@ -1,9 +1,20 @@
+/**
+ * "Complete outfits" collection band section.
+ * Presents two static curated outfit bundles with imagery, pricing, savings, and
+ * call-to-action links to the products page.
+ */
 import Link from 'next/link'
 import { Award, Layers, Shirt, ShoppingCart } from 'lucide-react'
 
+/** Static image path for the black signature hoodie used in the first outfit. */
 const BLACK_HOODIE = '/assets/H404dy.jpg'
+/** Static image path for the sand-colored hoodie used in the second outfit. */
 const SAND_HOODIE = '/assets/sand.jpg'
 
+/**
+ * Renders the outfits collection section with two bundle cards.
+ * @returns The outfits band UI with outfit photos, descriptions, and prices.
+ */
 export default function HomeCollectionBand() {
   return (
     <section className="home-outfits-band" id="outfits">

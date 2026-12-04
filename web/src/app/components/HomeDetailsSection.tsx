@@ -1,5 +1,10 @@
+/**
+ * Customer reviews / social proof section for the home page.
+ * Displays a static list of verified-buyer testimonials with star ratings.
+ */
 import { Star } from 'lucide-react'
 
+/** Static verified-buyer reviews rendered in the reviews grid. */
 const REVIEWS = [
   {
     id: 'omar',
@@ -21,6 +26,10 @@ const REVIEWS = [
   },
 ]
 
+/**
+ * Renders the reviews section header and testimonial cards.
+ * @returns The reviews/detail section UI.
+ */
 export default function HomeDetailsSection() {
   return (
     <section className="home-section">

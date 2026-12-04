@@ -1,5 +1,9 @@
+/**
+ * Cart guarantees section listing the store's delivery, inspection, and exchange promises.
+ */
 import { RefreshCw, Ruler, Truck } from 'lucide-react'
 
+/** Static guarantee cards (icon, title, and supporting text) rendered in order. */
 const guarantees = [
   {
     icon: Ruler,
@@ -18,6 +22,10 @@ const guarantees = [
   },
 ]
 
+/**
+ * Renders the cart guarantee cards.
+ * @returns The guarantees grid.
+ */
 export default function CartGuarantees() {
   return (
     <div className="cart-guarantees">

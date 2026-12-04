@@ -1,3 +1,13 @@
+/**
+ * catalog.ts (types)
+ *
+ * Product catalog type definitions shared by the catalog service, product
+ * listing and product detail views: colors, measurements, products and pages.
+ */
+
+/**
+ * A selectable product color with English/Arabic names and swatch styling.
+ */
 export interface ProductColor {
   name: string
   nameAr: string
@@ -5,6 +15,9 @@ export interface ProductColor {
   bg: string
 }
 
+/**
+ * Garment measurements for a single size.
+ */
 export interface ProductMeasurementEntry {
   size: string
   chest: number
@@ -14,8 +27,14 @@ export interface ProductMeasurementEntry {
   sleeve?: number
 }
 
+/**
+ * Supported garment fit profiles.
+ */
 export type FitProfile = 'oversized' | 'regular' | 'relaxed'
 
+/**
+ * Size/fit guidance attached to a product.
+ */
 export interface ProductMeasurementGuide {
   fitProfile: FitProfile
   note: string
@@ -23,6 +42,9 @@ export interface ProductMeasurementGuide {
   garmentMeasurements: ProductMeasurementEntry[]
 }
 
+/**
+ * Full product record used across listing and detail screens.
+ */
 export interface Product {
   id: string
   slug: string
@@ -54,6 +76,9 @@ export interface Product {
   }
 }
 
+/**
+ * A page of products with total count and cursor-style next offset.
+ */
 export interface ProductPage {
   items: Product[]
   totalCount: number

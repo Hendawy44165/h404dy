@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Product purchase panel.
+ * Renders pricing, color and size selection, an inline fit calculator with a
+ * dimension table, quantity controls, cart/InstaPay CTAs, guarantees, and
+ * expandable product/shipping accordions. Purely controlled by parent props.
+ */
+
 import { useState } from 'react'
 import {
   Check,
@@ -24,6 +31,10 @@ import {
   type FitPreference,
 } from './fitCalculator'
 
+/**
+ * Props for {@link ProductPurchaseInfo}.
+ * Fully controlled: every input value and change handler comes from the parent.
+ */
 interface ProductPurchaseInfoProps {
   product: Product
   colorIndex: number
@@ -45,6 +56,32 @@ interface ProductPurchaseInfoProps {
   onAddToCart: () => void
 }
 
+/**
+ * Renders the complete purchase column with local accordion and notice state.
+ * Derives the active variant, dimensions, recommendation, and pricing from props,
+ * and notifies the parent for selection and cart actions.
+ *
+ * @param props Product data, current selections, and change/cart callbacks.
+ * @param props.product Product being purchased.
+ * @param props.colorIndex Index of the selected color variant.
+ * @param props.size Selected garment size.
+ * @param props.quantity Selected quantity.
+ * @param props.height Body height in centimeters.
+ * @param props.weight Body weight in kilograms.
+ * @param props.fit Preferred fit style.
+ * @param props.adding Whether an add-to-cart request is in flight.
+ * @param props.added Whether the recent add-to-cart succeeded.
+ * @param props.error Error message to display, if any.
+ * @param props.onColorChange Selects a color variant by index.
+ * @param props.onSizeChange Selects a garment size.
+ * @param props.onQuantityChange Adjusts quantity by a delta.
+ * @param props.onHeightChange Updates body height.
+ * @param props.onWeightChange Updates body weight.
+ * @param props.onFitChange Updates the fit preference.
+ * @param props.onOpenSizeDrawer Opens the size guide drawer.
+ * @param props.onAddToCart Adds the current selection to the cart.
+ * @returns The purchase info section.
+ */
 export default function ProductPurchaseInfo({
   product,
   colorIndex,
@@ -81,6 +118,11 @@ export default function ProductPurchaseInfo({
   const savings = Math.max(0, oldPrice - unitPrice)
   const totalPrice = unitPrice * quantity
 
+  /**
+   * Toggles one accordion panel open or closed.
+   *
+   * @param key Accordion identifier (`desc`, `fab`, `care`, or `ship`).
+   */
   function toggleAccordion(key: string) {
     setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }))
   }

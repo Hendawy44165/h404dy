@@ -1,12 +1,31 @@
+/**
+ * Product gallery component.
+ * Shows the active colorway image with feature badges, thumbnails for all
+ * variants, and a fabric/cut confidence grid. Selection is controlled by the parent.
+ */
+
 import { Camera } from 'lucide-react'
 import { PDP_VARIANTS } from './fitCalculator'
 
+/**
+ * Props for {@link ProductGallery}.
+ * `colorIndex` selects the active variant; `onSelectColor` reports thumbnail clicks.
+ */
 interface ProductGalleryProps {
   productName: string
   colorIndex: number
   onSelectColor: (index: number) => void
 }
 
+/**
+ * Renders the product image stage and color thumbnails.
+ *
+ * @param props Product name, active color index, and color selection handler.
+ * @param props.productName Localized product name used in image alt text.
+ * @param props.colorIndex Index of the active color variant.
+ * @param props.onSelectColor Selects a color variant by index.
+ * @returns The gallery column markup.
+ */
 export default function ProductGallery({
   productName,
   colorIndex,

@@ -1,12 +1,25 @@
+/**
+ * Checkout order-summary sidebar.
+ * Lists cart line items and totals, shows submission errors, renders the submit
+ * button bound to the surrounding form, and offers a WhatsApp help card.
+ */
 import { ArrowLeft, CheckCircle2, Lock, MessageSquare, ShieldCheck } from 'lucide-react'
 import type { Cart } from '@/types/cart'
 
+/** Props for the checkout summary. */
 interface CheckoutSummaryProps {
   cart: Cart
   error: string
   submitting: boolean
 }
 
+/**
+ * Renders the checkout summary and submit controls.
+ * @param cart - Cart contents and totals to summarize.
+ * @param error - Submission error message to display, if any.
+ * @param submitting - Whether an order is being placed, disabling the submit button.
+ * @returns The checkout summary aside and support card.
+ */
 export default function CheckoutSummary({ cart, error, submitting }: CheckoutSummaryProps) {
   return (
     <>

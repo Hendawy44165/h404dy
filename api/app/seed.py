@@ -1,3 +1,11 @@
+"""Development catalog seeding and idempotent upserts.
+
+Loads ``api/seed/catalog.json`` and mirrors its products, colors, variants,
+images and inventory into the relational schema. Seeding is guarded so demo
+data can only be written in explicitly allowed environments, and the demo admin
+user is created when absent. All writes run inside a single transaction.
+"""
+
 import json
 import os
 import re
@@ -23,6 +31,14 @@ SEED_ALLOWED_ENVIRONMENTS = {"development", "local", "test"}
 
 
 def load_seed_records() -> list[dict[str, Any]]:
+    """Read and validate the catalog seed JSON file.
+
+    Returns:
+        list[dict[str, Any]]: The parsed JSON array of catalog records.
+
+    Raises:
+        ValueError: If the file does not contain a JSON array of objects.
+    """
     with CATALOG_FILE.open(encoding="utf-8") as seed_file:
         records = json.load(seed_file)
     if not isinstance(records, list) or not all(isinstance(record, dict) for record in records):
@@ -34,6 +50,23 @@ def ensure_demo_seed_allowed(
     environment: str | None = None,
     allow_demo_seed: str | None = None,
 ) -> None:
+    """Verify that demo seeding is permitted in the current environment.
+
+    Development is allowed unless explicitly disabled; local and test require an
+    explicit ``ALLOW_DEMO_SEED=1`` opt-in.
+
+    Args:
+        environment: Optional environment override; defaults to ``APP_ENV``.
+        allow_demo_seed: Optional opt-in override; defaults to
+            ``ALLOW_DEMO_SEED``.
+
+    Returns:
+        None: The function only validates configuration.
+
+    Raises:
+        RuntimeError: If the environment is not allowed or the required opt-in
+            is missing/disabled.
+    """
     current_environment = (environment if environment is not None else os.getenv("APP_ENV", "")).strip().lower()
     explicit_opt_in = (allow_demo_seed if allow_demo_seed is not None else os.getenv("ALLOW_DEMO_SEED", "")).strip().lower()
     if current_environment not in SEED_ALLOWED_ENVIRONMENTS:
@@ -47,10 +80,29 @@ def ensure_demo_seed_allowed(
 
 
 def _slug(value: str) -> str:
+    """Convert free text into a lowercase URL slug.
+
+    Args:
+        value: The source text to normalize.
+
+    Returns:
+        str: Lowercased text with non-alphanumeric runs collapsed to ``-`` and
+        leading/trailing hyphens removed.
+    """
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
 
 
 def _upsert_color(session: Session, value: dict[str, str]) -> Color:
+    """Create or update a color row keyed by English name.
+
+    Args:
+        session: Active SQLAlchemy session used for the lookup and flush.
+        value: Seed color data with ``name``, ``nameAr`` and optional ``hex``
+            and ``bg`` keys.
+
+    Returns:
+        Color: The persisted color entity.
+    """
     color = session.scalar(select(Color).where(Color.name == value["name"]))
     if color is None:
         color = Color(name=value["name"], name_ar=value["nameAr"])
@@ -63,6 +115,19 @@ def _upsert_color(session: Session, value: dict[str, str]) -> Color:
 
 
 def _upsert_product(session: Session, record: dict[str, Any]) -> None:
+    """Create or update one product and synchronize its images and variants.
+
+    Ensures the category exists, updates scalar product fields, aligns image
+    rows with the gallery order, and upserts every color/size variant while
+    marking variants no longer present as inactive.
+
+    Args:
+        session: Active SQLAlchemy session.
+        record: A single catalog seed record describing the product.
+
+    Returns:
+        None: Changes are flushed to the session for the caller to commit.
+    """
     category_name = record["category"]
     category = session.scalar(select(Category).where(Category.name == category_name))
     if category is None:
@@ -151,6 +216,19 @@ def _upsert_product(session: Session, record: dict[str, Any]) -> None:
 
 
 def seed_admin_user(session: Session, email: str = "admin@h4o4dy.store", password: str = "admin123456") -> User:
+    """Ensure the demo admin account exists and return it.
+
+    Args:
+        session: Active SQLAlchemy session.
+        email: Admin login email to look up or create.
+        password: Plain-text password hashed when the user is created.
+
+    Returns:
+        User: The existing or newly created admin user.
+
+    Raises:
+        RuntimeError: If demo seeding is not allowed in this environment.
+    """
     ensure_demo_seed_allowed()
     admin = session.scalar(select(User).where(User.email == email))
     if admin is None:
@@ -167,6 +245,17 @@ def seed_admin_user(session: Session, email: str = "admin@h4o4dy.store", passwor
 
 
 def seed_catalog(session: Session) -> int:
+    """Seed the full catalog and demo admin in one transaction.
+
+    Args:
+        session: Active SQLAlchemy session; a transaction is opened internally.
+
+    Returns:
+        int: Number of catalog records processed.
+
+    Raises:
+        RuntimeError: If demo seeding is not allowed in this environment.
+    """
     ensure_demo_seed_allowed()
     records = load_seed_records()
     with session.begin():

@@ -1,4 +1,21 @@
+/**
+ * api.ts
+ *
+ * Shared fetch layer for the storefront. Wraps the Next.js `/api` proxy with
+ * CSRF headers, cookie-based sessions, single-flight token refresh, JSON error
+ * mapping and typed responses. All service modules build on `apiRequest`.
+ */
+
+/**
+ * Error thrown for failed or malformed API responses.
+ *
+ * Carries the optional HTTP status so callers can map auth/permission cases.
+ */
 export class ApiError extends Error {
+  /**
+   * @param message - Human-readable (usually Arabic) error message.
+   * @param status - HTTP status code associated with the failure, if any.
+   */
   constructor(
     message: string,
     public readonly status?: number,
@@ -8,6 +25,15 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Reads a cookie value by name from `document.cookie`.
+ *
+ * Safe on the server: returns null when `document` is unavailable. Falls back
+ * to the raw value if URI decoding fails.
+ *
+ * @param name - Cookie name to look up.
+ * @returns The decoded cookie value, or null when absent/unavailable.
+ */
 export function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null
   const prefix = `${name}=`
@@ -24,6 +50,15 @@ export function readCookie(name: string): string | null {
   }
 }
 
+/**
+ * Builds request headers for an API call.
+ *
+ * Sets `Accept: application/json`, adds `Content-Type` for bodies when not
+ * already set, and attaches the `X-CSRF-Token` header for mutating methods.
+ *
+ * @param init - Original request init whose headers should be preserved.
+ * @returns A new `Headers` instance with defaults and CSRF applied.
+ */
 function requestHeaders(init?: RequestInit): Headers {
   const headers = new Headers(init?.headers)
   headers.set('Accept', 'application/json')
@@ -40,6 +75,15 @@ function requestHeaders(init?: RequestInit): Headers {
 
 let refreshPromise: Promise<boolean> | null = null
 
+/**
+ * Performs a session refresh at most once concurrently.
+ *
+ * Returns a shared promise while a refresh is in flight so parallel 401s do not
+ * trigger duplicate refresh calls. Resolves false when no CSRF cookie exists or
+ * the refresh request fails.
+ *
+ * @returns A promise resolving to whether the refresh succeeded.
+ */
 function refreshSessionOnce(): Promise<boolean> {
   if (refreshPromise) return refreshPromise
   refreshPromise = (async () => {
@@ -63,10 +107,29 @@ function refreshSessionOnce(): Promise<boolean> {
   return refreshPromise
 }
 
+/**
+ * Refreshes the current auth session (single-flight).
+ *
+ * @returns A promise resolving to whether the session was refreshed.
+ */
 export async function refreshAuthSession(): Promise<boolean> {
   return refreshSessionOnce()
 }
 
+/**
+ * Performs a typed JSON request through the Next.js API proxy.
+ *
+ * Adds session credentials, JSON headers and CSRF, retries once after a
+ * successful session refresh on 401 (except auth endpoints), and converts
+ * network/HTTP/parse failures into `ApiError`.
+ *
+ * @typeParam T - Expected JSON response shape.
+ * @param path - Same-origin API path, e.g. `/api/v1/products`.
+ * @param init - Optional fetch init (method, body, headers, etc.).
+ * @param retryOnUnauthorized - When true, a 401 may trigger one refresh+retry.
+ * @returns The parsed JSON response typed as `T`.
+ * @throws {ApiError} On network failure, non-OK status, or invalid JSON.
+ */
 export async function apiRequest<T>(
   path: string,
   init?: RequestInit,

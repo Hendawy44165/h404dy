@@ -1,14 +1,27 @@
+/**
+ * Cart line-items list component.
+ * Renders each cart item with product media, selected color/size, line totals, and
+ * quantity/remove controls that delegate mutations to the parent via onUpdate.
+ */
 import Link from 'next/link'
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import { removeCartItem, setCartItemQuantity } from '@/services/cart'
 import type { Cart } from '@/types/cart'
 
+/** Props for the cart items list. */
 interface CartItemsProps {
   items: Cart['items']
   mutationPending: boolean
   onUpdate: (operation: () => Promise<Cart>) => void
 }
 
+/**
+ * Renders the cart items card with quantity and removal controls.
+ * @param items - Cart line items to render.
+ * @param mutationPending - Whether a cart mutation is in flight, disabling controls.
+ * @param onUpdate - Callback running a cart mutation and applying its result.
+ * @returns The list of cart item cards.
+ */
 export default function CartItems({ items, mutationPending, onUpdate }: CartItemsProps) {
   return (
     <div className="cart-items-card">

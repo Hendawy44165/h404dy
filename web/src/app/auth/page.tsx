@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Authentication route (`/auth`).
+ * Provides login and registration tabs, client-side validation, redirect
+ * sanitization, and post-auth cart hydration via the Redux store.
+ */
+
 import { Suspense, useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -10,10 +16,21 @@ import { authLoaded } from '@/store/features/authSlice'
 import { cartLoaded } from '@/store/features/cartSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 
+/**
+ * Form mode: existing-user login or new-account registration.
+ */
 type Mode = 'login' | 'register'
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
+/**
+ * Sanitizes the post-auth redirect target from the `next` query param.
+ * Only same-origin absolute paths are allowed; missing, protocol-relative, or
+ * auth-loop targets fall back to `/profile`.
+ *
+ * @param value Raw `next` query value.
+ * @returns A safe internal path.
+ */
 function safeNext(value: string | null): string {
   if (!value) return '/profile'
   if (!value.startsWith('/') || value.startsWith('//')) return '/profile'
@@ -23,6 +40,13 @@ function safeNext(value: string | null): string {
   return value
 }
 
+/**
+ * Validates auth form fields for the current mode.
+ *
+ * @param mode Whether validating login or registration.
+ * @param fields Current form values.
+ * @returns An Arabic validation message, or an empty string when valid.
+ */
 function validate(
   mode: Mode,
   fields: {
@@ -45,6 +69,13 @@ function validate(
   return ''
 }
 
+/**
+ * Client-side auth form view.
+ * Waits for auth state to settle, redirects already-authenticated users,
+ * and handles both login and registration submissions.
+ *
+ * @returns The auth page, or a loading state while auth initializes.
+ */
 function AuthRoute() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -68,11 +99,23 @@ function AuthRoute() {
     }
   }, [auth.status, auth.user, next, router])
 
+  /**
+   * Updates one form field and clears the current error.
+   *
+   * @param name Field key to update.
+   * @param value New field value.
+   */
   function update(name: keyof typeof fields, value: string) {
     setFields((current) => ({ ...current, [name]: value }))
     setError('')
   }
 
+  /**
+   * Validates and submits the auth form.
+   * Calls login or register, stores the user, hydrates the cart, and redirects.
+   *
+   * @param event Form submit event; default is prevented.
+   */
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const validationError = validate(mode, fields)
@@ -305,6 +348,12 @@ function AuthRoute() {
   )
 }
 
+/**
+ * Page shell that suspends while search params resolve.
+ * Renders `AuthRoute` inside a Suspense boundary with a loading fallback.
+ *
+ * @returns The auth page wrapped in Suspense.
+ */
 export default function AuthPage() {
   return (
     <Suspense

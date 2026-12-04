@@ -1,7 +1,17 @@
+/**
+ * Cart order-summary sidebar.
+ * Shows subtotal, shipping, VAT note, total, the checkout CTA, payment options, and
+ * a WhatsApp support card.
+ */
 import Link from 'next/link'
 import { ArrowLeft, Lock, MessageSquare, Wallet } from 'lucide-react'
 import type { Cart } from '@/types/cart'
 
+/**
+ * Renders the cart summary aside and support card.
+ * @param cart - Cart totals and item count used to populate the summary.
+ * @returns The order summary sidebar and WhatsApp helper card.
+ */
 export default function CartSummary({ cart }: { cart: Cart }) {
   return (
     <>

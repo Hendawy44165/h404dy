@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Products catalog route.
+ * Renders the storefront listing page: hero header, filter panel, and paginated
+ * results grid. Data fetching and filter state live in `useProductDiscovery`.
+ */
+
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { ShieldCheck, Truck } from 'lucide-react'
@@ -8,6 +14,12 @@ import { useProductDiscovery } from './components/useProductDiscovery'
 import ProductFilters from './components/ProductFilters'
 import ProductResults from './components/ProductResults'
 
+/**
+ * Page shell that suspends while the search-params-dependent route resolves.
+ * Shows a loading card as the fallback around `ProductsRoute`.
+ *
+ * @returns The products page wrapped in a Suspense boundary.
+ */
 export default function ProductsPage() {
   return (
     <Suspense fallback={
@@ -22,10 +34,22 @@ export default function ProductsPage() {
   )
 }
 
+/**
+ * Client-side catalog view bound to the URL query string.
+ * Reads search params, wires up the discovery hook, and renders filters/results.
+ * Pushes filter updates into the router without scrolling.
+ *
+ * @returns The hero, filter panel, and product results sections.
+ */
 function ProductsRoute() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
+  /**
+   * Navigate to the catalog URL for a serialized query string.
+   *
+   * @param query Serialized filter query, or an empty string to clear filters.
+   */
   function updateQuery(query: string) {
     router.push(`/products${query ? `?${query}` : ''}`, { scroll: false })
   }

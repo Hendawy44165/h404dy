@@ -1,3 +1,10 @@
+"""Tests for the fetch-categories endpoint and its service/database layers.
+
+Covers endpoint delegation to the category service, empty result handling,
+mapping database failures to HTTP 503, service-side deduplication and sorting,
+domain-error translation, and an end-to-end check against seeded data.
+"""
+
 from unittest.mock import Mock
 
 from api.app.models.fetch_categories import (
@@ -12,6 +19,11 @@ from api.app.services.fetch_categories import (
 
 
 def test_endpoint_calls_category_service_and_returns_categories(monkeypatch, client):
+    """Return the service's categories and call the service exactly once.
+
+    Replaces ``CategoryService.fetch_categories`` with a mock and asserts the
+    serialized response matches and the service received an active session.
+    """
     result = FetchCategoriesResponse(
         items=[
             FetchCategoryResponse(name="Accessories", slug="accessories"),
@@ -38,6 +50,11 @@ def test_endpoint_calls_category_service_and_returns_categories(monkeypatch, cli
 
 
 def test_endpoint_returns_empty_items(monkeypatch, client):
+    """Return an empty ``items`` list when the service finds no categories.
+
+    Mocks the service with an empty response and asserts a 200 with the empty
+    payload.
+    """
     monkeypatch.setattr(
         CategoryService,
         "fetch_categories",
@@ -51,6 +68,11 @@ def test_endpoint_returns_empty_items(monkeypatch, client):
 
 
 def test_endpoint_returns_generic_database_error(monkeypatch, client):
+    """Map a service database error to a generic 503 response.
+
+    Makes the service raise ``CategoryDatabaseError`` and asserts the 503
+    detail does not leak implementation details.
+    """
     monkeypatch.setattr(
         CategoryService,
         "fetch_categories",
@@ -64,6 +86,11 @@ def test_endpoint_returns_generic_database_error(monkeypatch, client):
 
 
 def test_service_delegates_to_database_and_deduplicates(monkeypatch):
+    """Deduplicate and sort categories returned by the database layer.
+
+    Mocks the DB to return a duplicate category list and asserts the service
+    calls it once with the session and returns unique, name-sorted items.
+    """
     fetch_mock = Mock(
         return_value=[
             {"name": "Utility wear", "slug": "utility-wear"},
@@ -86,6 +113,11 @@ def test_service_delegates_to_database_and_deduplicates(monkeypatch):
 
 
 def test_service_maps_database_failure_to_domain_error(monkeypatch):
+    """Translate a database configuration failure into ``CategoryDatabaseError``.
+
+    Mocks the DB layer to raise ``DatabaseConfigurationError`` and asserts the
+    service raises its domain error instead.
+    """
     monkeypatch.setattr(
         H404dyDB,
         "fetch_categories",
@@ -100,6 +132,11 @@ def test_service_maps_database_failure_to_domain_error(monkeypatch):
 
 
 def test_database_service_returns_active_deduplicated_categories(seeded_client):
+    """Return unique, sorted, populated categories from the seeded database.
+
+    Calls the endpoint and asserts slugs are sorted and unique and that every
+    category has both a name and a slug.
+    """
     categories = seeded_client.get("/api/v1/fetch-categories").json()["items"]
 
     slugs = [category["slug"] for category in categories]

@@ -1,3 +1,11 @@
+"""Database engine, session management and catalog/cart/order data access.
+
+Defines the cached SQLAlchemy engine/session factory, schema initialization and
+readiness probes, product serialization for the storefront API, and the
+:class:`H404dyDB` gateway used by routers to query and mutate catalog, cart,
+session and order records.
+"""
+
 from __future__ import annotations
 
 import logging
@@ -30,10 +38,23 @@ logger = logging.getLogger(__name__)
 
 
 class DatabaseConfigurationError(RuntimeError):
-    pass
+    """Raised when database settings are missing or invalid.
+
+    Wraps configuration failures (such as a missing ``DATABASE_URL``) so API
+    layers can map them to an unavailable-database response.
+    """
 
 
 def _normalize_database_url(url: str) -> str:
+    """Normalize common PostgreSQL URL schemes for the psycopg driver.
+
+    Args:
+        url: The raw database URL from configuration.
+
+    Returns:
+        str: A URL using the ``postgresql+psycopg://`` scheme for ``postgres://``
+        and ``postgresql://`` inputs; other URLs are returned unchanged.
+    """
     if url.startswith("postgres://"):
         return "postgresql+psycopg://" + url.removeprefix("postgres://")
     if url.startswith("postgresql://"):
@@ -43,6 +64,17 @@ def _normalize_database_url(url: str) -> str:
 
 @lru_cache(maxsize=1)
 def get_engine() -> Engine:
+    """Return the process-wide SQLAlchemy engine.
+
+    Builds and caches an engine from the configured database URL, enabling
+    connection pre-ping and SQLAlchemy 2.0 style behavior.
+
+    Returns:
+        Engine: The cached engine instance.
+
+    Raises:
+        DatabaseConfigurationError: If the database URL is missing or invalid.
+    """
     try:
         database_url = get_database_url()
     except RuntimeError as error:
@@ -56,19 +88,46 @@ def get_engine() -> Engine:
 
 @lru_cache(maxsize=1)
 def get_session_factory() -> sessionmaker[Session]:
+    """Return the cached SQLAlchemy session factory bound to the engine.
+
+    Sessions created by the factory do not expire objects on commit, which
+    keeps ORM entities usable after transactions complete.
+
+    Returns:
+        sessionmaker[Session]: Factory for new :class:`Session` instances.
+    """
     return sessionmaker(bind=get_engine(), expire_on_commit=False)
 
 
 def get_session() -> Generator[Session, None, None]:
+    """Yield a database session for use as a dependency.
+
+    Yields:
+        Session: A session that is closed automatically when the generator
+        exits.
+    """
     with get_session_factory()() as session:
         yield session
 
 
 def initialize_schema() -> None:
+    """Create all mapped tables that do not yet exist.
+
+    Delegates to ``Base.metadata.create_all`` using the configured engine.
+
+    Returns:
+        None: The schema is created as a side effect.
+    """
     Base.metadata.create_all(get_engine())
 
 
 def database_is_ready() -> bool:
+    """Check whether the database accepts a trivial query.
+
+    Returns:
+        bool: ``True`` if ``SELECT 1`` succeeds, otherwise ``False`` after
+        logging the failure type.
+    """
     try:
         with get_session_factory()() as session:
             session.execute(select(1))
@@ -79,6 +138,12 @@ def database_is_ready() -> bool:
 
 
 def _product_options():
+    """Return the eager-loading options used to serialize products.
+
+    Returns:
+        tuple: ``selectinload`` options for the product's category, images and
+        image colors, and variants with their colors and inventory.
+    """
     return (
         selectinload(Product.category),
         selectinload(Product.images).selectinload(ProductImage.color),
@@ -88,6 +153,17 @@ def _product_options():
 
 
 def product_payload(product: Product) -> dict[str, Any]:
+    """Serialize a product entity into the storefront API shape.
+
+    Aggregates active variants into color/size/inventory maps and derives the
+    primary price, gallery and stock flag used by the frontend.
+
+    Args:
+        product: A loaded product with variants, colors, inventory and images.
+
+    Returns:
+        dict[str, Any]: Camel-cased product fields ready for JSON responses.
+    """
     variants = sorted(
         (variant for variant in product.variants if variant.is_active),
         key=lambda variant: variant.sort_order,
@@ -142,13 +218,36 @@ def product_payload(product: Product) -> dict[str, Any]:
 
 
 class H404dyDB:
+    """Stateless data-access gateway for catalog, cart, auth and order queries.
+
+    All methods are static and receive the caller's SQLAlchemy session, keeping
+    transaction boundaries under the control of the service/router layer.
+    """
+
     @staticmethod
     def fetch_categories(session: Session) -> list[dict[str, str]]:
+        """List categories that have at least one active product.
+
+        Args:
+            session: Active SQLAlchemy session.
+
+        Returns:
+            list[dict[str, str]]: ``{"name", "slug"}`` records ordered by slug.
+        """
         rows = session.execute(select(Category.name, Category.slug).join(Product, Product.category_id == Category.id).where(Product.is_active.is_(True)).distinct().order_by(Category.slug)).all()
         return [{"name": name, "slug": slug} for name, slug in rows]
 
     @staticmethod
     def category_exists(session: Session, category: str) -> bool:
+        """Check whether a category slug has any active product.
+
+        Args:
+            session: Active SQLAlchemy session.
+            category: Category slug to test.
+
+        Returns:
+            bool: ``True`` if at least one active product belongs to it.
+        """
         return session.scalar(select(Category.id).join(Product, Product.category_id == Category.id).where(Category.slug == category, Product.is_active.is_(True)).limit(1)) is not None
 
     @staticmethod
@@ -159,6 +258,17 @@ class H404dyDB:
         offset: int,
         limit: int,
     ) -> list[dict[str, Any]]:
+        """Fetch active products for a category slug with pagination.
+
+        Args:
+            session: Active SQLAlchemy session.
+            category: Category slug to filter by.
+            offset: Number of rows to skip.
+            limit: Maximum number of rows to return.
+
+        Returns:
+            list[dict[str, Any]]: Serialized product payloads ordered by id.
+        """
         products = session.scalars(select(Product).join(Category, Product.category_id == Category.id).where(Category.slug == category, Product.is_active.is_(True)).options(*_product_options()).order_by(Product.id).offset(offset).limit(limit)).all()
         return [product_payload(product) for product in products]
 
@@ -179,6 +289,33 @@ class H404dyDB:
         offset: int = 0,
         limit: int = 8,
     ) -> tuple[list[dict[str, Any]], int]:
+        """Search and filter the active catalog with pagination.
+
+        Combines free-text search, material, feature/campaign flags and
+        variant-level filters (size, color, price range, stock) into one query,
+        then orders by lowest variant price or id.
+
+        Args:
+            session: Active SQLAlchemy session.
+            q: Free-text query across names, description, fabric, category and
+                tags.
+            size: Optional allowed variant sizes.
+            color_names: Optional allowed color names.
+            material: Optional fabric substring filter.
+            in_stock: ``True`` keeps in-stock products, ``False`` keeps fully
+                out-of-stock products, ``None`` disables the filter.
+            min_price: Optional minimum active variant price.
+            max_price: Optional maximum active variant price.
+            sort: ``price-asc`` or ``price-desc``; otherwise ordered by id.
+            featured: Optional featured flag filter.
+            campaign: Optional campaign flag filter.
+            offset: Number of rows to skip.
+            limit: Maximum number of rows to return.
+
+        Returns:
+            tuple[list[dict[str, Any]], int]: Serialized products for the page
+            and the total matching count.
+        """
         stmt = select(Product).join(Category).where(Product.is_active.is_(True))
         query = q.strip()
         if query:
@@ -253,16 +390,46 @@ class H404dyDB:
 
     @staticmethod
     def fetch_product_by_slug(session: Session, slug: str) -> dict[str, Any] | None:
+        """Fetch one active product by its slug.
+
+        Args:
+            session: Active SQLAlchemy session.
+            slug: Unique product slug.
+
+        Returns:
+            dict[str, Any] | None: The serialized product, or ``None`` if no
+            active product matches.
+        """
         product = session.scalar(select(Product).where(Product.slug == slug, Product.is_active.is_(True)).options(*_product_options()))
         return product_payload(product) if product else None
 
     @staticmethod
     def fetch_product_by_id(session: Session, product_id: str) -> dict[str, Any] | None:
+        """Fetch one active product by its catalog key.
+
+        Args:
+            session: Active SQLAlchemy session.
+            product_id: External catalog key stored on the product.
+
+        Returns:
+            dict[str, Any] | None: The serialized product, or ``None`` if no
+            active product matches.
+        """
         product = session.scalar(select(Product).where(Product.catalog_key == product_id, Product.is_active.is_(True)).options(*_product_options()))
         return product_payload(product) if product else None
 
     @staticmethod
     def load_cart(session: Session, cart_id: int) -> Cart | None:
+        """Load a cart with the deep graph needed to serialize its contents.
+
+        Args:
+            session: Active SQLAlchemy session.
+            cart_id: Primary key of the cart.
+
+        Returns:
+            Cart | None: The cart with items, variants, products, categories,
+            images, colors and inventory eagerly loaded, or ``None``.
+        """
         return session.scalar(
             select(Cart)
             .where(Cart.id == cart_id)
@@ -279,6 +446,16 @@ class H404dyDB:
 
     @staticmethod
     def load_cart_for_checkout(session: Session, cart_id: int) -> Cart | None:
+        """Load and row-lock a cart for checkout processing.
+
+        Args:
+            session: Active SQLAlchemy session.
+            cart_id: Primary key of the cart.
+
+        Returns:
+            Cart | None: The locked cart with the subset of related data needed
+            for checkout, or ``None``.
+        """
         return session.scalar(
             select(Cart)
             .where(Cart.id == cart_id)
@@ -299,6 +476,17 @@ class H404dyDB:
         *,
         lock: bool = False,
     ) -> CartItem | None:
+        """Find a cart item by cart and item id.
+
+        Args:
+            session: Active SQLAlchemy session.
+            cart_id: Owning cart primary key.
+            item_id: Cart item primary key.
+            lock: When ``True``, apply ``SELECT ... FOR UPDATE``.
+
+        Returns:
+            CartItem | None: The matching item or ``None``.
+        """
         stmt = select(CartItem).where(CartItem.cart_id == cart_id, CartItem.id == item_id)
         if lock:
             stmt = stmt.with_for_update()
@@ -312,6 +500,17 @@ class H404dyDB:
         *,
         lock: bool = False,
     ) -> CartItem | None:
+        """Find a cart item by cart and product variant id.
+
+        Args:
+            session: Active SQLAlchemy session.
+            cart_id: Owning cart primary key.
+            variant_id: Product variant primary key.
+            lock: When ``True``, apply ``SELECT ... FOR UPDATE``.
+
+        Returns:
+            CartItem | None: The matching item or ``None``.
+        """
         stmt = select(CartItem).where(
             CartItem.cart_id == cart_id,
             CartItem.variant_id == variant_id,
@@ -328,6 +527,18 @@ class H404dyDB:
         lock: bool = False,
         include_product_images: bool = False,
     ) -> ProductVariant | None:
+        """Load a product variant with its product, color and inventory.
+
+        Args:
+            session: Active SQLAlchemy session.
+            variant_id: Product variant primary key.
+            lock: When ``True``, apply ``SELECT ... FOR UPDATE``.
+            include_product_images: When ``True``, also eager-load the product's
+                images.
+
+        Returns:
+            ProductVariant | None: The variant or ``None``.
+        """
         options = [
             selectinload(ProductVariant.product),
             selectinload(ProductVariant.color),
@@ -347,6 +558,16 @@ class H404dyDB:
         *,
         lock: bool = False,
     ) -> Inventory | None:
+        """Load the inventory row for a variant.
+
+        Args:
+            session: Active SQLAlchemy session.
+            variant_id: Product variant primary key.
+            lock: When ``True``, apply ``SELECT ... FOR UPDATE``.
+
+        Returns:
+            Inventory | None: The inventory row or ``None``.
+        """
         stmt = select(Inventory).where(Inventory.variant_id == variant_id)
         if lock:
             stmt = stmt.with_for_update()
@@ -361,6 +582,18 @@ class H404dyDB:
         *,
         lock: bool = False,
     ) -> ProductVariant | None:
+        """Find an active variant by catalog product, color name and size.
+
+        Args:
+            session: Active SQLAlchemy session.
+            product_id: External catalog key of the product.
+            color_name: English color name.
+            size: Variant size label.
+            lock: When ``True``, apply ``SELECT ... FOR UPDATE``.
+
+        Returns:
+            ProductVariant | None: The matching active variant or ``None``.
+        """
         stmt = (
             select(ProductVariant)
             .join(Product)
@@ -388,6 +621,17 @@ class H404dyDB:
         user_id: int,
         idempotency_key: str,
     ) -> Order | None:
+        """Look up a user's order by idempotency key.
+
+        Args:
+            session: Active SQLAlchemy session.
+            user_id: Owning user primary key.
+            idempotency_key: Client-supplied idempotency key.
+
+        Returns:
+            Order | None: The matching order with item/variant details loaded,
+            or ``None``.
+        """
         return session.scalar(
             select(Order)
             .where(
@@ -406,6 +650,17 @@ class H404dyDB:
         user_id: int,
         order_number: str,
     ) -> Order | None:
+        """Fetch one of a user's orders by its public order number.
+
+        Args:
+            session: Active SQLAlchemy session.
+            user_id: Owning user primary key.
+            order_number: Public order identifier.
+
+        Returns:
+            Order | None: The matching order with item/variant details loaded,
+            or ``None``.
+        """
         return session.scalar(
             select(Order)
             .where(Order.order_number == order_number, Order.user_id == user_id)
@@ -417,6 +672,16 @@ class H404dyDB:
 
     @staticmethod
     def orders_for_user(session: Session, user_id: int) -> list[Order]:
+        """List all orders for a user, newest first.
+
+        Args:
+            session: Active SQLAlchemy session.
+            user_id: Owning user primary key.
+
+        Returns:
+            list[Order]: Orders ordered by creation time (then id), descending,
+            with item/variant details loaded.
+        """
         return session.scalars(
             select(Order)
             .where(Order.user_id == user_id)
@@ -429,10 +694,28 @@ class H404dyDB:
 
     @staticmethod
     def find_user_by_id(session: Session, user_id: int) -> User | None:
+        """Fetch a user by primary key.
+
+        Args:
+            session: Active SQLAlchemy session.
+            user_id: User primary key.
+
+        Returns:
+            User | None: The user or ``None``.
+        """
         return session.scalar(select(User).where(User.id == user_id))
 
     @staticmethod
     def find_user_by_email(session: Session, email: str) -> User | None:
+        """Fetch a user by email, case-insensitively.
+
+        Args:
+            session: Active SQLAlchemy session.
+            email: Email address to match after trimming/lowercasing.
+
+        Returns:
+            User | None: The user or ``None``.
+        """
         return session.scalar(select(User).where(func.lower(User.email) == email.strip().lower()))
 
     @staticmethod
@@ -446,6 +729,20 @@ class H404dyDB:
         full_name: str | None = None,
         phone: str | None = None,
     ) -> User:
+        """Create and flush a new user row.
+
+        Args:
+            session: Active SQLAlchemy session.
+            account_type: ``guest`` or ``registered`` account kind.
+            role: Authorization role, typically ``customer`` or ``admin``.
+            email: Optional email, normalized to trimmed lowercase.
+            password_hash: Optional pre-hashed password.
+            full_name: Optional display name.
+            phone: Optional phone number.
+
+        Returns:
+            User: The newly persisted user with its generated id.
+        """
         user = User(
             account_type=account_type,
             role=role,
@@ -466,6 +763,17 @@ class H404dyDB:
         token_hash: str,
         expires_at: datetime,
     ) -> UserSession:
+        """Create and flush a persisted login session.
+
+        Args:
+            session: Active SQLAlchemy session.
+            user_id: Owning user primary key.
+            token_hash: Hash of the opaque session token (never the raw token).
+            expires_at: Absolute expiry timestamp.
+
+        Returns:
+            UserSession: The newly persisted session with its generated id.
+        """
         user_session = UserSession(
             user_id=user_id,
             session_token_hash=token_hash,
@@ -477,6 +785,15 @@ class H404dyDB:
 
     @staticmethod
     def find_valid_session(session: Session, token_hash: str) -> UserSession | None:
+        """Find an unrevoked, unexpired session by token hash.
+
+        Args:
+            session: Active SQLAlchemy session.
+            token_hash: Hash of the opaque session token.
+
+        Returns:
+            UserSession | None: The valid session or ``None``.
+        """
         return session.scalar(
             select(UserSession).where(
                 UserSession.session_token_hash == token_hash,
@@ -487,6 +804,16 @@ class H404dyDB:
 
     @staticmethod
     def revoke_session(session: Session, token_hash: str) -> bool:
+        """Mark a session as revoked.
+
+        Args:
+            session: Active SQLAlchemy session.
+            token_hash: Hash of the opaque session token.
+
+        Returns:
+            bool: ``True`` if an active session was revoked, ``False`` if it was
+            missing or already revoked.
+        """
         user_session = session.scalar(
             select(UserSession).where(UserSession.session_token_hash == token_hash)
         )
@@ -498,6 +825,15 @@ class H404dyDB:
 
     @staticmethod
     def get_or_create_user_cart(session: Session, user_id: int) -> Cart:
+        """Return the user's cart, creating one when absent.
+
+        Args:
+            session: Active SQLAlchemy session.
+            user_id: Owning user primary key.
+
+        Returns:
+            Cart: The existing or newly created cart, with items/variants loaded.
+        """
         cart = session.scalar(
             select(Cart)
             .where(Cart.user_id == user_id)
@@ -519,7 +855,20 @@ class H404dyDB:
         guest_user_id: int,
         target_user_id: int,
     ) -> None:
-        """Merges items from a guest user's cart into the target user's cart and removes the guest cart."""
+        """Merge a guest user's cart into the target user's cart.
+
+        Matching variants have their quantities summed; other items are copied.
+        The guest cart and its items are then deleted. A no-op when both ids are
+        equal or the guest has no cart/items.
+
+        Args:
+            session: Active SQLAlchemy session.
+            guest_user_id: User id whose cart is consumed.
+            target_user_id: User id whose cart receives the items.
+
+        Returns:
+            None: Changes are flushed to the session.
+        """
         if guest_user_id == target_user_id:
             return
 

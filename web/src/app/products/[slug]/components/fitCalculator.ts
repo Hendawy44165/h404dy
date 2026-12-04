@@ -1,11 +1,30 @@
+/**
+ * Sizing algorithm and product measurement data for the PDP.
+ * Defines color variants, garment dimensions per size, and the heuristic that
+ * maps body height/weight plus fit preference to a recommended size.
+ */
+
+/**
+ * Preferred fit style for the hoodie.
+ * `boxy` is the original relaxed cut, `regular` is closer to the body,
+ * and `oversized` is intentionally very loose.
+ */
 export type FitPreference = 'boxy' | 'regular' | 'oversized'
 
+/**
+ * Result of the sizing algorithm.
+ * Includes the chosen size, its chest range label, and a human-readable reason.
+ */
 export interface SizeRecommendation {
   size: 'S' | 'M' | 'L' | 'XL'
   chestRange: string
   reasoning: string
 }
 
+/**
+ * Available PDP color variants.
+ * Each entry provides a stable key, Arabic name/short label, swatch hex, and image.
+ */
 export const PDP_VARIANTS = [
   { key: 'charcoal', name: 'أسود فحمي', short: 'فحمي', hex: '#242426', image: '/assets/H404dy.jpg' },
   { key: 'beige', name: 'بيج صحراوي', short: 'بيج صحراوي', hex: '#D4BA9F', image: '/assets/sand.jpg' },
@@ -13,6 +32,11 @@ export const PDP_VARIANTS = [
   { key: 'blue', name: 'كحلي حجري', short: 'كحلي حجري', hex: '#3B4C5A', image: '/assets/blue.jpg' },
 ] as const
 
+/**
+ * Garment measurements and stock metadata for each size.
+ * Values are display strings in centimeters; `disabled` marks sold-out sizes,
+ * and `stockKind` drives the stock styling in the UI.
+ */
 export const GARMENT_DIMENSIONS = [
   { size: 'S', label: 'S', labelAr: 'سمول', chest: '92–98 سم', flatChest: '60 سم', length: '68 سم', shoulder: '56 سم', sleeve: '59 سم', stockNote: 'متبقي 3 قطع', stockKind: 'low' as const, disabled: false },
   { size: 'M', label: 'M', labelAr: 'وسط', chest: '100–106 سم', flatChest: '62 سم', length: '70 سم', shoulder: '58 سم', sleeve: '60 سم', stockNote: 'متوفر بالمخزن', stockKind: 'ok' as const, disabled: false },
@@ -20,6 +44,23 @@ export const GARMENT_DIMENSIONS = [
   { size: 'XL', label: 'XL', labelAr: 'إكس لارج', chest: '116–124 سم', flatChest: '68 سم', length: '74 سم', shoulder: '64 سم', sleeve: '63 سم', stockNote: 'نفد من المخزن', stockKind: 'out' as const, disabled: true },
 ]
 
+/**
+ * Recommends a hoodie size from body measurements and fit preference.
+ *
+ * Invalid or non-positive inputs fall back to 180 cm / 78 kg before computing
+ * BMI. The algorithm then applies ordered rules:
+ * - Light builds (`weight < 65` or low BMI with shorter height) map to S, or M
+ *   when the user prefers oversized.
+ * - Mid builds (`weight <= 82` and BMI < 26) map to M for regular, L for
+ *   oversized, and L/M for boxy depending on height (>185) or weight (>78).
+ * - Heavier builds (`weight <= 96` or BMI < 29) map to L, or XL for oversized.
+ * - All others map to XL.
+ *
+ * @param heightCm Body height in centimeters; defaults to 180 when invalid.
+ * @param weightKg Body weight in kilograms; defaults to 78 when invalid.
+ * @param fit Preferred fit style, used to bias the recommendation looser or closer.
+ * @returns The recommended size, its chest range string, and an Arabic reasoning text.
+ */
 export function calculateSizeRecommendation(
   heightCm: number,
   weightKg: number,

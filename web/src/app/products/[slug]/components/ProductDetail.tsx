@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Product detail page container.
+ * Loads a product by slug, owns selection/fit/cart state, and composes the
+ * gallery, purchase panel, bundle offers, reviews, mobile CTA, and size drawer.
+ */
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ShoppingBag } from 'lucide-react'
@@ -16,6 +22,15 @@ import ProductPurchaseInfo from './ProductPurchaseInfo'
 import ProductReviewsSection from './ProductReviewsSection'
 import SizeGuideDrawer from './SizeGuideDrawer'
 
+/**
+ * Coordinates the product detail experience for a given slug.
+ * Fetches the product, initializes a valid size, tracks color/quantity/fit
+ * inputs, handles add-to-cart dispatch, and renders loading/not-found/error states.
+ *
+ * @param props Component props.
+ * @param props.slug Product slug used to fetch catalog data.
+ * @returns The full product detail page.
+ */
 export default function ProductDetail({ slug }: { slug: string }) {
   const dispatch = useAppDispatch()
   const [product, setProduct] = useState<Product | null>(null)
@@ -57,6 +72,10 @@ export default function ProductDetail({ slug }: { slug: string }) {
     }
   }, [slug])
 
+  /**
+   * Adds the selected color/size/quantity to the cart.
+   * Dispatches cart mutation lifecycle actions and briefly shows a success state.
+   */
   async function addToCart() {
     if (!product || !size) return
     const color = product.colors[colorIndex] ?? product.colors[0]
@@ -83,6 +102,11 @@ export default function ProductDetail({ slug }: { slug: string }) {
     }
   }
 
+  /**
+   * Adjusts quantity within the supported range of 1–10.
+   *
+   * @param delta Amount to add (positive) or subtract (negative).
+   */
   function handleQuantityChange(delta: number) {
     setQuantity((prev) => Math.max(1, Math.min(10, prev + delta)))
   }

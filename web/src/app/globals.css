@@ -1,3 +1,9 @@
+/**
+ * Global stylesheet for the H404DY storefront.
+ * Imports design tokens and defines base/reset styles, layout primitives, and the
+ * page-specific sections (home, catalog, product, cart, checkout, orders) along
+ * with responsive breakpoints. Selector-level rules are intentionally not documented here.
+ */
 @import '../theme/tokens.css';
 
 :root {
