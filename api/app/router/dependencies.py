@@ -92,6 +92,7 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
+            headers={"X-Auth-Reason": "AUTH_REQUIRED"},
         )
     return current_user
 
@@ -115,6 +116,7 @@ def require_authenticated(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Registered account required",
+            headers={"X-Auth-Reason": "REGISTERED_REQUIRED"},
         )
     return current_user
 
@@ -137,6 +139,7 @@ def require_admin(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin privileges required",
+            headers={"X-Auth-Reason": "ADMIN_REQUIRED"},
         )
     return current_user
 

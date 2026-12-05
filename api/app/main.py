@@ -16,6 +16,7 @@ from fastapi.requests import Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from .middleware.auth import AuthGuardMiddleware
 from .router.router import router
 from .seed import seed_catalog
 from .database.database import (
@@ -62,6 +63,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="H404DY API", version="0.1.0", lifespan=lifespan)
+app.add_middleware(AuthGuardMiddleware)
 app.include_router(router, prefix="/api/v1")
 
 

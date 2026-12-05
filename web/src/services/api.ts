@@ -2,9 +2,13 @@
  * api.ts
  *
  * Shared fetch layer for the storefront. Wraps the Next.js `/api` proxy with
- * CSRF headers, cookie-based sessions, single-flight token refresh, JSON error
- * mapping and typed responses. All service modules build on `apiRequest`.
+ * CSRF headers, cookie-based sessions, JSON error mapping and typed responses.
+ * Session refresh and guest fallback are handled server-side by `proxy.ts`;
+ * this module only reports when a guest fallback reached the browser.
  */
+
+import { SESSION_RECOVERED_GUEST, SESSION_RECOVERED_HEADER } from '@/lib/sessionContract'
+import { emitSessionRecovered } from './sessionEvents'
 
 /**
  * Error thrown for failed or malformed API responses.
@@ -73,68 +77,20 @@ function requestHeaders(init?: RequestInit): Headers {
   return headers
 }
 
-let refreshPromise: Promise<boolean> | null = null
-
-/**
- * Performs a session refresh at most once concurrently.
- *
- * Returns a shared promise while a refresh is in flight so parallel 401s do not
- * trigger duplicate refresh calls. Resolves false when no CSRF cookie exists or
- * the refresh request fails.
- *
- * @returns A promise resolving to whether the refresh succeeded.
- */
-function refreshSessionOnce(): Promise<boolean> {
-  if (refreshPromise) return refreshPromise
-  refreshPromise = (async () => {
-    const csrf = readCookie('csrf_token')
-    if (!csrf) return false
-    try {
-      const response = await fetch('/api/v1/auth/refresh', {
-        method: 'POST',
-        credentials: 'same-origin',
-        cache: 'no-store',
-        headers: { Accept: 'application/json', 'X-CSRF-Token': csrf },
-      })
-      return response.ok
-    } catch {
-      return false
-    }
-  })()
-  void refreshPromise.finally(() => {
-    refreshPromise = null
-  })
-  return refreshPromise
-}
-
-/**
- * Refreshes the current auth session (single-flight).
- *
- * @returns A promise resolving to whether the session was refreshed.
- */
-export async function refreshAuthSession(): Promise<boolean> {
-  return refreshSessionOnce()
-}
-
 /**
  * Performs a typed JSON request through the Next.js API proxy.
  *
- * Adds session credentials, JSON headers and CSRF, retries once after a
- * successful session refresh on 401 (except auth endpoints), and converts
- * network/HTTP/parse failures into `ApiError`.
+ * Adds session credentials, JSON headers and CSRF, and converts
+ * network/HTTP/parse failures into `ApiError`. Refresh and guest recovery are
+ * owned by `proxy.ts`; a guest fallback is reported as a session event.
  *
  * @typeParam T - Expected JSON response shape.
  * @param path - Same-origin API path, e.g. `/api/v1/products`.
  * @param init - Optional fetch init (method, body, headers, etc.).
- * @param retryOnUnauthorized - When true, a 401 may trigger one refresh+retry.
  * @returns The parsed JSON response typed as `T`.
  * @throws {ApiError} On network failure, non-OK status, or invalid JSON.
  */
-export async function apiRequest<T>(
-  path: string,
-  init?: RequestInit,
-  retryOnUnauthorized = true,
-): Promise<T> {
+export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
     response = await fetch(path, {
@@ -147,13 +103,8 @@ export async function apiRequest<T>(
     throw new ApiError('تعذر الاتصال بالخدمة. تحقق من اتصالك وحاول مرة أخرى.')
   }
 
-  if (
-    response.status === 401 &&
-    retryOnUnauthorized &&
-    !path.startsWith('/api/v1/auth/') &&
-    (await refreshSessionOnce())
-  ) {
-    return apiRequest<T>(path, init, false)
+  if (response.headers.get(SESSION_RECOVERED_HEADER) === SESSION_RECOVERED_GUEST) {
+    emitSessionRecovered()
   }
 
   if (!response.ok) {

@@ -62,8 +62,31 @@ All identity comes from `/api/v1/auth/*`:
 
 Access and refresh tokens are `HttpOnly` cookies. The readable `csrf_token`
 cookie must be sent as `X-CSRF-Token` on mutating auth, cart, and checkout
-requests. Access tokens are short-lived, so clients refresh and retry once on
-`401`. Cart and order ownership is scoped to the authenticated user id.
+requests. Cart and order ownership is scoped to the authenticated user id.
+
+### Session validation
+
+`app/middleware/auth.py` validates the access token before any protected route
+runs. The policy is:
+
+- `/api/v1/cart`, `/api/v1/orders`, and `/api/v1/auth/me` — any authenticated
+  account (guest or registered).
+- `/api/v1/checkout` — registered accounts only.
+- `/api/v1/auth/admin/*` — administrators only.
+
+Public catalog, health/docs, and the auth mutation endpoints (`guest`, `login`,
+`register`, `refresh`, `logout`) are not intercepted. Rejections carry an
+`X-Auth-Reason` header so clients can distinguish recovery from sign-in:
+
+- `AUTH_REQUIRED` — missing, malformed, expired, or wrong-type access token, or
+  a valid token whose user no longer exists.
+- `REGISTERED_REQUIRED` — a valid guest called a registered-only endpoint.
+- `ADMIN_REQUIRED` — a valid non-admin called an admin endpoint.
+
+The Next.js proxy consumes these responses: on `AUTH_REQUIRED` it refreshes and
+retries the request, then falls back to a fresh guest if refresh is rejected.
+`REGISTERED_REQUIRED` is returned to the frontend unchanged so guests are sent
+to sign in instead of triggering a recovery loop.
 
 
 Only cash on delivery is enabled. Paymob is intentionally rejected by the API

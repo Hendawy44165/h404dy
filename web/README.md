@@ -21,6 +21,14 @@ development it defaults to `http://127.0.0.1:8000`; set `API_BACKEND_ORIGIN`
 when the API runs elsewhere. For production builds, `API_BACKEND_ORIGIN` is
 required so a missing backend route cannot silently ship.
 
+`src/proxy.ts` (Next.js 16 Proxy) forwards protected API requests itself so it
+can inspect backend token `401`s. It refreshes and retries once, then — if the
+refresh is rejected — logs out and creates a fresh guest identity with new
+cookies before retrying the original request. Public catalog and auth-mutation
+requests continue through the normal `/api` rewrite. When a guest fallback
+happens, the response carries `x-h404dy-session-recovered: guest`; `apiRequest`
+emits an event so Redux reloads the new guest's profile and cart.
+
 The web app is available at `http://localhost:3000`. Test and build with:
 
 ```sh
