@@ -20,13 +20,12 @@ interface ProductFiltersProps {
   onPriceChange: (key: 'minPrice' | 'maxPrice', value: string) => void
 }
 
-const sizes = ['S', 'M', 'L', 'XL', 'One size']
+const sizes = ['S', 'M', 'L', 'XL']
 const colors = [
-  ['Black', 'أسود'],
-  ['Bone', 'عاجي'],
-  ['Desert Sand', 'رملي صحراوي'],
-  ['Olive', 'زيتي'],
-  ['Washed Charcoal', 'فحمي مغسول'],
+  ['Washed Charcoal', 'أسود فحمي'],
+  ['Desert Sand', 'بيج صحراوي'],
+  ['Olive', 'زيتي غابات'],
+  ['Stone Navy', 'كحلي حجري'],
 ]
 
 /**

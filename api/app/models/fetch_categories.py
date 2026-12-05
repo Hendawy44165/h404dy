@@ -39,6 +39,7 @@ class FetchCategoryResponse(FetchCategoriesModel):
     """
 
     name: str = Field(min_length=1)
+    slug: str = Field(min_length=1)
 
 
 class FetchCategoriesResponse(FetchCategoriesModel):

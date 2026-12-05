@@ -117,9 +117,10 @@ def _upsert_color(session: Session, value: dict[str, str]) -> Color:
 def _upsert_product(session: Session, record: dict[str, Any]) -> None:
     """Create or update one product and synchronize its images and variants.
 
-    Ensures the category exists, updates scalar product fields, aligns image
-    rows with the gallery order, and upserts every color/size variant while
-    marking variants no longer present as inactive.
+    Ensures the category exists (using the optional ``categorySlug`` when
+    provided so localized names keep stable ASCII slugs), updates scalar product
+    fields, aligns image rows with the gallery order, and upserts every
+    color/size variant while marking variants no longer present as inactive.
 
     Args:
         session: Active SQLAlchemy session.
@@ -129,11 +130,16 @@ def _upsert_product(session: Session, record: dict[str, Any]) -> None:
         None: Changes are flushed to the session for the caller to commit.
     """
     category_name = record["category"]
-    category = session.scalar(select(Category).where(Category.name == category_name))
+    category_slug = record.get("categorySlug") or _slug(category_name)
+    category = session.scalar(select(Category).where(Category.slug == category_slug))
     if category is None:
-        category = Category(name=category_name, slug=_slug(category_name))
+        category = session.scalar(select(Category).where(Category.name == category_name))
+    if category is None:
+        category = Category(name=category_name, slug=category_slug)
         session.add(category)
         session.flush()
+    category.name = category_name
+    category.slug = category_slug
 
     product = session.scalar(
         select(Product)

@@ -131,7 +131,7 @@ Table orders {
 
   // Customer information snapshot
   customer_name varchar(150) [not null]
-  customer_email varchar(255) [not null]
+  customer_email varchar(255)
   customer_phone varchar(30) [not null]
 
   // Shipping address snapshot

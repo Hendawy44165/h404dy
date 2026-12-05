@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/services/api'
 import FloatingContact from '@/components/FloatingContact'
-import { getHomeCatalog } from './services/home'
+import { getHomeCatalog, type HomeCatalog } from './services/home'
 import HomeCollectionBand from './components/HomeCollectionBand'
 import HomeDetailsSection from './components/HomeDetailsSection'
 import HomeFeatured from './components/HomeFeatured'
@@ -27,20 +27,24 @@ type LoadState = 'loading' | 'ready' | 'failed'
 export default function Page() {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [errorMessage, setErrorMessage] = useState('')
+  const [catalog, setCatalog] = useState<HomeCatalog | null>(null)
   const [retryToken, setRetryToken] = useState(0)
 
   useEffect(() => {
     let active = true
     setLoadState('loading')
     setErrorMessage('')
+    setCatalog(null)
 
     getHomeCatalog()
-      .then(() => {
+      .then((data) => {
         if (!active) return
+        setCatalog(data)
         setLoadState('ready')
       })
       .catch((error: unknown) => {
         if (!active) return
+        setCatalog(null)
         setErrorMessage(error instanceof ApiError && error.status === 501
           ? 'خدمة عرض المنتجات غير متاحة حالياً. حاول مرة أخرى لاحقاً.'
           : 'تعذر تحميل بيانات المتجر حالياً. تحقق من اتصالك وحاول مرة أخرى.')
@@ -58,6 +62,8 @@ export default function Page() {
       <HomeFeatured />
       <HomeCollectionBand />
       <HomeProductSection
+        products={catalog?.products ?? []}
+        categories={catalog?.categories ?? []}
         loadState={loadState}
         errorMessage={errorMessage}
         onRetry={() => setRetryToken((token) => token + 1)}

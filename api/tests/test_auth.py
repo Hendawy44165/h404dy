@@ -6,11 +6,13 @@ revocation, the profile endpoint, and admin role checks using the in-memory
 SQLite fixtures.
 """
 
+from decimal import Decimal
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from api.app.database.entities import Cart, CartItem, Order, ProductVariant, User
+from api.app.database.entities import Cart, CartItem, Order, OrderItem, ProductVariant, User
 from api.app.services.security import hash_password, create_access_token
 
 
@@ -290,6 +292,77 @@ def test_me_endpoint_returns_profile_cart_and_orders(client, session_factory):
     assert len(data["orders"]) == 1
     assert data["orders"][0]["orderNumber"] == "H404DY-TEST-001"
     assert data["orders"][0]["totalAmount"] == "1200.00" or data["orders"][0]["totalAmount"] == 1200
+
+
+def test_me_endpoint_computes_order_item_subtotal(seeded_client, session_factory):
+    """Derive each order item's line total from unit price and quantity.
+
+    ``OrderItem`` stores ``quantity`` and ``unit_price`` but has no ``subtotal``
+    column, so the profile serializer must compute it. This guards against a
+    regression where ``/auth/me`` raises ``AttributeError`` for users who have
+    orders with items.
+    """
+    with session_factory() as session:
+        user = User(
+            email="order_items@example.com",
+            password_hash=hash_password("Password123!"),
+            account_type="registered",
+            role="customer",
+            full_name="Order Items Tester",
+        )
+        session.add(user)
+        session.flush()
+
+        variant = session.scalar(select(ProductVariant))
+        assert variant is not None
+        product = variant.product
+
+        order = Order(
+            user_id=user.id,
+            order_number="H404DY-TEST-002",
+            idempotency_key="idemp-002",
+            payment_method="cod",
+            customer_name="Order Items Tester",
+            customer_phone="+201234567890",
+            shipping_address="Street 10",
+            shipping_city="Cairo",
+            subtotal=variant.price * 2,
+            shipping_fee=0,
+            total=variant.price * 2,
+            status="confirmed",
+        )
+        session.add(order)
+        session.flush()
+
+        session.add(
+            OrderItem(
+                order_id=order.id,
+                product_id=product.id,
+                variant_id=variant.id,
+                product_name=product.name,
+                product_name_ar=product.name_ar,
+                product_slug=product.slug,
+                product_image=product.gallery[0],
+                image_alt=product.image_alt,
+                sku=variant.sku,
+                size=variant.size,
+                color_id=variant.color_id,
+                fabric=product.fabric,
+                quantity=2,
+                unit_price=variant.price,
+            )
+        )
+        session.commit()
+        user_id = user.id
+
+    token = create_access_token(user_id, role="customer", account_type="registered")
+    seeded_client.cookies.set("access_token", token)
+
+    response = seeded_client.get("/api/v1/auth/me")
+    assert response.status_code == 200
+    item = response.json()["orders"][0]["items"][0]
+    assert item["quantity"] == 2
+    assert Decimal(str(item["subtotal"])) == Decimal(str(item["unitPrice"])) * item["quantity"]
 
 
 def test_admin_check_authorization(client, session_factory):

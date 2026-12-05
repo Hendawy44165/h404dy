@@ -41,6 +41,7 @@ class FetchProductsRequest(FetchProductsModel):
     """
 
     category: str = Field(min_length=1)
+    page_number: int = Field(ge=1)
 
 
 class FetchProductResponse(FetchProductsModel):

@@ -12,6 +12,50 @@ from api.app.database.entities import Category, Inventory, Product, ProductVaria
 from api.app.seed import ensure_demo_seed_allowed, load_seed_records, seed_catalog
 
 
+def test_seed_records_cover_mocked_home_catalog():
+    """Verify the seed replaces the homepage mocks with complete local-image records.
+
+    Asserts the eight mocked hoodies are present, categories use stable ASCII
+    slugs, every primary image and gallery entry is a local asset path, and at
+    least one variant is seeded at zero stock for out-of-stock coverage.
+    """
+    records = load_seed_records()
+
+    assert len(records) == 8
+    assert {record["categorySlug"] for record in records} == {
+        "heavy",
+        "geometric",
+        "calligraphy",
+    }
+    for record in records:
+        assert record["image"].startswith("/assets/")
+        assert record["gallery"] == [record["image"]]
+        assert not record["image"].startswith(("http://", "https://"))
+    assert any(
+        quantity == 0
+        for record in records
+        for sizes in record["inventoryByColor"].values()
+        for quantity in sizes.values()
+    )
+
+
+def test_seed_persists_localized_categories_with_explicit_slugs(session_factory):
+    """Assert the seeded category names and explicit slugs are persisted together.
+
+    Seeds the catalog and reads category rows to verify the Arabic display names
+    are paired with the stable slugs consumed by the catalog endpoints.
+    """
+    with session_factory() as session:
+        seed_catalog(session)
+        categories = [tuple(row) for row in session.execute(select(Category.name, Category.slug)).all()]
+
+    assert set(categories) == {
+        ("هوديز 450GSM قطن ثقيل", "heavy"),
+        ("هوديز مطرزة هندسياً", "geometric"),
+        ("هوديز كاليجرافي وتيبوغرافي", "calligraphy"),
+    }
+
+
 def test_seed_requires_explicit_development_opt_in():
     """Refuse demo seeding in production or without the explicit opt-in flag.
 

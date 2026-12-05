@@ -1,408 +1,314 @@
 [
   {
-    "id": "series-04-hoodie",
-    "slug": "series-04-archival-hoodie",
-    "nameEn": "450GSM Archival French Terry Hoodie",
-    "nameAr": "هودي أرشيفي من قطن فرنش تيري 450 GSM",
-    "descriptionAr": "طبقة ثقيلة متقنة من القطن المصري الممشط، صُنعت في القاهرة بقصة معمارية وخطوط نظيفة وملمس ناعم.",
-    "price": 1850,
-    "originalPrice": 2100,
+    "id": "h404dy-iconic-hoodie",
+    "slug": "h404dy-iconic-hoodie",
+    "nameEn": "H404DY Iconic Hoodie",
+    "nameAr": "هودي H4O4DY الأيقوني",
+    "descriptionAr": "قطن مصري ممشط 450 جرام • قصة Boxy Fit واسعة",
+    "price": 1750,
+    "originalPrice": 1750,
     "colors": [
-      {"name": "Washed Charcoal", "nameAr": "فحمي مغسول", "hex": "#41413e", "bg": "from-zinc-700 to-zinc-900"},
-      {"name": "Bone", "nameAr": "عاجي", "hex": "#e3ded2", "bg": "from-stone-100 to-stone-300"},
-      {"name": "Black", "nameAr": "أسود", "hex": "#171716", "bg": "from-zinc-900 to-black"}
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"},
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"}
     ],
     "sizes": ["S", "M", "L", "XL"],
-    "category": "Heavyweight basics",
-    "tags": ["hoodie", "featured", "bestseller"],
-    "featured": true,
+    "category": "هوديز 450GSM قطن ثقيل",
+    "categorySlug": "heavy",
+    "tags": ["hoodie", "heavy"],
+    "featured": false,
     "campaign": false,
-    "badge": "Signature piece",
-    "image": "/images/clean_editorial_studio_flat_lay_of_an_architectural_oversized_streetwear_hoodie.webp",
-    "imageAlt": "Washed charcoal heavyweight hoodie photographed on a pale architectural surface",
-    "gallery": [
-      "/images/clean_editorial_studio_flat_lay_of_an_architectural_oversized_streetwear_hoodie.webp",
-      "/images/macro_detail_close_up_photograph_of_450gsm_egyptian_combed_french_terry_cotton.webp",
-      "/images/architectural_textile_craft_workshop_still_life_wooden_pattern_drafting_table.webp",
-      "/images/close_up_architectural_detail_of_textured_limestone_masonry_wall_and_raw.webp"
-    ],
+    "badge": "الأكثر مبيعاً",
+    "image": "/assets/H404dy.jpg",
+    "imageAlt": "هودي H4O4DY الأيقوني باللون الأسود الفحمي",
+    "gallery": ["/assets/H404dy.jpg"],
     "fitProfile": "oversized",
     "recommendedSize": "L",
-    "measurementGuide": {
-      "fitProfile": "oversized",
-      "note": "قصة واسعة ومدروسة، ترتديها بسهولة فوق التيشيرت دون أن تبدو فضفاضة.",
-      "bodyMeasurements": [
-        {"label": "الصدر", "value": "94–100 سم"},
-        {"label": "الخصر", "value": "82–90 سم"},
-        {"label": "الطول", "value": "70–74 سم"}
-      ],
-      "garmentMeasurements": [
-        {"size": "S", "chest": 112, "waist": 106, "length": 70},
-        {"size": "M", "chest": 118, "waist": 112, "length": 72},
-        {"size": "L", "chest": 124, "waist": 118, "length": 74},
-        {"size": "XL", "chest": 132, "waist": 124, "length": 76}
-      ]
-    },
     "inventoryByColor": {
-      "Washed Charcoal": {"S": 6, "M": 11, "L": 16, "XL": 5},
-      "Bone": {"S": 4, "M": 8, "L": 7, "XL": 0},
-      "Black": {"S": 5, "M": 9, "L": 10, "XL": 3}
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 8}
     },
     "details": {
       "fabric": "قطن مصري ممشط 100%",
       "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
-      "fit": "قصة معمارية مربعة ومريحة",
+      "fit": "قصة Boxy Fit واسعة",
       "weight": "450 GSM"
     }
   },
   {
-    "id": "raw-edge-tee",
-    "slug": "raw-edge-boxy-heavyweight-tee",
-    "nameEn": "Raw-Edge Boxy Heavyweight Tee",
-    "nameAr": "تيشيرت بوكسّي ثقيل بحواف خام",
-    "descriptionAr": "قطعة أساسية من الجيرسيه القطني المصري الثقيل، بملمس مغسول وقصة مريحة ومتوازنة.",
-    "price": 850,
-    "originalPrice": 920,
-    "colors": [
-      {"name": "Black", "nameAr": "أسود", "hex": "#171716", "bg": "from-zinc-900 to-black"},
-      {"name": "Washed Charcoal", "nameAr": "فحمي مغسول", "hex": "#41413e", "bg": "from-zinc-700 to-zinc-900"}
-    ],
-    "sizes": ["S", "M", "L", "XL"],
-    "category": "Heavyweight basics",
-    "tags": ["tee", "featured", "new"],
-    "featured": true,
-    "campaign": false,
-    "badge": "New arrival",
-    "image": "/images/studio_product_flat_lay_of_an_acid_washed_dark_grey_graphic_streetwear_boxy_t.webp",
-    "imageAlt": "Washed charcoal boxy heavyweight tee on a limestone plinth",
-    "gallery": [
-      "/images/studio_product_flat_lay_of_an_acid_washed_dark_grey_graphic_streetwear_boxy_t.webp",
-      "/images/still_life_studio_shot_of_an_unstructured_boxy_heavyweight_raw_edge_black_t.webp",
-      "/images/macro_detail_close_up_photograph_of_450gsm_egyptian_combed_french_terry_cotton.webp",
-      "/images/editorial_architectural_photograph_of_brutalist_cairo_urban_concrete_facade.webp"
-    ],
-    "fitProfile": "relaxed",
-    "recommendedSize": "M",
-    "measurementGuide": {
-      "fitProfile": "relaxed",
-      "note": "قصة مريحة ومتوازنة تمنحك حرية الحركة دون حجم زائد عند الأكمام.",
-      "bodyMeasurements": [
-        {"label": "الصدر", "value": "88–94 سم"},
-        {"label": "الخصر", "value": "76–84 سم"},
-        {"label": "الطول", "value": "67–70 سم"}
-      ],
-      "garmentMeasurements": [
-        {"size": "S", "chest": 104, "waist": 96, "length": 68},
-        {"size": "M", "chest": 110, "waist": 102, "length": 70},
-        {"size": "L", "chest": 116, "waist": 108, "length": 72},
-        {"size": "XL", "chest": 122, "waist": 114, "length": 74}
-      ]
-    },
-    "inventoryByColor": {
-      "Black": {"S": 12, "M": 16, "L": 9, "XL": 2},
-      "Washed Charcoal": {"S": 9, "M": 13, "L": 8, "XL": 1}
-    },
-    "details": {
-      "fabric": "قطن مصري ممشط 100%",
-      "care": ["يُغسل بماء بارد", "يُغسل مع ألوان مشابهة", "لا يُجفف في المجفف"],
-      "fit": "قصة مربعة ومريحة",
-      "weight": "300 GSM"
-    }
-  },
-  {
-    "id": "pleated-cargo",
-    "slug": "pleated-tactical-cargo-trousers",
-    "nameEn": "Pleated Tactical Cargo Trousers",
-    "nameAr": "بنطال كارغو تكتيكي بكسرات",
-    "descriptionAr": "تصميم عملي بكسرات مدروسة وجيوب عملية وأساور قابلة للتعديل، من نسيج قطني زيتي متين.",
+    "id": "geometric-cube-hoodie",
+    "slug": "geometric-cube-hoodie",
+    "nameEn": "Geometric Cube Hoodie",
+    "nameAr": "هودي المكعب الهندسي",
+    "descriptionAr": "تطريز معماري دقيق بالصدر • كابيشون مزدوج البطانة",
     "price": 1650,
-    "originalPrice": 1800,
+    "originalPrice": 1650,
     "colors": [
-      {"name": "Olive", "nameAr": "زيتي", "hex": "#575847", "bg": "from-stone-700 to-zinc-700"},
-      {"name": "Washed Charcoal", "nameAr": "فحمي مغسول", "hex": "#41413e", "bg": "from-zinc-700 to-zinc-900"}
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"},
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"}
     ],
     "sizes": ["S", "M", "L", "XL"],
-    "category": "Utility wear",
-    "tags": ["trousers", "featured", "bestseller"],
-    "featured": true,
-    "campaign": false,
-    "image": "/images/high_end_studio_product_photograph_of_pleated_dark_olive_utility_cargo_trousers.webp",
-    "imageAlt": "Olive pleated utility cargo trousers laid flat on natural canvas",
-    "gallery": [
-      "/images/high_end_studio_product_photograph_of_pleated_dark_olive_utility_cargo_trousers.webp",
-      "/images/editorial_studio_product_still_life_of_a_relaxed_architectural_streetwear.webp",
-      "/images/architectural_textile_craft_workshop_still_life_wooden_pattern_drafting_table.webp"
-    ],
-    "fitProfile": "regular",
-    "recommendedSize": "L",
-    "measurementGuide": {
-      "fitProfile": "regular",
-      "note": "قصة مستقيمة تضيق تدريجياً، بمساحة كافية للطبقات وشكل متناسق.",
-      "bodyMeasurements": [
-        {"label": "الخصر", "value": "76–82 سم"},
-        {"label": "الأرداف", "value": "98–104 سم"},
-        {"label": "طول الساق", "value": "80–84 سم"}
-      ],
-      "garmentMeasurements": [
-        {"size": "S", "chest": 104, "waist": 82, "length": 108},
-        {"size": "M", "chest": 110, "waist": 88, "length": 110},
-        {"size": "L", "chest": 116, "waist": 94, "length": 112},
-        {"size": "XL", "chest": 122, "waist": 100, "length": 114}
-      ]
-    },
-    "inventoryByColor": {
-      "Olive": {"S": 7, "M": 10, "L": 11, "XL": 4},
-      "Washed Charcoal": {"S": 3, "M": 6, "L": 5, "XL": 1}
-    },
-    "details": {
-      "fabric": "تويل قطني",
-      "care": ["يُغسل بماء بارد", "يُقلب على الوجه الداخلي قبل الغسيل", "يُعلق ليجف"],
-      "fit": "قصة مريحة تضيق تدريجياً",
-      "weight": "Medium weight"
-    }
-  },
-  {
-    "id": "linen-overshirt",
-    "slug": "structural-linen-overshirt",
-    "nameEn": "Structural Linen Overshirt",
-    "nameAr": "قميص كتان معماري",
-    "descriptionAr": "طبقة خفيفة تسمح بالتهوية من الكتان الطبيعي، بخطوط نظيفة وجيوب واسعة لأيام القاهرة الدافئة.",
-    "price": 1450,
-    "originalPrice": 1550,
-    "colors": [
-      {"name": "Desert Sand", "nameAr": "رملي صحراوي", "hex": "#c4b8a5", "bg": "from-stone-300 to-amber-100"},
-      {"name": "Bone", "nameAr": "عاجي", "hex": "#e3ded2", "bg": "from-stone-100 to-stone-300"}
-    ],
-    "sizes": ["S", "M", "L", "XL"],
-    "category": "Desert linen",
-    "tags": ["shirt", "featured", "new"],
-    "featured": true,
-    "campaign": false,
-    "badge": "New arrival",
-    "image": "/images/editorial_studio_still_life_of_a_relaxed_architectural_beige_linen_streetwear.webp",
-    "imageAlt": "Natural linen overshirt styled on warm stone in the desert",
-    "gallery": [
-      "/images/editorial_studio_still_life_of_a_relaxed_architectural_beige_linen_streetwear.webp",
-      "/images/architectural_textile_craft_workshop_still_life_wooden_pattern_drafting_table.webp",
-      "/images/close_up_architectural_detail_of_textured_limestone_masonry_wall_and_raw.webp"
-    ],
-    "fitProfile": "relaxed",
-    "recommendedSize": "M",
-    "measurementGuide": {
-      "fitProfile": "relaxed",
-      "note": "قصة مستقيمة ونظيفة بمساحة كافية لارتدائها فوق التيشيرت.",
-      "bodyMeasurements": [
-        {"label": "الصدر", "value": "90–96 سم"},
-        {"label": "الخصر", "value": "84–92 سم"},
-        {"label": "الطول", "value": "72–76 سم"}
-      ],
-      "garmentMeasurements": [
-        {"size": "S", "chest": 112, "waist": 100, "length": 72},
-        {"size": "M", "chest": 118, "waist": 106, "length": 74},
-        {"size": "L", "chest": 124, "waist": 112, "length": 76},
-        {"size": "XL", "chest": 130, "waist": 118, "length": 78}
-      ]
-    },
-    "inventoryByColor": {
-      "Desert Sand": {"S": 6, "M": 9, "L": 5, "XL": 2},
-      "Bone": {"S": 4, "M": 7, "L": 6, "XL": 1}
-    },
-    "details": {
-      "fabric": "مزيج كتان مصري",
-      "care": ["يُغسل برفق عند 30°", "لا تستخدم المبيض", "يُكوى بحرارة متوسطة عند الحاجة"],
-      "fit": "قصة مستقيمة ومريحة",
-      "weight": "Lightweight"
-    }
-  },
-  {
-    "id": "graphic-tee",
-    "slug": "architectural-geometry-tee",
-    "nameEn": "Architectural Geometry Tee",
-    "nameAr": "تيشيرت هندسي بطابع القاهرة",
-    "descriptionAr": "تصميم مستوحى من هندسة القاهرة، مطبوع على قطن مغسول ثقيل ضمن إصدار محدود من المشغل.",
-    "price": 920,
-    "originalPrice": 1050,
-    "colors": [
-      {"name": "Washed Charcoal", "nameAr": "فحمي مغسول", "hex": "#41413e", "bg": "from-zinc-700 to-zinc-900"},
-      {"name": "Black", "nameAr": "أسود", "hex": "#171716", "bg": "from-zinc-900 to-black"}
-    ],
-    "sizes": ["S", "M", "L", "XL"],
-    "category": "Studio editions",
-    "tags": ["tee", "campaign"],
+    "category": "هوديز مطرزة هندسياً",
+    "categorySlug": "geometric",
+    "tags": ["hoodie", "geometric"],
     "featured": false,
-    "campaign": true,
-    "badge": "Studio edition",
-    "image": "/images/still_life_studio_shot_of_an_unstructured_boxy_heavyweight_raw_edge_black_t.webp",
-    "imageAlt": "Architectural graphic printed on a washed black heavyweight tee",
-    "gallery": [
-      "/images/still_life_studio_shot_of_an_unstructured_boxy_heavyweight_raw_edge_black_t.webp",
-      "/images/studio_product_flat_lay_of_an_acid_washed_dark_grey_graphic_streetwear_boxy_t.webp",
-      "/images/editorial_architectural_photograph_of_brutalist_cairo_urban_concrete_facade.webp"
-    ],
-    "fitProfile": "relaxed",
-    "recommendedSize": "M",
-    "measurementGuide": {
-      "fitProfile": "relaxed",
-      "note": "قصة مريحة ومتوازنة تمنحك حرية الحركة دون حجم زائد عند الأكمام.",
-      "bodyMeasurements": [
-        {"label": "الصدر", "value": "88–94 سم"},
-        {"label": "الخصر", "value": "76–84 سم"},
-        {"label": "الطول", "value": "67–70 سم"}
-      ],
-      "garmentMeasurements": [
-        {"size": "S", "chest": 104, "waist": 96, "length": 68},
-        {"size": "M", "chest": 110, "waist": 102, "length": 70},
-        {"size": "L", "chest": 116, "waist": 108, "length": 72},
-        {"size": "XL", "chest": 122, "waist": 114, "length": 74}
-      ]
-    },
+    "campaign": false,
+    "badge": "تطريز نغمي",
+    "image": "/assets/sand.jpg",
+    "imageAlt": "هودي المكعب الهندسي باللون البيج الصحراوي",
+    "gallery": ["/assets/sand.jpg"],
+    "fitProfile": "oversized",
+    "recommendedSize": "L",
     "inventoryByColor": {
-      "Washed Charcoal": {"S": 3, "M": 8, "L": 6, "XL": 1},
-      "Black": {"S": 5, "M": 7, "L": 4, "XL": 0}
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 8}
     },
     "details": {
       "fabric": "قطن مصري ممشط 100%",
-      "care": ["يُغسل بماء بارد على الوجه الداخلي", "لا يُكوى فوق الطباعة مباشرة", "يُجفف ممدداً"],
-      "fit": "قصة مربعة ومريحة",
-      "weight": "320 GSM"
+      "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
+      "fit": "قصة Boxy Fit واسعة",
+      "weight": "450 GSM"
     }
   },
   {
-    "id": "utility-vest",
-    "slug": "structured-utility-vest",
-    "nameEn": "Structured Utility Vest",
-    "nameAr": "فيست عملي بهيكل منظم",
-    "descriptionAr": "طبقة متعددة الاستخدامات بجيوب عملية وتفاصيل معدنية مطفية وخامة قطنية متينة.",
-    "price": 1600,
+    "id": "isometric-grid-hoodie",
+    "slug": "isometric-grid-hoodie",
+    "nameEn": "Isometric Grid Hoodie",
+    "nameAr": "هودي الشبكة الإيزومترية",
+    "descriptionAr": "طباعة سلك سكرين مائية مدمجة • أكمام منسوجة بمتانة",
+    "price": 1700,
+    "originalPrice": 1700,
+    "colors": [
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"},
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"}
+    ],
+    "sizes": ["S", "M", "L", "XL"],
+    "category": "هوديز مطرزة هندسياً",
+    "categorySlug": "geometric",
+    "tags": ["hoodie", "geometric"],
+    "featured": false,
+    "campaign": false,
+    "badge": "إصدار محدود",
+    "image": "/assets/oily.jpg",
+    "imageAlt": "هودي الشبكة الإيزومترية باللون الزيتي",
+    "gallery": ["/assets/oily.jpg"],
+    "fitProfile": "oversized",
+    "recommendedSize": "L",
+    "inventoryByColor": {
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 8}
+    },
+    "details": {
+      "fabric": "قطن مصري ممشط 100%",
+      "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
+      "fit": "قصة Boxy Fit واسعة",
+      "weight": "450 GSM"
+    }
+  },
+  {
+    "id": "density-calligraphy-hoodie",
+    "slug": "density-calligraphy-hoodie",
+    "nameEn": "Density Calligraphy Hoodie",
+    "nameAr": "هودي كاليجرافي الكثافة",
+    "descriptionAr": "عبارات كاليجرافي هندسي نغمي • نسيج ترافرتين ناعم",
+    "price": 1750,
     "originalPrice": 1750,
     "colors": [
-      {"name": "Black", "nameAr": "أسود", "hex": "#171716", "bg": "from-zinc-900 to-black"},
-      {"name": "Olive", "nameAr": "زيتي", "hex": "#575847", "bg": "from-stone-700 to-zinc-700"}
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"},
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"}
     ],
     "sizes": ["S", "M", "L", "XL"],
-    "category": "Utility wear",
-    "tags": ["vest", "campaign"],
+    "category": "هوديز كاليجرافي وتيبوغرافي",
+    "categorySlug": "calligraphy",
+    "tags": ["hoodie", "calligraphy"],
     "featured": false,
-    "campaign": true,
-    "badge": "Limited run",
-    "image": "/images/editorial_studio_product_still_life_of_a_relaxed_architectural_streetwear.webp",
-    "imageAlt": "Dark modular utility layer styled against a charcoal stone surface",
-    "gallery": [
-      "/images/editorial_studio_product_still_life_of_a_relaxed_architectural_streetwear.webp",
-      "/images/editorial_architectural_photograph_of_brutalist_cairo_urban_concrete_facade.webp",
-      "/images/architectural_textile_craft_workshop_still_life_wooden_pattern_drafting_table.webp"
-    ],
-    "fitProfile": "regular",
+    "campaign": false,
+    "badge": "خط عربي هندسي",
+    "image": "/assets/blue.jpg",
+    "imageAlt": "هودي كاليجرافي الكثافة باللون الكحلي الحجري",
+    "gallery": ["/assets/blue.jpg"],
+    "fitProfile": "oversized",
     "recommendedSize": "L",
-    "measurementGuide": {
-      "fitProfile": "regular",
-      "note": "قصة مستقيمة تضيق تدريجياً، بمساحة كافية للطبقات وشكل متناسق.",
-      "bodyMeasurements": [
-        {"label": "الخصر", "value": "76–82 سم"},
-        {"label": "الأرداف", "value": "98–104 سم"},
-        {"label": "طول الساق", "value": "80–84 سم"}
-      ],
-      "garmentMeasurements": [
-        {"size": "S", "chest": 104, "waist": 82, "length": 108},
-        {"size": "M", "chest": 110, "waist": 88, "length": 110},
-        {"size": "L", "chest": 116, "waist": 94, "length": 112},
-        {"size": "XL", "chest": 122, "waist": 100, "length": 114}
-      ]
-    },
     "inventoryByColor": {
-      "Black": {"S": 2, "M": 6, "L": 3, "XL": 0},
-      "Olive": {"S": 4, "M": 5, "L": 5, "XL": 2}
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8}
     },
     "details": {
-      "fabric": "كانفاس قطني",
-      "care": ["يُنظف موضعياً قدر الإمكان", "يُغسل منفرداً بماء بارد", "يُجفف في الهواء"],
-      "fit": "قصة مريحة للارتداء فوق طبقات",
-      "weight": "Heavyweight"
+      "fabric": "قطن مصري ممشط 100%",
+      "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
+      "fit": "قصة Boxy Fit واسعة",
+      "weight": "450 GSM"
     }
   },
   {
-    "id": "studio-cap",
-    "slug": "studio-cotton-cap",
-    "nameEn": "Studio Cotton Cap",
-    "nameAr": "قبعة قطن من المشغل",
-    "descriptionAr": "قبعة قطنية يومية بتطريز هادئ بلون متناسق وتصميم من ستة أجزاء.",
-    "price": 650,
-    "originalPrice": 750,
+    "id": "oversized-carbon-hoodie",
+    "slug": "oversized-carbon-hoodie",
+    "nameEn": "Oversized Carbon Combed Hoodie",
+    "nameAr": "هودي الأوفسايز الكربوني الممشط",
+    "descriptionAr": "حلقات فرنش تيري داخلية دافئة • جيب كنغر خفي",
+    "price": 1800,
+    "originalPrice": 1800,
     "colors": [
-      {"name": "Black", "nameAr": "أسود", "hex": "#171716", "bg": "from-zinc-900 to-black"},
-      {"name": "Washed Charcoal", "nameAr": "فحمي مغسول", "hex": "#41413e", "bg": "from-zinc-700 to-zinc-900"}
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"},
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"}
     ],
-    "sizes": ["One size"],
-    "category": "Accessories",
-    "tags": ["accessory", "campaign"],
+    "sizes": ["S", "M", "L", "XL"],
+    "category": "هوديز 450GSM قطن ثقيل",
+    "categorySlug": "heavy",
+    "tags": ["hoodie", "heavy"],
     "featured": false,
-    "campaign": true,
-    "image": "/images/minimalist_studio_product_flat_lay_of_a_structured_architectural_black_cotton.webp",
-    "imageAlt": "Black cotton accessory styled on a pale stone block",
-    "gallery": [
-      "/images/minimalist_studio_product_flat_lay_of_a_structured_architectural_black_cotton.webp",
-      "/images/close_up_architectural_detail_of_textured_limestone_masonry_wall_and_raw.webp"
-    ],
-    "fitProfile": "regular",
-    "recommendedSize": "One size",
-    "measurementGuide": {
-      "fitProfile": "regular",
-      "note": "مقاس واحد مع حزام قابل للتعديل لملاءمة مريحة كل يوم.",
-      "bodyMeasurements": [{"label": "محيط الرأس", "value": "56–60 سم"}],
-      "garmentMeasurements": [{"size": "One size", "chest": 58, "waist": 58, "length": 18}]
-    },
+    "campaign": false,
+    "badge": "إصدار متجدد",
+    "image": "/assets/H404dy.jpg",
+    "imageAlt": "هودي الأوفسايز الكربوني الممشط باللون الأسود الفحمي",
+    "gallery": ["/assets/H404dy.jpg"],
+    "fitProfile": "oversized",
+    "recommendedSize": "L",
     "inventoryByColor": {
-      "Black": {"One size": 12},
-      "Washed Charcoal": {"One size": 9}
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 8}
     },
     "details": {
-      "fabric": "كانفاس قطني",
-      "care": ["يُنظف موضعياً فقط", "لا يُغسل في الغسالة"],
-      "fit": "حزام قابل للتعديل",
-      "weight": "Midweight"
+      "fabric": "قطن مصري ممشط 100%",
+      "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
+      "fit": "قصة Boxy Fit واسعة",
+      "weight": "450 GSM"
     }
   },
   {
-    "id": "atelier-tote",
-    "slug": "atelier-canvas-tote",
-    "nameEn": "Atelier Canvas Tote",
-    "nameAr": "حقيبة كانفاس من المشغل",
-    "descriptionAr": "حقيبة يومية متينة من قماش كانفاس طبيعي، صُنعت في مشغل القاهرة.",
-    "price": 350,
-    "originalPrice": 400,
+    "id": "quiet-desert-cube-hoodie",
+    "slug": "quiet-desert-cube-hoodie",
+    "nameEn": "Quiet Desert Cube Hoodie",
+    "nameAr": "هودي المكعب الصحراوي الهادئ",
+    "descriptionAr": "درجة البيج الترابية مع درزات مزدوجة معززة",
+    "price": 1650,
+    "originalPrice": 1650,
     "colors": [
-      {"name": "Bone", "nameAr": "عاجي", "hex": "#e3ded2", "bg": "from-stone-100 to-stone-300"},
-      {"name": "Black", "nameAr": "أسود", "hex": "#171716", "bg": "from-zinc-900 to-black"}
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"},
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"}
     ],
-    "sizes": ["One size"],
-    "category": "Accessories",
-    "tags": ["accessory", "campaign"],
+    "sizes": ["S", "M", "L", "XL"],
+    "category": "هوديز مطرزة هندسياً",
+    "categorySlug": "geometric",
+    "tags": ["hoodie", "geometric"],
     "featured": false,
-    "campaign": true,
-    "inStock": false,
-    "image": "/images/architectural_textile_craft_workshop_still_life_wooden_pattern_drafting_table.webp",
-    "imageAlt": "Cairo atelier worktable with drafting tools and natural fabrics",
-    "gallery": [
-      "/images/architectural_textile_craft_workshop_still_life_wooden_pattern_drafting_table.webp",
-      "/images/macro_detail_close_up_photograph_of_450gsm_egyptian_combed_french_terry_cotton.webp"
-    ],
-    "fitProfile": "regular",
-    "recommendedSize": "One size",
-    "measurementGuide": {
-      "fitProfile": "regular",
-      "note": "حقيبة يومية متينة تتسع للاحتياجات الأساسية ومستلزمات العمل.",
-      "bodyMeasurements": [{"label": "السعة", "value": "حاسوب واحتياجات يومية"}],
-      "garmentMeasurements": [{"size": "One size", "chest": 44, "waist": 40, "length": 32}]
-    },
+    "campaign": false,
+    "badge": "تطريز نغمي",
+    "image": "/assets/sand.jpg",
+    "imageAlt": "هودي المكعب الصحراوي الهادئ باللون البيج",
+    "gallery": ["/assets/sand.jpg"],
+    "fitProfile": "oversized",
+    "recommendedSize": "L",
     "inventoryByColor": {
-      "Bone": {"One size": 0},
-      "Black": {"One size": 0}
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 8}
     },
     "details": {
-      "fabric": "كانفاس قطني ثقيل",
-      "care": ["يُغسل في الغسالة بماء بارد", "يُجفف في الهواء", "لا تستخدم المبيض"],
-      "fit": "مقاس واحد",
-      "weight": "16 oz canvas"
+      "fabric": "قطن مصري ممشط 100%",
+      "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
+      "fit": "قصة Boxy Fit واسعة",
+      "weight": "450 GSM"
+    }
+  },
+  {
+    "id": "green-architecture-hoodie",
+    "slug": "green-architecture-hoodie",
+    "nameEn": "Green Architecture Hoodie",
+    "nameAr": "هودي المعمارية الخضراء",
+    "descriptionAr": "مطبوع بأحبار مائية نباتية خالية من البلاستيك",
+    "price": 1720,
+    "originalPrice": 1720,
+    "colors": [
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"},
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"}
+    ],
+    "sizes": ["S", "M", "L", "XL"],
+    "category": "هوديز مطرزة هندسياً",
+    "categorySlug": "geometric",
+    "tags": ["hoodie", "geometric"],
+    "featured": false,
+    "campaign": false,
+    "badge": "إصدار متجدد",
+    "image": "/assets/oily.jpg",
+    "imageAlt": "هودي المعمارية الخضراء باللون الزيتي",
+    "gallery": ["/assets/oily.jpg"],
+    "fitProfile": "oversized",
+    "recommendedSize": "L",
+    "inventoryByColor": {
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 8}
+    },
+    "details": {
+      "fabric": "قطن مصري ممشط 100%",
+      "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
+      "fit": "قصة Boxy Fit واسعة",
+      "weight": "450 GSM"
+    }
+  },
+  {
+    "id": "dark-navy-typography-hoodie",
+    "slug": "dark-navy-typography-hoodie",
+    "nameEn": "Dark Navy Typography Hoodie",
+    "nameAr": "هودي التيبوغرافي الكحلي المعتم",
+    "descriptionAr": "نسيج قطني طويل التيلة فائق النعومة والمتانة",
+    "price": 1780,
+    "originalPrice": 1780,
+    "colors": [
+      {"name": "Stone Navy", "nameAr": "كحلي حجري", "hex": "#465463", "bg": "from-slate-600 to-slate-800"},
+      {"name": "Washed Charcoal", "nameAr": "أسود فحمي", "hex": "#1b1c1b", "bg": "from-zinc-700 to-zinc-900"},
+      {"name": "Desert Sand", "nameAr": "بيج صحراوي", "hex": "#d6c7b2", "bg": "from-stone-300 to-amber-100"},
+      {"name": "Olive", "nameAr": "زيتي غابات", "hex": "#3e4834", "bg": "from-stone-700 to-zinc-700"}
+    ],
+    "sizes": ["S", "M", "L", "XL"],
+    "category": "هوديز كاليجرافي وتيبوغرافي",
+    "categorySlug": "calligraphy",
+    "tags": ["hoodie", "calligraphy"],
+    "featured": false,
+    "campaign": false,
+    "badge": "خط عربي",
+    "image": "/assets/blue.jpg",
+    "imageAlt": "هودي التيبوغرافي الكحلي المعتم باللون الكحلي الحجري",
+    "gallery": ["/assets/blue.jpg"],
+    "fitProfile": "oversized",
+    "recommendedSize": "L",
+    "inventoryByColor": {
+      "Stone Navy": {"S": 8, "M": 8, "L": 8, "XL": 0},
+      "Washed Charcoal": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Desert Sand": {"S": 8, "M": 8, "L": 8, "XL": 8},
+      "Olive": {"S": 8, "M": 8, "L": 8, "XL": 8}
+    },
+    "details": {
+      "fabric": "قطن مصري ممشط 100%",
+      "care": ["يُغسل بماء بارد مع ألوان مشابهة", "يُقلب على الوجه الداخلي قبل الغسيل", "يُجفف ممدداً"],
+      "fit": "قصة Boxy Fit واسعة",
+      "weight": "450 GSM"
     }
   }
 ]

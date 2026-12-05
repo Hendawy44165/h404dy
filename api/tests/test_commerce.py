@@ -271,17 +271,17 @@ def test_catalog_search_variant_filters_and_price_sort_use_database_values(seede
     """
     search = seeded_client.get(
         "/api/v1/products",
-        params={"q": "hoodie", "sort": "price-asc", "limit": 24},
+        params={"q": "Iconic", "sort": "price-asc", "limit": 24},
     )
     assert search.status_code == 200
-    assert [item["id"] for item in search.json()["items"]] == ["series-04-hoodie"]
+    assert [item["id"] for item in search.json()["items"]] == ["h404dy-iconic-hoodie"]
 
     unavailable_variant = seeded_client.get(
         "/api/v1/products",
         params={
-            "q": "hoodie",
+            "q": "Dark Navy",
             "size": "XL",
-            "colorName": "Bone",
+            "colorName": "Stone Navy",
             "inStock": "true",
             "limit": 24,
         },
@@ -340,6 +340,7 @@ def test_checkout_uses_current_database_price_and_revalidates_inventory(
         )
         assert variant is not None
         variant.price = original_price + 125
+        variant.original_price = variant.price
         session.commit()
 
     checkout = seeded_client.post(

@@ -176,7 +176,7 @@ def _serialize_order(order: Order) -> OrderSummary:
                 color_name=c_name,
                 quantity=item.quantity,
                 unit_price=item.unit_price,
-                subtotal=item.subtotal,
+                subtotal=item.unit_price * item.quantity,
             )
         )
     return OrderSummary(
