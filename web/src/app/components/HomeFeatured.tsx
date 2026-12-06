@@ -1,10 +1,16 @@
 /**
  * Featured bundles section ("exclusive offers").
  * Renders three static hoodie bundle cards with imagery, perks, pricing, and a
- * link to the products page; the popular bundle receives highlighted styling.
+ * quick-add action for their standalone catalog products.
  */
-import Link from 'next/link';
-import { Check, ShoppingBag } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ShoppingBag } from 'lucide-react';
+import { addCartItem } from '@/services/cart';
+import { cartLoaded, cartMutationFailed, cartMutationStarted } from '@/store/features/cartSlice';
+import { useAppDispatch } from '@/store/hooks';
 
 /** Image path for the black signature hoodie. */
 const BLACK_HOODIE = '/assets/H404dy.jpg';
@@ -29,6 +35,10 @@ const BUNDLES = [
         originalPrice: '3,450 ج.م',
         cta: 'اطلب الحزمة الآن',
         popular: false,
+        components: [
+            { productId: 'h404dy-iconic-hoodie', colorName: 'Washed Charcoal', size: 'L', quantity: 1 },
+            { productId: 'geometric-cube-hoodie', colorName: 'Desert Sand', size: 'L', quantity: 1 },
+        ],
         images: [
             { src: BLACK_HOODIE, alt: 'هودي أسود كربوني' },
             { src: SAND_HOODIE, alt: 'هودي بيج رملي' },
@@ -45,6 +55,11 @@ const BUNDLES = [
         originalPrice: '5,050 ج.م',
         cta: 'اطلب باقة التريو بخصم 700 ج',
         popular: true,
+        components: [
+            { productId: 'h404dy-iconic-hoodie', colorName: 'Washed Charcoal', size: 'L', quantity: 1 },
+            { productId: 'isometric-grid-hoodie', colorName: 'Olive', size: 'L', quantity: 1 },
+            { productId: 'dark-navy-typography-hoodie', colorName: 'Stone Navy', size: 'L', quantity: 1 },
+        ],
         images: [
             { src: BLACK_HOODIE, alt: 'هودي أسود' },
             { src: OLIVE_HOODIE, alt: 'هودي زيتي غابات' },
@@ -62,6 +77,10 @@ const BUNDLES = [
         originalPrice: '3,300 ج.م',
         cta: 'اطلب الحزمة الآن',
         popular: false,
+        components: [
+            { productId: 'geometric-cube-hoodie', colorName: 'Desert Sand', size: 'L', quantity: 1 },
+            { productId: 'isometric-grid-hoodie', colorName: 'Olive', size: 'L', quantity: 1 },
+        ],
         images: [
             { src: SAND_HOODIE, alt: 'هودي بيج' },
             { src: OLIVE_HOODIE, alt: 'هودي زيتي غابات' },
@@ -74,6 +93,38 @@ const BUNDLES = [
  * @returns The featured bundles UI.
  */
 export default function HomeFeatured() {
+    const dispatch = useAppDispatch();
+    const router = useRouter();
+    const [addingBundleId, setAddingBundleId] = useState<string | null>(null);
+    const [addError, setAddError] = useState('');
+
+    async function addBundleToCart(bundle: (typeof BUNDLES)[number]) {
+        if (addingBundleId) return;
+
+        setAddingBundleId(bundle.id);
+        setAddError('');
+        dispatch(cartMutationStarted());
+
+        let addedCount = 0;
+        try {
+            for (const component of bundle.components) {
+                const cart = await addCartItem(component);
+                dispatch(cartLoaded(cart));
+                addedCount += 1;
+            }
+            router.push('/checkout');
+        } catch (reason) {
+            const message = reason instanceof Error ? reason.message : 'تعذرت إضافة الحزمة إلى الحقيبة.';
+            const failureMessage = addedCount > 0
+                ? `تعذرت إضافة الحزمة كاملة. تمت إضافة ${addedCount} من ${bundle.components.length} منتجات؛ راجع الحقيبة قبل المحاولة مرة أخرى. ${message}`
+                : message;
+            dispatch(cartMutationFailed(failureMessage));
+            setAddError(failureMessage);
+        } finally {
+            setAddingBundleId(null);
+        }
+    }
+
     return (
         <section className="home-section" id="bundles">
             <div className="home-section-header">
@@ -122,14 +173,20 @@ export default function HomeFeatured() {
                                 <span className="home-bundle-price">{bundle.price}</span>
                                 <span className="home-bundle-old-price">{bundle.originalPrice}</span>
                             </div>
-                            <Link className="home-bundle-cta" href="/products">
+                            <button
+                                className="home-bundle-cta"
+                                type="button"
+                                disabled={addingBundleId !== null}
+                                onClick={() => void addBundleToCart(bundle)}
+                            >
                                 <span>{bundle.cta}</span>
                                 <ShoppingBag size={18} aria-hidden="true" />
-                            </Link>
+                            </button>
                         </div>
                     </article>
                 ))}
             </div>
+            {addError && <p className="home-load-error" role="alert">{addError}</p>}
         </section>
     );
 }
