@@ -5,15 +5,13 @@
  *
  * Global storefront header. Subscribes to the Redux auth and cart slices to
  * show the account entry point and cart count, and switches between the rich
- * home chrome (announcement bar, nav, icon actions, search drawer) and a
- * minimal header based on the current route. Owns only local search-drawer
- * visibility state.
+ * home chrome (announcement bar, nav, icon actions) and a minimal header based
+ * on the current route.
  */
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
+import { Heart, ShoppingBag, UserRound } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import HeaderSearch from './HeaderSearch';
 
@@ -44,8 +42,6 @@ export default function SiteHeader() {
      * @returns The resolved href for the current route.
      */
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
-    const [searchOpen, setSearchOpen] = useState(false);
-
     if (usesHomeChrome) {
         const itemCount = cart?.totalItems ?? 0;
 
@@ -86,9 +82,7 @@ export default function SiteHeader() {
                     </div>
 
                     <div className="home-nav-actions">
-                        <button type="button" className="home-icon-btn" aria-label="بحث" aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>
-                            <Search size={22} strokeWidth={1.7} aria-hidden="true" />
-                        </button>
+                        <HeaderSearch inline />
                         {/* <Link className="home-icon-btn" href="/products" aria-label="المفضلة">
                             <Heart size={22} strokeWidth={1.7} aria-hidden="true" />
                         </Link> */}
@@ -102,11 +96,6 @@ export default function SiteHeader() {
                     </div>
                 </div>
 
-                {searchOpen && (
-                    <div className="home-search-drawer">
-                        <HeaderSearch />
-                    </div>
-                )}
             </header>
         );
     }
