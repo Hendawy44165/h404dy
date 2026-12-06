@@ -95,22 +95,14 @@ export default function SiteHeader() {
                             {/* <span className="home-brand-cairo">CAIRO</span> */}
                         </Link>
                         <nav className="home-main-nav" aria-label="التنقل الرئيسي">
-                            <Link
-                                className={activeHomeSection === 'categories' ? 'is-active' : undefined}
-                                href={sectionHref('#categories')}
-                                onClick={() => setActiveHomeSection('categories')}
-                            >
+                            <Link className={activeHomeSection === 'categories' ? 'is-active' : undefined} href={sectionHref('#categories')} onClick={() => setActiveHomeSection('categories')}>
                                 التشكيلات والخامات
                             </Link>
-                            <Link
-                                className={activeHomeSection === 'bundles' ? 'is-active' : undefined}
-                                href={sectionHref('#bundles')}
-                                onClick={() => setActiveHomeSection('bundles')}
-                            >
+                            <Link className={activeHomeSection === 'bundles' ? 'is-active' : undefined} href={sectionHref('#bundles')} onClick={() => setActiveHomeSection('bundles')}>
                                 عروض وحزم الهوديز
                             </Link>
                             {/* <Link href={sectionHref('#outfits')}>تنسيقات كاملة</Link> */}
-                            {/* <Link href="/products">دليل المقاسات</Link> */}
+                            <Link href="/products">كل المنتجات</Link>
                         </nav>
                     </div>
 
@@ -128,7 +120,6 @@ export default function SiteHeader() {
                         </Link>
                     </div>
                 </div>
-
             </header>
         );
     }
