@@ -9,6 +9,7 @@
  * on the current route.
  */
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Heart, ShoppingBag, UserRound } from 'lucide-react';
@@ -29,6 +30,7 @@ export default function SiteHeader() {
     const auth = useAppSelector((state) => state.auth);
     const pathname = usePathname();
     const isHome = pathname === '/';
+    const [activeHomeSection, setActiveHomeSection] = useState<'categories' | 'bundles' | null>(isHome ? 'categories' : null);
     const usesHomeChrome =
         isHome || pathname === '/products' || pathname.startsWith('/products/') || pathname === '/cart' || pathname === '/checkout' || pathname === '/auth' || pathname === '/profile';
     const isRegistered = auth.user?.accountType === 'registered';
@@ -42,6 +44,27 @@ export default function SiteHeader() {
      * @returns The resolved href for the current route.
      */
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
+
+    useEffect(() => {
+        const syncActiveSection = () => {
+            if (window.location.hash === '#bundles') {
+                setActiveHomeSection('bundles');
+            } else if (window.location.hash === '#categories') {
+                setActiveHomeSection('categories');
+            } else {
+                setActiveHomeSection(isHome ? 'categories' : null);
+            }
+        };
+
+        syncActiveSection();
+        window.addEventListener('hashchange', syncActiveSection);
+        window.addEventListener('popstate', syncActiveSection);
+        return () => {
+            window.removeEventListener('hashchange', syncActiveSection);
+            window.removeEventListener('popstate', syncActiveSection);
+        };
+    }, [isHome, pathname]);
+
     if (usesHomeChrome) {
         const itemCount = cart?.totalItems ?? 0;
 
@@ -72,10 +95,20 @@ export default function SiteHeader() {
                             {/* <span className="home-brand-cairo">CAIRO</span> */}
                         </Link>
                         <nav className="home-main-nav" aria-label="التنقل الرئيسي">
-                            <Link className={isHome ? 'is-active' : undefined} href={sectionHref('#categories')}>
+                            <Link
+                                className={activeHomeSection === 'categories' ? 'is-active' : undefined}
+                                href={sectionHref('#categories')}
+                                onClick={() => setActiveHomeSection('categories')}
+                            >
                                 التشكيلات والخامات
                             </Link>
-                            <Link href={sectionHref('#bundles')}>عروض وحزم الهوديز</Link>
+                            <Link
+                                className={activeHomeSection === 'bundles' ? 'is-active' : undefined}
+                                href={sectionHref('#bundles')}
+                                onClick={() => setActiveHomeSection('bundles')}
+                            >
+                                عروض وحزم الهوديز
+                            </Link>
                             {/* <Link href={sectionHref('#outfits')}>تنسيقات كاملة</Link> */}
                             {/* <Link href="/products">دليل المقاسات</Link> */}
                         </nav>
