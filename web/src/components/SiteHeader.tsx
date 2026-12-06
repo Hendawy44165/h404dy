@@ -32,13 +32,7 @@ export default function SiteHeader() {
     const pathname = usePathname();
     const isHome = pathname === '/';
     const usesHomeChrome =
-        isHome ||
-        pathname === '/products' ||
-        pathname.startsWith('/products/') ||
-        pathname === '/cart' ||
-        pathname === '/checkout' ||
-        pathname === '/auth' ||
-        pathname === '/profile';
+        isHome || pathname === '/products' || pathname.startsWith('/products/') || pathname === '/cart' || pathname === '/checkout' || pathname === '/auth' || pathname === '/profile';
     const isRegistered = auth.user?.accountType === 'registered';
     const accountHref = isRegistered ? '/profile' : '/auth';
     const accountLabel = isRegistered ? 'حسابي' : 'تسجيل الدخول';
@@ -57,7 +51,7 @@ export default function SiteHeader() {
 
         return (
             <header className="site-header home-site-header">
-                <div className="home-announcement-bar">
+                {/* <div className="home-announcement-bar">
                     <div className="home-announcement-inner">
                         <div className="home-announcement-meta">
                             <span>القاهرة، مصر</span>
@@ -73,21 +67,21 @@ export default function SiteHeader() {
                             </a>
                         </div>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="home-nav-wrap">
                     <div className="home-nav-right">
                         <Link className="home-brand-lockup" href="/" aria-label="H404DY الصفحة الرئيسية">
                             <span className="wordmark">H404DY</span>
-                            <span className="home-brand-cairo">CAIRO</span>
+                            {/* <span className="home-brand-cairo">CAIRO</span> */}
                         </Link>
                         <nav className="home-main-nav" aria-label="التنقل الرئيسي">
                             <Link className={isHome ? 'is-active' : undefined} href={sectionHref('#categories')}>
                                 التشكيلات والخامات
                             </Link>
                             <Link href={sectionHref('#bundles')}>عروض وحزم الهوديز</Link>
-                            <Link href={sectionHref('#outfits')}>تنسيقات كاملة</Link>
-                            <Link href="/products">دليل المقاسات</Link>
+                            {/* <Link href={sectionHref('#outfits')}>تنسيقات كاملة</Link> */}
+                            {/* <Link href="/products">دليل المقاسات</Link> */}
                         </nav>
                     </div>
 
@@ -95,9 +89,9 @@ export default function SiteHeader() {
                         <button type="button" className="home-icon-btn" aria-label="بحث" aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>
                             <Search size={22} strokeWidth={1.7} aria-hidden="true" />
                         </button>
-                        <Link className="home-icon-btn" href="/products" aria-label="المفضلة">
+                        {/* <Link className="home-icon-btn" href="/products" aria-label="المفضلة">
                             <Heart size={22} strokeWidth={1.7} aria-hidden="true" />
-                        </Link>
+                        </Link> */}
                         <Link className="home-icon-btn" href={accountHref} aria-label={accountLabel}>
                             <UserRound size={22} strokeWidth={1.7} aria-hidden="true" />
                         </Link>

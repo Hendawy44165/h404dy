@@ -8,32 +8,33 @@
  */
 
 :root {
-  color-scheme: light;
-  --paper: #fbf9f6;
-  --paper-dark: #f0ede8;
-  --ink: #171715;
-  --muted: #77736d;
-  --line: #e4e0da;
-  --clay: #994624;
-  --clay-soft: #f1e7e1;
-  --night: #111111;
+    color-scheme: light;
+    --paper: #fbf9f6;
+    --paper-dark: #f0ede8;
+    --ink: #171715;
+    --muted: #77736d;
+    --line: #e4e0da;
+    --clay: #994624;
+    --clay-soft: #f1e7e1;
+    --night: #111111;
 
-  /* Gallery Atelier tokens */
-  --surface: #fbf9f6;
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #f7f5f2;
-  --surface-container: #f2f0ec;
-  --surface-container-high: #eae8e5;
-  --on-surface: #1b1c1a;
-  --on-surface-variant: #575756;
-  --outline: #747878;
-  --outline-variant: #e2ded9;
-  --primary: #111111;
-  --secondary: #994624;
-  --secondary-fixed: #ffdbcf;
-  --secondary-fixed-dim: #ffb59a;
-  --secondary-container: #fe956d;
+    /* Gallery Atelier tokens */
+    --surface: #fbf9f6;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #f7f5f2;
+    --surface-container: #f2f0ec;
+    --surface-container-high: #eae8e5;
+    --on-surface: #1b1c1a;
+    --on-surface-variant: #575756;
+    --outline: #747878;
+    --outline-variant: #e2ded9;
+    --primary: #111111;
+    --secondary: #994624;
+    --secondary-fixed: #ffdbcf;
+    --secondary-fixed-dim: #ffb59a;
+    --secondary-container: #fe956d;
+    --secondary-dot: #c7ff9a;
 
-  --font-arabic: "IBM Plex Sans Arabic", "Readex Pro", "Cairo", system-ui, sans-serif;
-  --font-brand: "Space Grotesk", Arial, system-ui, sans-serif;
+    --font-arabic: 'IBM Plex Sans Arabic', 'Readex Pro', 'Cairo', system-ui, sans-serif;
+    --font-brand: 'Space Grotesk', Arial, system-ui, sans-serif;
 }

@@ -1533,8 +1533,8 @@ a:focus-visible {
     align-self: flex-start;
     padding: 0.25rem 0.75rem;
     border-radius: 0.125rem;
-    background: rgba(153, 70, 36, 0.2);
-    color: #ffb59a;
+    background: rgba(93, 153, 36, 0.2);
+    color: #c7ff9a;
     font-size: 0.75rem;
     font-weight: 700;
 }
@@ -1542,7 +1542,7 @@ a:focus-visible {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 9999px;
-    background: var(--secondary);
+    background: var(--secondary-dot);
 }
 .home-hero h1 {
     margin: 0;
@@ -5180,7 +5180,6 @@ a:focus-visible {
     }
 }
 
-
 /* Auth and profile — Gallery Atelier */
 .auth-page,
 .profile-page {
@@ -5295,7 +5294,9 @@ a:focus-visible {
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease;
+    transition:
+        background 0.18s ease,
+        color 0.18s ease;
 }
 .auth-tabs button:hover:not(:disabled) {
     color: var(--primary);
@@ -5336,7 +5337,9 @@ a:focus-visible {
     border-radius: 0.625rem;
     background: var(--surface-container-lowest);
     padding: 0 0.875rem;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
 }
 .auth-input-wrap:focus-within {
     border-color: var(--secondary);
@@ -5382,7 +5385,9 @@ a:focus-visible {
     font-size: 0.875rem;
     font-weight: 700;
     cursor: pointer;
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
 }
 .auth-submit:hover:not(:disabled) {
     opacity: 0.9;
@@ -5579,7 +5584,9 @@ a:focus-visible {
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.18s ease, border-color 0.18s ease;
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease;
 }
 .profile-logout:hover:not(:disabled) {
     border-color: #fecaca;
@@ -5676,7 +5683,10 @@ a:focus-visible {
     background: #fff;
     padding: 1rem 1.125rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
 }
 .profile-order-card:hover {
     border-color: #cfc9c2;
