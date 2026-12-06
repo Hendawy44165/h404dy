@@ -1,9 +1,29 @@
+"""Pydantic query schema for catalog listing and filtering.
+
+Models the validated query-string parameters accepted by the product catalog
+endpoint, including pagination bounds and the allowed sort orders.
+"""
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 
 class ProductQuery(BaseModel):
+    """Validated filters and pagination for a catalog search.
+
+    Fields:
+        q: Free-text query.
+        size / color_name: Optional variant filters.
+        material: Optional fabric filter.
+        in_stock: Optional stock availability filter.
+        min_price / max_price: Optional non-negative price bounds.
+        sort: Optional ordering, ``price-asc`` or ``price-desc``.
+        offset: Non-negative page offset.
+        limit: Page size, 1-24 (default 8).
+        featured / campaign: Optional merchandising flag filters.
+    """
+
     q: str = ""
     size: list[str] = Field(default_factory=list)
     color_name: list[str] = Field(default_factory=list)

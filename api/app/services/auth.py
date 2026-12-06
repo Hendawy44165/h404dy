@@ -1,3 +1,12 @@
+"""Authentication service layer.
+
+Implements the domain rules for guest sessions, registration, login, token
+refresh/rotation and logout. The service issues access, refresh and CSRF
+tokens, persists refresh sessions, converts guest accounts on registration,
+merges guest carts on login, and loads user profiles with their orders. It
+does not commit transactions; callers (HTTP handlers) control commit/rollback.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -19,7 +28,20 @@ from .security import (
 
 
 class AuthError(Exception):
+    """Base exception for authentication-related failures.
+
+    Carries a human-readable message, a stable machine-readable code and the
+    HTTP status code that the router layer should return.
+    """
+
     def __init__(self, message: str, code: str = "AUTH_ERROR", status_code: int = 400) -> None:
+        """Initialize the authentication error.
+
+        Args:
+            message: Human-readable error description.
+            code: Stable machine-readable error code.
+            status_code: HTTP status code suggested for this error.
+        """
         super().__init__(message)
         self.message = message
         self.code = code
@@ -27,27 +49,63 @@ class AuthError(Exception):
 
 
 class UserAlreadyExistsError(AuthError):
+    """Raised when registering an email that is already in use."""
+
     def __init__(self, message: str = "User with this email already exists") -> None:
+        """Initialize the error with a 409 conflict status.
+
+        Args:
+            message: Human-readable error description.
+        """
         super().__init__(message, code="USER_ALREADY_EXISTS", status_code=409)
 
 
 class InvalidCredentialsError(AuthError):
+    """Raised when login credentials do not match a user."""
+
     def __init__(self, message: str = "Invalid email or password") -> None:
+        """Initialize the error with a 401 status.
+
+        Args:
+            message: Human-readable error description.
+        """
         super().__init__(message, code="INVALID_CREDENTIALS", status_code=401)
 
 
 class InvalidTokenError(AuthError):
+    """Raised when a token is malformed, expired, revoked, or orphaned."""
+
     def __init__(self, message: str = "Invalid or expired token") -> None:
+        """Initialize the error with a 401 status.
+
+        Args:
+            message: Human-readable error description.
+        """
         super().__init__(message, code="INVALID_TOKEN", status_code=401)
 
 
 class AlreadyAuthenticatedError(AuthError):
+    """Raised when a guest endpoint is called by a registered account."""
+
     def __init__(self, message: str = "User is already authenticated as a registered account") -> None:
+        """Initialize the error with a 400 status.
+
+        Args:
+            message: Human-readable error description.
+        """
         super().__init__(message, code="ALREADY_AUTHENTICATED", status_code=400)
 
 
 @dataclass(frozen=True)
 class AuthTokens:
+    """Immutable bundle of tokens issued for an authenticated session.
+
+    Attributes:
+        access_token: Encoded short-lived JWT access token.
+        refresh_token: Encoded refresh token containing a session identifier.
+        csrf_token: Opaque token the client echoes in the request header.
+    """
+
     access_token: str
     refresh_token: str
     csrf_token: str
@@ -55,14 +113,36 @@ class AuthTokens:
 
 @dataclass(frozen=True)
 class AuthResult:
+    """Immutable result of an authentication operation.
+
+    Attributes:
+        user: The authenticated or newly created user.
+        tokens: The freshly issued token bundle.
+        cart: The user's cart, when one could be resolved, otherwise ``None``.
+    """
+
     user: User
     tokens: AuthTokens
     cart: Cart | None
 
 
 class AuthService:
+    """Stateless service implementing authentication and session rules."""
+
     @staticmethod
     def issue_tokens(session: Session, user: User) -> AuthTokens:
+        """Issue an access/refresh/CSRF token bundle and persist the session.
+
+        The refresh token is stored as a hashed session record so it can be
+        revoked later.
+
+        Args:
+            session: The active database session.
+            user: The user the tokens are issued for.
+
+        Returns:
+            An :class:`AuthTokens` bundle for the user.
+        """
         access_token = create_access_token(user.id, user.role, user.account_type)
         refresh_token, token_hash, expires_at = create_refresh_token(user.id)
         H404dyDB.create_session(
@@ -86,6 +166,25 @@ class AuthService:
         current_access_token: str | None = None,
         current_refresh_token: str | None = None,
     ) -> AuthResult:
+        """Create a new guest session or resume an existing guest.
+
+        A valid access token takes precedence; otherwise a valid, persisted
+        refresh session is used. If the resolved user is a registered account,
+        the operation is rejected. When no usable session exists, a new guest
+        user and cart are created.
+
+        Args:
+            session: The active database session.
+            current_access_token: Optional access token from the request cookie.
+            current_refresh_token: Optional refresh token from the request
+                cookie.
+
+        Returns:
+            An :class:`AuthResult` with the guest user, new tokens and cart.
+
+        Raises:
+            AlreadyAuthenticatedError: If the resolved user is not a guest.
+        """
         # Check if caller already has a valid token
         user_id = None
         if current_access_token:
@@ -128,6 +227,27 @@ class AuthService:
         phone: str | None = None,
         guest_user_id: int | None = None,
     ) -> AuthResult:
+        """Register a new account or convert a guest account in place.
+
+        Validates that the email is unused, hashes the password, and either
+        upgrades the provided guest (preserving its user id and cart) or
+        creates a fresh registered customer. Issued sessions are added to the
+        current transaction.
+
+        Args:
+            session: The active database session.
+            email: The registration email; normalized on guest conversion.
+            password: The plaintext password to hash.
+            full_name: Optional display name.
+            phone: Optional phone number.
+            guest_user_id: Optional id of a guest user to upgrade.
+
+        Returns:
+            An :class:`AuthResult` with the registered user, tokens and cart.
+
+        Raises:
+            UserAlreadyExistsError: If the email is already registered.
+        """
         existing = H404dyDB.find_user_by_email(session, email)
         if existing:
             raise UserAlreadyExistsError()
@@ -171,6 +291,24 @@ class AuthService:
         password: str,
         guest_user_id: int | None = None,
     ) -> AuthResult:
+        """Authenticate a registered user by email and password.
+
+        When a different guest user id is supplied, that guest's cart is merged
+        into the authenticated user's cart and the guest record is deleted.
+
+        Args:
+            session: The active database session.
+            email: The login email.
+            password: The plaintext password to verify.
+            guest_user_id: Optional guest user whose cart should be merged.
+
+        Returns:
+            An :class:`AuthResult` with the user, new tokens and cart.
+
+        Raises:
+            InvalidCredentialsError: If the user does not exist, has no
+                password set, or the password does not match.
+        """
         user = H404dyDB.find_user_by_email(session, email)
         if not user or not user.password_hash:
             raise InvalidCredentialsError()
@@ -198,6 +336,23 @@ class AuthService:
         *,
         refresh_token: str,
     ) -> AuthTokens:
+        """Rotate a refresh token and issue a new token bundle.
+
+        Validates the token type and signature, confirms the backing session is
+        still valid, revokes that session, and issues fresh tokens.
+
+        Args:
+            session: The active database session.
+            refresh_token: The encoded refresh token from the client.
+
+        Returns:
+            A new :class:`AuthTokens` bundle.
+
+        Raises:
+            InvalidTokenError: If the token is not a refresh token, lacks a
+                session identifier, has no valid session, or references a
+                missing user.
+        """
         payload = decode_token(refresh_token)
         if not payload or payload.get("type") != "refresh":
             raise InvalidTokenError("Invalid refresh token")
@@ -226,6 +381,14 @@ class AuthService:
         *,
         refresh_token: str | None,
     ) -> None:
+        """Revoke the session associated with a refresh token.
+
+        Missing or invalid tokens are ignored so logout is always idempotent.
+
+        Args:
+            session: The active database session.
+            refresh_token: The encoded refresh token, or ``None``.
+        """
         if not refresh_token:
             return
         payload = decode_token(refresh_token)
@@ -235,6 +398,18 @@ class AuthService:
 
     @staticmethod
     def get_user_profile_and_orders(session: Session, user_id: int) -> tuple[User, Cart, list[Order]]:
+        """Load a user together with their cart and orders.
+
+        Args:
+            session: The active database session.
+            user_id: The id of the user to load.
+
+        Returns:
+            A tuple of ``(user, cart, orders)``; the cart is created if absent.
+
+        Raises:
+            InvalidTokenError: If no user exists with the given id.
+        """
         user = H404dyDB.find_user_by_id(session, user_id)
         if not user:
             raise InvalidTokenError("User not found")

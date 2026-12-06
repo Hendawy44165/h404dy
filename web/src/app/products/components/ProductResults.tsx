@@ -1,9 +1,23 @@
+/**
+ * Catalog results component.
+ * Renders the result count, loading skeletons, empty/error states, the product
+ * grid, pagination controls, and the intersection-observer sentinel.
+ */
+
 import type { RefObject } from 'react'
 import type { Product } from '@/types/catalog'
 import ProductCard from './ProductCard'
 
+/**
+ * Lifecycle state for the product results request.
+ * Covers initial load, initial failure, ready, paging, and paging failure.
+ */
 type RequestState = 'loading' | 'failed' | 'ready' | 'loading-more' | 'more-failed'
 
+/**
+ * Props for {@link ProductResults}.
+ * Carries fetched products, paging state, and retry/load-more callbacks.
+ */
 interface ProductResultsProps {
   error: string
   nextOffset: number | null
@@ -15,6 +29,22 @@ interface ProductResultsProps {
   onRetry: () => void
 }
 
+/**
+ * Renders the catalog results area for the current request state.
+ * Shows skeletons while loading, alerts on failures, and a grid of
+ * {@link ProductCard}s once data is available.
+ *
+ * @param props Products, request state, sentinel ref, and callbacks.
+ * @param props.error Error message shown in failure states.
+ * @param props.nextOffset Offset for the next page, or null when exhausted.
+ * @param props.products Currently loaded products.
+ * @param props.requestState Current request lifecycle state.
+ * @param props.sentinelRef Ref attached to the infinite-scroll sentinel.
+ * @param props.totalCount Total matching products reported by the API.
+ * @param props.onLoadMore Requests the next page.
+ * @param props.onRetry Retries the initial request.
+ * @returns A fragment containing headings, states, grid, and pagination controls.
+ */
 export default function ProductResults({
   error,
   nextOffset,

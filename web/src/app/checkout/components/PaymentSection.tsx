@@ -1,5 +1,11 @@
+/**
+ * Checkout payment-method section.
+ * Shows cash-on-delivery as the sole active method and lists other methods as
+ * disabled/"coming soon" options.
+ */
 import { Lock, ShieldCheck, Wallet } from 'lucide-react'
 
+/** Payment methods rendered as disabled options until they become available. */
 const unavailableMethods = [
   {
     title: 'إنستاباي InstaPay',
@@ -18,6 +24,10 @@ const unavailableMethods = [
   },
 ]
 
+/**
+ * Renders the payment method selection section.
+ * @returns The payment section with COD selected and other methods disabled.
+ */
 export default function PaymentSection() {
   return (
     <section className="checkout-section">

@@ -1,8 +1,30 @@
+/**
+ * full-stack-smoke.mjs
+ *
+ * End-to-end smoke test for the storefront proxy and backend. Exercises the
+ * catalog, cart and COD checkout flow through the running Next.js app,
+ * asserting cookie persistence, idempotent checkout and cart clearing.
+ */
+
 import assert from 'node:assert/strict'
 
+/**
+ * Normalized web origin under test (no trailing slash).
+ */
 const origin = (process.env.WEB_ORIGIN || 'http://127.0.0.1:3000').replace(/\/+$/, '')
+/**
+ * Latest cart cookie captured from responses and replayed on requests.
+ */
 let cartCookie = ''
 
+/**
+ * Performs a JSON request against the web origin and captures the cart cookie.
+ *
+ * @param {string} path - Request path relative to the origin.
+ * @param {RequestInit} [init={}] - Optional fetch options.
+ * @returns {Promise<{ response: Response, body: any }>} The response and parsed body.
+ * @throws {AssertionError} When the server responds with a 5xx status.
+ */
 async function request(path, init = {}) {
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')

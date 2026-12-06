@@ -1,3 +1,12 @@
+/**
+ * FloatingContact
+ *
+ * Renders the fixed social/contact rail: Instagram, Facebook and TikTok links
+ * plus a prominent WhatsApp call-to-action. Purely presentational; links open
+ * in a new tab and contain no application state or side effects.
+ *
+ * @returns The floating contact markup for the storefront.
+ */
 export default function FloatingContact() {
   return (
     <div className="home-floating-contact">

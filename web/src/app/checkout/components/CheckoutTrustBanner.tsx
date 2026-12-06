@@ -1,5 +1,13 @@
+/**
+ * Static trust banner shown at the top of the checkout form.
+ * Reassures users about inspection/testing at the door and free returns.
+ */
 import { ShieldCheck } from 'lucide-react'
 
+/**
+ * Renders the checkout trust banner.
+ * @returns The inspection-guarantee banner UI.
+ */
 export default function CheckoutTrustBanner() {
   return (
     <div className="checkout-trust">

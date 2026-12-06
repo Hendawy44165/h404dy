@@ -1,72 +1,116 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { apiRequest } from './api'
-import { addCartItem, removeCartItem, setCartItemQuantity } from './cart'
-import { getProducts } from './catalog'
+/**
+ * api.test.ts
+ *
+ * Verifies the client fetch layer no longer refreshes/retries on its own and
+ * that it reports proxy-driven guest recovery through the session event bus.
+ */
 
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, apiRequest } from './api'
+import { subscribeToSessionRecovered } from './sessionEvents'
 
-describe('API boundary', () => {
-  it('surfaces backend errors instead of returning success-shaped fallback data', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ detail: 'المقاس غير متوفر' }), {
-        status: 409,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    ))
+function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json', ...headers },
+  })
+}
 
-    await expect(apiRequest('/api/v1/products')).rejects.toMatchObject({
-      name: 'ApiError',
-      status: 409,
-      message: 'المقاس غير متوفر',
-    })
+function clearCookies(): void {
+  for (const cookie of document.cookie.split(';')) {
+    const name = cookie.split('=')[0]?.trim()
+    if (!name) continue
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`
+  }
+}
+
+describe('apiRequest', () => {
+  beforeEach(() => {
+    clearCookies()
   })
 
-  it('uses the contract routes and request bodies for cart mutations', async () => {
-    const fetchMock = vi.fn().mockImplementation(() =>
-      Promise.resolve(new Response(JSON.stringify({ items: [], totalItems: 0, subtotal: 0 }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })),
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    clearCookies()
+  })
+
+  it('does not retry a 401 on its own', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(401, { detail: 'Authentication required' }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(apiRequest('/api/v1/cart')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 401,
+    } satisfies Partial<ApiError>)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('attaches the CSRF header for mutating requests', async () => {
+    document.cookie = 'csrf_token=csrf-value; path=/'
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { ok: true }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiRequest('/api/v1/cart/items', {
+      method: 'POST',
+      body: JSON.stringify({ quantity: 1 }),
+    })
+
+    const init = fetchMock.mock.calls[0][1] as RequestInit
+    const headers = new Headers(init.headers)
+    expect(headers.get('X-CSRF-Token')).toBe('csrf-value')
+    expect(headers.get('Accept')).toBe('application/json')
+    expect(headers.get('Content-Type')).toBe('application/json')
+  })
+
+  it('emits a session-recovered event when the proxy reports a guest', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse(200, { ok: true }, { 'x-h404dy-session-recovered': 'guest' }),
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    await addCartItem({ productId: 'series-04-hoodie', colorName: 'Washed Charcoal', size: 'M', quantity: 1 })
-    await setCartItemQuantity('opaque/key', 2)
-    await removeCartItem('opaque/key')
-
-    expect(fetchMock.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
-      ['/api/v1/cart/items', 'POST'],
-      ['/api/v1/cart/items/opaque%2Fkey', 'PATCH'],
-      ['/api/v1/cart/items/opaque%2Fkey', 'DELETE'],
-    ])
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
-      productId: 'series-04-hoodie',
-      colorName: 'Washed Charcoal',
-      size: 'M',
-      quantity: 1,
+    let recovered = 0
+    const unsubscribe = subscribeToSessionRecovered(() => {
+      recovered += 1
     })
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body as string)).toEqual({ quantity: 2 })
+
+    try {
+      await apiRequest('/api/v1/cart')
+    } finally {
+      unsubscribe()
+    }
+
+    expect(recovered).toBe(1)
   })
 
-  it('loads the first catalog page using the ProductPage envelope', async () => {
-    const response = {
-      items: [],
-      totalCount: 0,
-      nextOffset: null,
-    }
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(response), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    }))
+  it('does not emit an event for a normal response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { ok: true }))
     vi.stubGlobal('fetch', fetchMock)
 
-    await expect(getProducts()).resolves.toEqual(response)
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/products?limit=8&offset=0', expect.objectContaining({
-      credentials: 'same-origin',
-      cache: 'no-store',
-    }))
+    let recovered = 0
+    const unsubscribe = subscribeToSessionRecovered(() => {
+      recovered += 1
+    })
+
+    try {
+      await apiRequest('/api/v1/cart')
+    } finally {
+      unsubscribe()
+    }
+
+    expect(recovered).toBe(0)
+  })
+
+  it('maps a backend detail into ApiError', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse(409, { detail: 'Stock is insufficient' }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(apiRequest('/api/v1/cart/items')).rejects.toMatchObject({
+      name: 'ApiError',
+      message: 'Stock is insufficient',
+      status: 409,
+    })
   })
 })

@@ -1,63 +1,105 @@
+/**
+ * Homepage route tests.
+ * Verify the page stores catalog data from getHomeCatalog, passes it to the
+ * product section, and exposes loading, failure, retry, and 501 states.
+ */
+
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
+import type { Product } from '@/types/catalog'
+import { ApiError } from '@/services/api'
 import Page from './page'
 import { getHomeCatalog } from './services/home'
 
 vi.mock('./services/home', () => ({ getHomeCatalog: vi.fn() }))
+vi.mock('./components/HomeHero', () => ({ default: () => null }))
+vi.mock('./components/HomeFeatured', () => ({ default: () => null }))
+vi.mock('./components/HomeCollectionBand', () => ({ default: () => null }))
+vi.mock('./components/HomeDetailsSection', () => ({ default: () => null }))
+vi.mock('@/components/FloatingContact', () => ({ default: () => null }))
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
-    <a href={href} {...props}>{children}</a>
-  ),
+  default: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: unknown
+    children: ReactNode
+  }) => <a href={typeof href === 'string' ? href : '#'} {...props}>{children}</a>,
 }))
 
-afterEach(() => {
-  vi.clearAllMocks()
-})
+/** Build a complete product fixture with deterministic API-shaped values. */
+function makeProduct(overrides: Partial<Product> = {}): Product {
+  return {
+    id: 'page-product',
+    slug: 'page-product',
+    nameEn: 'Page product',
+    nameAr: 'منتج الصفحة',
+    descriptionAr: 'وصف منتج الصفحة',
+    price: 1650,
+    originalPrice: 1650,
+    colors: [{ name: 'Olive', nameAr: 'زيتي غابات', hex: '#3e4834', bg: '' }],
+    sizes: ['S', 'M', 'L', 'XL'],
+    category: 'فئة رئيسية',
+    tags: ['hoodie'],
+    featured: false,
+    campaign: false,
+    inStock: true,
+    badge: 'إصدار محدود',
+    image: '/assets/oily.jpg',
+    imageAlt: 'صورة منتج الصفحة',
+    gallery: ['/assets/oily.jpg'],
+    details: {
+      fabric: 'قطن مصري ممشط 100%',
+      care: [],
+      fit: 'قصة Boxy Fit واسعة',
+      weight: '450 GSM',
+    },
+    ...overrides,
+  }
+}
 
-describe('home page', () => {
-  it('renders the home sections while the catalog loads', () => {
-    vi.mocked(getHomeCatalog).mockReturnValue(new Promise(() => {}))
+const catalog = {
+  categories: [{ name: 'فئة رئيسية', slug: 'main' }],
+  products: [makeProduct()],
+}
 
-    render(<Page />)
-
-    expect(screen.getByRole('heading', { name: /هوديز معمارية ثقيلة/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'عروض حصرية وحزم الهوديز' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'أطقم وتنسيقات كاملة' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'تشكيلات حسب التصميم والخامة' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'آراء مقتني قطع H404DY' })).toBeInTheDocument()
-    expect(screen.getAllByRole('status').length).toBeGreaterThan(0)
+describe('home page catalog loading', () => {
+  beforeEach(() => {
+    vi.mocked(getHomeCatalog).mockReset()
   })
 
-  it('shows a retryable error instead of making up product data', async () => {
-    vi.mocked(getHomeCatalog).mockRejectedValue(new Error('network unavailable'))
+  it('passes API categories and products into the product section', async () => {
+    vi.mocked(getHomeCatalog).mockResolvedValue(catalog)
 
     render(<Page />)
 
-    const retry = await screen.findAllByRole('button', { name: 'إعادة المحاولة' })
-    expect(screen.getAllByRole('alert')).toHaveLength(1)
-    fireEvent.click(retry[0])
+    expect(screen.getByLabelText('جارٍ تحميل المنتجات')).toBeInTheDocument()
+    expect(await screen.findByText('منتج الصفحة')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'فئة رئيسية' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('جارٍ تحميل المنتجات')).not.toBeInTheDocument()
+  })
+
+  it('shows a retryable error and loads the catalog after retry', async () => {
+    vi.mocked(getHomeCatalog)
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce(catalog)
+
+    render(<Page />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('تعذر تحميل بيانات المتجر')
+    fireEvent.click(screen.getByRole('button', { name: 'إعادة المحاولة' }))
+
+    expect(await screen.findByText('منتج الصفحة')).toBeInTheDocument()
     expect(getHomeCatalog).toHaveBeenCalledTimes(2)
   })
 
-  it('filters hoodies by category and switches active color swatch', async () => {
-    vi.mocked(getHomeCatalog).mockResolvedValue({
-      categories: [],
-      products: [],
-    })
+  it('uses the specific message when the catalog endpoint is not implemented', async () => {
+    vi.mocked(getHomeCatalog).mockRejectedValueOnce(new ApiError('not implemented', 501))
 
     render(<Page />)
 
-    expect(await screen.findByText('هودي H4O4DY الأيقوني')).toBeInTheDocument()
-    expect(screen.getByText('هودي كاليجرافي الكثافة')).toBeInTheDocument()
-
-    // Switch color swatch on first hoodie card
-    const sandSwatch = screen.getByRole('button', { name: 'هودي H4O4DY الأيقوني - بيج صحراوي' })
-    fireEvent.click(sandSwatch)
-    expect(sandSwatch).toHaveAttribute('aria-pressed', 'true')
-
-    // Filter by calligraphy category
-    fireEvent.click(screen.getByRole('button', { name: 'هوديز كاليجرافي وتيبوغرافي' }))
-    expect(screen.queryByText('هودي H4O4DY الأيقوني')).not.toBeInTheDocument()
-    expect(screen.getByText('هودي كاليجرافي الكثافة')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('خدمة عرض المنتجات غير متاحة حالياً')
   })
 })

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Shopping cart page.
+ * Reads cart state from Redux, renders loading/failed/empty/populated states, and
+ * hosts the cart items, guarantees, and order-summary components. Quantity and
+ * removal mutations are dispatched through the shared cart slice.
+ */
 import Link from 'next/link'
 import { CheckCircle2, ShoppingBag, Truck } from 'lucide-react'
 import { getCart } from '@/services/cart'
@@ -10,16 +16,29 @@ import CartGuarantees from './components/CartGuarantees'
 import CartItems from './components/CartItems'
 import CartSummary from './components/CartSummary'
 
+/**
+ * Formats the item-count label with correct Arabic singular/dual/plural wording.
+ * @param count - Total number of items in the cart.
+ * @returns A parenthesized Arabic count label.
+ */
 function itemCountLabel(count: number) {
   if (count === 1) return '(قطعة واحدة)'
   if (count === 2) return '(قطعتان)'
   return `(${count.toLocaleString('ar-EG')} قطع)`
 }
 
+/**
+ * Renders the cart page for the current user's cart.
+ * @returns The cart UI in loading, error, empty, or populated form.
+ */
 export default function CartPage() {
   const dispatch = useAppDispatch()
   const { cart, status, error, mutationPending } = useAppSelector((state) => state.cart)
 
+  /**
+   * Re-fetches the cart and dispatches loading/loaded/failed actions.
+   * @returns A promise that resolves once the reload attempt settles.
+   */
   async function reloadCart() {
     dispatch(cartLoading())
     try {
@@ -29,6 +48,11 @@ export default function CartPage() {
     }
   }
 
+  /**
+   * Runs a cart mutation, marking it pending and applying the returned cart.
+   * @param operation - Async cart operation (e.g. quantity change) returning the updated cart.
+   * @returns A promise that resolves once the mutation settles.
+   */
   async function update(operation: () => Promise<Cart>) {
     dispatch(cartMutationStarted())
     try {

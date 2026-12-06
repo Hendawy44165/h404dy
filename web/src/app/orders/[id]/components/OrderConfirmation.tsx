@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client loader for an order confirmation view.
+ * Fetches the order by id, distinguishes unauthorized access, and renders loading,
+ * auth prompt, error, or the confirmation card.
+ */
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ApiError } from '@/services/api'
@@ -7,6 +12,11 @@ import { getOrder } from '@/services/orders'
 import type { Order } from '@/types/order'
 import OrderConfirmationCard from './OrderConfirmationCard'
 
+/**
+ * Loads an order and renders its confirmation state.
+ * @param orderId - Decoded order identifier from the route.
+ * @returns The confirmation UI or a status/error/auth prompt.
+ */
 export default function OrderConfirmation({ orderId }: { orderId: string }) {
   const [order, setOrder] = useState<Order | null>(null)
   const [error, setError] = useState('')

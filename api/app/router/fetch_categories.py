@@ -1,3 +1,10 @@
+"""Category fetching endpoint.
+
+Exposes ``GET /fetch-categories``, returning the list of distinct category
+slugs and names for the storefront. Database failures are reported as a 503
+response rather than propagating an exception.
+"""
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -25,6 +32,17 @@ router = APIRouter()
 def fetch_categories_endpoint(
     session: Session = Depends(get_session),
 ) -> FetchCategoriesResponse | JSONResponse:
+    """Return all storefront categories.
+
+    HTTP: ``GET /fetch-categories``. Public endpoint (no authentication).
+
+    Args:
+        session: The database session.
+
+    Returns:
+        A :class:`FetchCategoriesResponse` with unique categories sorted by
+        slug, or a 503 ``JSONResponse`` when the database cannot be queried.
+    """
     try:
         return CategoryService.fetch_categories(session)
     except CategoryDatabaseError:

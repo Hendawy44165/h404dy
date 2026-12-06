@@ -1,5 +1,11 @@
+/**
+ * Checkout delivery-details form sections.
+ * Collects recipient name, phone, address, and notes, with a fixed country and
+ * shipping method. Fully controlled through the parent's `form` state and `onChange`.
+ */
 import { Lock, MessageCircle } from 'lucide-react'
 
+/** Controlled shape of the checkout delivery form. */
 export interface CheckoutFormState {
   fullName: string
   phone: string
@@ -11,6 +17,7 @@ export interface CheckoutFormState {
   notes: string
 }
 
+/** Egyptian governorates offered in the delivery dropdown. */
 const governorates = [
   'القاهرة',
   'الجيزة',
@@ -24,11 +31,18 @@ const governorates = [
   'باقي محافظات الجمهورية',
 ]
 
+/** Props for the delivery form sections. */
 interface DeliverySectionProps {
   form: CheckoutFormState
   onChange: (changes: Partial<CheckoutFormState>) => void
 }
 
+/**
+ * Renders the contact, address, and shipping form sections.
+ * @param form - Current form values for all controlled fields.
+ * @param onChange - Callback receiving partial updates to merge into the form state.
+ * @returns The three delivery-related form sections.
+ */
 export default function DeliverySection({ form, onChange }: DeliverySectionProps) {
   return (
     <>

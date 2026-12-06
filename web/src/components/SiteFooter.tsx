@@ -1,9 +1,26 @@
 'use client';
 
+/**
+ * SiteFooter
+ *
+ * Global storefront footer. Picks between the rich "home chrome" footer
+ * (brand, support links, quick links, payment methods) and a minimal footer
+ * based on the current route. Reads the pathname only; no data fetching.
+ */
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { MessageSquare } from 'lucide-react';
 
+/**
+ * SiteFooter component.
+ *
+ * Chooses the full home-style footer for marketing/cart/checkout/account
+ * routes and the compact footer elsewhere. Resolves in-page section links so
+ * they work from any route.
+ *
+ * @returns The appropriate footer markup for the active route.
+ */
 export default function SiteFooter() {
     const pathname = usePathname();
     const isHome = pathname === '/';
@@ -15,6 +32,13 @@ export default function SiteFooter() {
         pathname === '/checkout' ||
         pathname === '/auth' ||
         pathname === '/profile';
+    /**
+     * Builds a hash link that stays on the current page when already home,
+     * otherwise prefixes the hash with `/` to target the home page.
+     *
+     * @param hash - Anchor such as `#bundles`.
+     * @returns The resolved href for the current route.
+     */
     const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
     if (usesHomeChrome) {

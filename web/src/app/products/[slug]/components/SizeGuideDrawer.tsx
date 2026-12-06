@@ -1,3 +1,9 @@
+/**
+ * Size guide drawer component.
+ * A modal overlay containing the interactive fit calculator, a dimension
+ * comparison table, and measuring instructions. Rendered only when open.
+ */
+
 import { Ruler, X } from 'lucide-react'
 import {
   calculateSizeRecommendation,
@@ -5,6 +11,10 @@ import {
   type FitPreference,
 } from './fitCalculator'
 
+/**
+ * Props for {@link SizeGuideDrawer}.
+ * Height/weight/fit values are controlled by the parent, which also handles close.
+ */
 interface SizeGuideDrawerProps {
   open: boolean
   height: number
@@ -16,6 +26,22 @@ interface SizeGuideDrawerProps {
   onClose: () => void
 }
 
+/**
+ * Renders the size guide dialog when `open` is true.
+ * Computes a recommendation from the current measurements and highlights the
+ * matching row in the dimensions table.
+ *
+ * @param props Open state, measurements, fit preference, and handlers.
+ * @param props.open Whether the drawer is visible.
+ * @param props.height Body height in centimeters.
+ * @param props.weight Body weight in kilograms.
+ * @param props.fit Preferred fit style.
+ * @param props.onHeightChange Updates body height.
+ * @param props.onWeightChange Updates body weight.
+ * @param props.onFitChange Updates the fit preference.
+ * @param props.onClose Closes the drawer.
+ * @returns The dialog markup, or null when closed.
+ */
 export default function SizeGuideDrawer({
   open,
   height,

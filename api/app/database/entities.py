@@ -1,3 +1,11 @@
+"""SQLAlchemy ORM entities for the H404DY commerce schema.
+
+Defines the declarative base, shared timestamp mixin and every persisted model:
+users/sessions, catalog (categories, colors, products, images, variants and
+inventory), carts, orders and payments. Relationships, constraints and indexes
+declared here are the source of truth for ``Base.metadata.create_all``.
+"""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -24,10 +32,20 @@ IDENTIFIER = BigInteger().with_variant(Integer, "sqlite")
 
 
 class Base(DeclarativeBase):
-    pass
+    """Declarative base class for all ORM models.
+
+    SQLAlchemy collects every subclass's table and relationship metadata on
+    ``Base.metadata``, which is used to create the database schema.
+    """
 
 
 class TimestampMixin:
+    """Adds server-managed ``created_at`` and ``updated_at`` columns.
+
+    The columns default to the database ``now()`` function on insert and refresh
+    ``updated_at`` automatically on update.
+    """
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -37,6 +55,15 @@ class TimestampMixin:
 
 
 class User(TimestampMixin, Base):
+    """A customer or admin account, including passwordless guest users.
+
+    Key fields:
+        account_type: ``guest`` or ``registered``.
+        email: Unique optional login email.
+        password_hash: Hashed password for registered accounts.
+        role: Authorization role such as ``customer`` or ``admin``.
+    """
+
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(IDENTIFIER, primary_key=True, autoincrement=True)
@@ -49,6 +76,14 @@ class User(TimestampMixin, Base):
 
 
 class UserSession(Base):
+    """A server-side login session identified by a hashed opaque token.
+
+    Key fields:
+        user_id: Owning user, deleted with the user via ``ON DELETE CASCADE``.
+        session_token_hash: Unique hash of the token; raw tokens are never stored.
+        expires_at / revoked_at: Expiry and explicit revocation timestamps.
+    """
+
     __tablename__ = "sessions"
     __table_args__ = (
         Index("ix_sessions_user_id", "user_id"),
@@ -65,6 +100,13 @@ class UserSession(Base):
 
 
 class Category(Base):
+    """A product category with a unique display name and URL slug.
+
+    Key fields:
+        name / slug: Unique English name and slug used for category routing.
+        products: Back-reference to products in this category.
+    """
+
     __tablename__ = "categories"
 
     id: Mapped[int] = mapped_column(IDENTIFIER, primary_key=True, autoincrement=True)
@@ -74,6 +116,14 @@ class Category(Base):
 
 
 class Color(Base):
+    """A reusable color option with English/Arabic names and display styling.
+
+    Key fields:
+        name / name_ar: Unique English name and localized Arabic name.
+        hex_code: Optional CSS hex color (for example ``#1a1a1a``).
+        background: Optional CSS background used by the storefront swatch.
+    """
+
     __tablename__ = "colors"
 
     id: Mapped[int] = mapped_column(IDENTIFIER, primary_key=True, autoincrement=True)
@@ -84,6 +134,17 @@ class Color(Base):
 
 
 class Product(TimestampMixin, Base):
+    """A catalog product with localized copy and storefront presentation data.
+
+    Key fields:
+        catalog_key: Stable external id used by the frontend and seed file.
+        category: Owning category relationship.
+        slug / names: Unique URL slug plus English and Arabic names.
+        tags / gallery / details: JSON presentation metadata.
+        featured / campaign / badge: Merchandising flags and label.
+        variants / images: Child collections deleted with the product.
+    """
+
     __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(IDENTIFIER, primary_key=True, autoincrement=True)
@@ -113,6 +174,14 @@ class Product(TimestampMixin, Base):
 
 
 class ProductImage(Base):
+    """An ordered product image, optionally tied to a specific color.
+
+    Key fields:
+        product_id: Owning product, cascaded on delete.
+        color_id: Optional color this image illustrates.
+        image_url / sort_order: Image location and gallery position.
+    """
+
     __tablename__ = "product_images"
 
     id: Mapped[int] = mapped_column(IDENTIFIER, primary_key=True, autoincrement=True)
@@ -125,6 +194,17 @@ class ProductImage(Base):
 
 
 class ProductVariant(Base):
+    """A purchasable product combination of color, size and pricing.
+
+    Key fields:
+        product_id: Owning product, cascaded on delete.
+        sku: Unique stock-keeping unit.
+        size / color: Variant dimensions; product+size+color is unique.
+        price / original_price: Current and compare-at prices (non-negative and
+            original price must be at least the price).
+        inventory: One-to-one stock row, deleted with the variant.
+    """
+
     __tablename__ = "product_variants"
     __table_args__ = (
         UniqueConstraint("product_id", "size", "color_id", name="uq_product_variant_product_size_color"),
@@ -148,6 +228,14 @@ class ProductVariant(Base):
 
 
 class Inventory(Base):
+    """Current on-hand stock for a single product variant.
+
+    Key fields:
+        variant_id: Primary key and foreign key to the variant (one row each).
+        quantity_on_hand: Non-negative units available.
+        updated_at: Refreshed whenever the stock row changes.
+    """
+
     __tablename__ = "inventory"
     __table_args__ = (CheckConstraint("quantity_on_hand >= 0", name="ck_inventory_quantity_nonnegative"),)
 
@@ -162,6 +250,13 @@ class Inventory(Base):
 
 
 class Cart(TimestampMixin, Base):
+    """A user's shopping cart, one per user.
+
+    Key fields:
+        user_id: Unique owning user; a user may have at most one cart.
+        items: Cart line items, cascaded on delete.
+    """
+
     __tablename__ = "carts"
     __table_args__ = (UniqueConstraint("user_id", name="uq_carts_user_id"),)
 
@@ -171,6 +266,14 @@ class Cart(TimestampMixin, Base):
 
 
 class CartItem(Base):
+    """A quantity of one product variant inside a cart.
+
+    Key fields:
+        cart_id / variant_id: Owned by a cart and referencing a variant; the
+            pair is unique so a variant appears once per cart.
+        quantity: Positive unit count.
+    """
+
     __tablename__ = "cart_items"
     __table_args__ = (
         UniqueConstraint("cart_id", "variant_id", name="uq_cart_item_cart_variant"),
@@ -186,6 +289,17 @@ class CartItem(Base):
 
 
 class Order(TimestampMixin, Base):
+    """A placed customer order with shipping, pricing and status fields.
+
+    Key fields:
+        user_id: Owning user.
+        order_number: Unique public identifier.
+        idempotency_key: Unique key preventing duplicate checkout submissions.
+        payment_method / payment_status: Selected provider and payment state.
+        Shipping fields and subtotal/shipping_fee/total amounts.
+        items / payments: Child collections cascaded on delete.
+    """
+
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(IDENTIFIER, primary_key=True, autoincrement=True)
@@ -211,6 +325,16 @@ class Order(TimestampMixin, Base):
 
 
 class OrderItem(Base):
+    """An immutable snapshot of one line item in a placed order.
+
+    Key fields:
+        order_id: Owning order, cascaded on delete.
+        product_id / variant_id: References to the purchased catalog entries.
+        product_name / product_name_ar / product_slug / product_image: Copied
+            display data so later catalog edits do not change past orders.
+        quantity / unit_price: Positive quantity and non-negative unit price.
+    """
+
     __tablename__ = "order_items"
     __table_args__ = (
         CheckConstraint("quantity > 0", name="ck_order_item_quantity_positive"),
@@ -238,6 +362,16 @@ class OrderItem(Base):
 
 
 class Payment(TimestampMixin, Base):
+    """A payment attempt for an order through a specific provider.
+
+    Key fields:
+        order_id: Owning order, cascaded on delete.
+        provider / provider_transaction_id: Gateway identity; the pair is unique.
+        idempotency_key: Unique key preventing duplicate charges.
+        amount / status: Non-negative amount and payment state.
+        events: Provider webhook events, cascaded on delete.
+    """
+
     __tablename__ = "payments"
     __table_args__ = (
         UniqueConstraint("provider", "provider_transaction_id", name="uq_payment_provider_transaction"),
@@ -256,6 +390,15 @@ class Payment(TimestampMixin, Base):
 
 
 class PaymentEvent(Base):
+    """A webhook event received from a payment provider.
+
+    Key fields:
+        payment_id: Owning payment, cascaded on delete.
+        provider_event_id: Unique idempotency key for the provider event.
+        event_type: Provider event name.
+        processed_at: When the application processed the event, if at all.
+    """
+
     __tablename__ = "payment_events"
     __table_args__ = (UniqueConstraint("provider_event_id", name="uq_payment_event_provider_event_id"),)
 

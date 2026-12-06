@@ -1,11 +1,32 @@
+/**
+ * Bundled-offer section for the product detail page.
+ * Promotes a coordinated hoodie + cargo bundle and two alternative colorways,
+ * wiring selection and add-to-bag actions to the parent.
+ */
+
 import { Layers } from 'lucide-react'
 
+/**
+ * Props for {@link ProductBundleSection}.
+ * The active image reflects the currently selected variant; callbacks hand
+ * control back to the product detail container.
+ */
 interface ProductBundleSectionProps {
   activeImage: string
   onSelectVariant: (variantIndex: number) => void
   onBundleAdd: () => void
 }
 
+/**
+ * Renders the bundle promotion band with thumbnails, pricing, add-all CTA,
+ * and paired colorway cards.
+ *
+ * @param props Active image, variant selection handler, and bundle add handler.
+ * @param props.activeImage Image for the currently selected variant.
+ * @param props.onSelectVariant Selects a colorway by index.
+ * @param props.onBundleAdd Adds the bundle to the cart.
+ * @returns The bundle section markup.
+ */
 export default function ProductBundleSection({
   activeImage,
   onSelectVariant,

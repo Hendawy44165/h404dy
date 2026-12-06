@@ -1,3 +1,11 @@
+"""Order service layer.
+
+Implements checkout and order retrieval. Checkout validates the cart against
+live variant/inventory state under row locks, creates an order with inventory
+decrements and cart clearing in a single transaction, and supports
+user-scoped idempotency keys to make retries safe.
+"""
+
 import hashlib
 import uuid
 from decimal import Decimal
@@ -12,8 +20,20 @@ from .commerce_errors import CommerceNotFound, EmptyCart, PaymentUnavailable, St
 
 
 class OrderService:
+    """Stateless service for checkout and order retrieval."""
+
     @staticmethod
     def _order_payload(order: Order) -> dict[str, Any]:
+        """Build the API payload for an order.
+
+        Args:
+            order: The order entity, with items and their variant/color
+                relations loaded.
+
+        Returns:
+            A dict containing order identifiers, statuses, delivery details,
+            line items and monetary totals in integer minor units.
+        """
         items = []
         for item in order.items:
             variant = item.variant
@@ -68,6 +88,31 @@ class OrderService:
         checkout: CheckoutInput,
         idempotency_key: str,
     ) -> dict[str, Any]:
+        """Create an order from the user's cart (cash on delivery only).
+
+        The idempotency key is scoped per user via SHA-256; a repeat request
+        with the same key returns the previously created order. Otherwise the
+        cart and its lines are loaded with row locks, each variant and its
+        inventory are validated, and an order plus its items are written while
+        inventory is decremented and the cart cleared. The whole operation is
+        one transaction: it commits on success and rolls back on any error.
+
+        Args:
+            session: The active database session.
+            user_id: The ordering user.
+            checkout: Delivery details and the selected payment method.
+            idempotency_key: Client or generated key used to de-duplicate
+                retries.
+
+        Returns:
+            The created or previously created order payload.
+
+        Raises:
+            PaymentUnavailable: If the payment method is not ``"cod"``.
+            EmptyCart: If the cart has no items.
+            StockConflict: If a variant is inactive, its product is inactive,
+                or inventory is insufficient.
+        """
         if checkout.payment_method != "cod":
             raise PaymentUnavailable("الدفع الإلكتروني غير متاح حالياً")
 
@@ -160,6 +205,19 @@ class OrderService:
         user_id: int,
         order_number: str,
     ) -> dict[str, Any]:
+        """Fetch one order belonging to a user by order number.
+
+        Args:
+            session: The active database session.
+            user_id: The user who owns the order.
+            order_number: The order number; normalized to uppercase.
+
+        Returns:
+            The serialized order payload.
+
+        Raises:
+            CommerceNotFound: If no matching order exists for the user.
+        """
         order = H404dyDB.order_for_user(session, user_id, order_number.upper())
         if order is None:
             raise CommerceNotFound("الطلب غير موجود")
@@ -167,5 +225,15 @@ class OrderService:
 
     @staticmethod
     def get_orders(session: Session, user_id: int) -> list[dict[str, Any]]:
+        """Return all orders for a user.
+
+        Args:
+            session: The active database session.
+            user_id: The user whose orders are listed.
+
+        Returns:
+            A list of serialized order payloads, ordered as returned by the
+            database layer.
+        """
         orders = H404dyDB.orders_for_user(session, user_id)
         return [OrderService._order_payload(order) for order in orders]
