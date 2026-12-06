@@ -77,7 +77,6 @@ export default function ProductFilters({ activeFilters, draft, onDraftChange, on
                 <form id="product-filter-form" className="discovery-filters" onSubmit={handleSubmit} aria-label="تصفية المنتجات">
                     <div className="filter-card-head">
                         <div>
-                            {/* <span className="filter-card-kicker">اكتشف المجموعة</span> */}
                             <h2>تصفية المنتجات</h2>
                         </div>
                         <button type="button" className="filter-clear" onClick={onClear}>
@@ -86,10 +85,6 @@ export default function ProductFilters({ activeFilters, draft, onDraftChange, on
                     </div>
 
                     <div className="filter-fields">
-                        {/* <div className="filter-field filter-search">
-                    <label htmlFor="collection-search">بحث</label>
-                    <input id="collection-search" type="search" value={draft.q} onChange={(event) => onDraftChange({ ...draft, q: event.target.value })} placeholder="الاسم أو الوصف أو الخامة" />
-                </div> */}
                         <fieldset className="filter-field filter-sizes">
                             <legend>المقاس</legend>
                             <div className="filter-options">
@@ -112,27 +107,6 @@ export default function ProductFilters({ activeFilters, draft, onDraftChange, on
                                 ))}
                             </div>
                         </fieldset>
-                        {/* <div className="filter-field">
-                    <label htmlFor="material-filter">الخامة</label>
-                    <input id="material-filter" type="search" value={draft.material} onChange={(event) => onDraftChange({ ...draft, material: event.target.value })} placeholder="مثال: قطن" />
-                </div> */}
-                        {/* <div className="filter-field">
-                    <label htmlFor="availability-filter">التوفر</label>
-                    <select
-                        id="availability-filter"
-                        value={draft.inStock === undefined ? '' : String(draft.inStock)}
-                        onChange={(event) =>
-                            onDraftChange({
-                                ...draft,
-                                inStock: event.target.value === '' ? undefined : event.target.value === 'true',
-                            })
-                        }
-                    >
-                        <option value="">كل المنتجات</option>
-                        <option value="true">متوفر</option>
-                        <option value="false">غير متوفر</option>
-                    </select>
-                </div> */}
                         <div className="filter-field price-range">
                             <span className="filter-label">السعر (ج.م)</span>
                             <div>
@@ -162,30 +136,12 @@ export default function ProductFilters({ activeFilters, draft, onDraftChange, on
                                 />
                             </div>
                         </div>
-                        {/* <div className="filter-field filter-sort">
-                    <label htmlFor="price-sort">ترتيب السعر</label>
-                    <select
-                        id="price-sort"
-                        value={draft.sort ?? ''}
-                        onChange={(event) =>
-                            onDraftChange({
-                                ...draft,
-                                sort: event.target.value === '' ? undefined : (event.target.value as ProductQueryState['sort']),
-                            })
-                        }
-                    >
-                        <option value="">الترتيب الافتراضي</option>
-                        <option value="price-asc">السعر: من الأقل للأعلى</option>
-                        <option value="price-desc">السعر: من الأعلى للأقل</option>
-                    </select>
-                </div> */}
                     </div>
 
                     <div className="filter-actions">
                         <button type="submit" className="filter-apply">
                             تطبيق البحث
                         </button>
-                        {/* <span className="filter-hint">استخدم المقاس واللون لتضييق النتائج بسرعة.</span> */}
                     </div>
                 </form>
             )}

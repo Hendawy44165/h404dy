@@ -8,7 +8,6 @@
 
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { ShieldCheck, Truck } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useProductDiscovery } from './components/useProductDiscovery';
 import ProductFilters from './components/ProductFilters';
@@ -74,25 +73,8 @@ function ProductsRoute() {
                     </nav>
                     <div className="products-hero-row">
                         <div>
-                            {/* <span className="products-kicker">
-                                <span className="products-kicker-dot" aria-hidden="true" />
-                                كتالوج هوديز H404DY
-                            </span> */}
                             <h1 id="products-heading">كل المنتجات</h1>
-                            {/* <p className="products-hero-description">
-                ابحث عن القطعة المناسبة وصفِّ النتائج حسب المقاس واللون والخامة والسعر.
-              </p> */}
                         </div>
-                        {/* <div className="products-hero-aside" aria-label="مزايا الشراء">
-                            <span className="products-hero-chip">
-                                <Truck size={15} aria-hidden="true" />
-                                شحن مجاني لكل المحافظات
-                            </span>
-                            <span className="products-hero-chip">
-                                <ShieldCheck size={15} aria-hidden="true" />
-                                دفع عند الاستلام
-                            </span>
-                        </div> */}
                     </div>
                 </section>
 

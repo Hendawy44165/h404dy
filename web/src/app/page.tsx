@@ -9,7 +9,6 @@ import { useEffect, useState } from 'react';
 import { ApiError } from '@/services/api';
 import FloatingContact from '@/components/FloatingContact';
 import { getHomeCatalog, type HomeCatalog } from './services/home';
-import HomeCollectionBand from './components/HomeCollectionBand';
 import HomeDetailsSection from './components/HomeDetailsSection';
 import HomeFeatured from './components/HomeFeatured';
 import HomeHero from './components/HomeHero';
@@ -60,7 +59,6 @@ export default function Page() {
         <main className="home-page">
             <HomeHero />
             <HomeFeatured />
-            {/* <HomeCollectionBand /> */}
             <HomeProductSection
                 products={catalog?.products ?? []}
                 categories={catalog?.categories ?? []}

@@ -4,7 +4,6 @@
  * variants, and a fabric/cut confidence grid. Selection is controlled by the parent.
  */
 
-import { Camera } from 'lucide-react';
 import { PDP_VARIANTS } from './fitCalculator';
 
 /**
@@ -37,10 +36,6 @@ export default function ProductGallery({ productName, colorIndex, onSelectColor 
                     <span className="pdp-badge-dark">قطن مصري ممشوط 100%</span>
                     <span className="pdp-badge-light">وزن فائق 450 جرام GSM</span>
                 </div>
-                {/* <div className="pdp-stage-caption"> */}
-                {/* <Camera size={16} aria-hidden="true" /> */}
-                {/* <span>تصوير واقعي مسطح للقطعة الحقيقية</span> */}
-                {/* </div> */}
             </div>
 
             <div className="pdp-thumb-deck">
@@ -63,17 +58,14 @@ export default function ProductGallery({ productName, colorIndex, onSelectColor 
                 <div>
                     <p className="pdp-confidence-kicker">كثافة النسيج</p>
                     <p className="pdp-confidence-val">450 GSM</p>
-                    {/* <p className="pdp-confidence-sub">فرنش تيري ثقيل متماسك</p> */}
                 </div>
                 <div className="pdp-confidence-mid">
                     <p className="pdp-confidence-kicker">نوع الألياف</p>
                     <p className="pdp-confidence-val">100% قطن مصري</p>
-                    {/* <p className="pdp-confidence-sub">طويل التيلة ممشوط ناعم</p> */}
                 </div>
                 <div>
                     <p className="pdp-confidence-kicker">القصّة والتصميم</p>
                     <p className="pdp-confidence-val">بوكسي مريح (Boxy)</p>
-                    {/* <p className="pdp-confidence-sub">كابيشون مزدوج بدون حبال</p> */}
                 </div>
             </div>
         </div>

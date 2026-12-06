@@ -16,7 +16,6 @@ import { cartLoaded, cartMutationFailed, cartMutationStarted } from '@/store/fea
 import { useAppDispatch } from '@/store/hooks';
 import type { Product } from '@/types/catalog';
 import { PDP_VARIANTS, type FitPreference } from './fitCalculator';
-import ProductBundleSection from './ProductBundleSection';
 import ProductGallery from './ProductGallery';
 import ProductPurchaseInfo from './ProductPurchaseInfo';
 import ProductReviewsSection from './ProductReviewsSection';
@@ -189,8 +188,6 @@ export default function ProductDetail({ slug }: { slug: string }) {
                     />
                 </div>
             </section>
-
-            {/* <ProductBundleSection activeImage={activeVariant.image} onSelectVariant={setColorIndex} onBundleAdd={() => void addToCart()} /> */}
 
             <ProductReviewsSection />
 

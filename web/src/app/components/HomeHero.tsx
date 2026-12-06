@@ -37,28 +37,24 @@ export default function HomeHero() {
                             <DoorOpen className="home-guarantee-icon" size={24} strokeWidth={1.7} aria-hidden="true" />
                             <div>
                                 <h4>القياس عند الباب قبل الاستلام</h4>
-                                {/* <p>جرب الهودي مع المندوب وادفع فقط عند الرضا</p> */}
                             </div>
                         </div>
                         <div className="home-guarantee-item">
                             <Zap className="home-guarantee-icon" size={24} strokeWidth={1.7} aria-hidden="true" />
                             <div>
                                 <h4>شحن فوري بالقاهرة والجيزة</h4>
-                                {/* <p>توصيل سريع خلال 24 - 48 ساعة</p> */}
                             </div>
                         </div>
                         <div className="home-guarantee-item">
                             <Banknote className="home-guarantee-icon" size={24} strokeWidth={1.7} aria-hidden="true" />
                             <div>
                                 <h4>دفع كاش أو إنستاباي</h4>
-                                {/* <p>تحويل لحظي مباشر أو نقدياً عند باب البيت</p> */}
                             </div>
                         </div>
                         <div className="home-guarantee-item">
                             <ArrowLeftRight className="home-guarantee-icon" size={24} strokeWidth={1.7} aria-hidden="true" />
                             <div>
                                 <h4>استبدال مقاس فوري 14 يوماً</h4>
-                                {/* <p>تغيير المقاس مجاناً حتى باب منزلك</p> */}
                             </div>
                         </div>
                     </div>
@@ -68,9 +64,6 @@ export default function HomeHero() {
                             <span>تصفح حزم وعروض الهوديز</span>
                             <ArrowLeft size={18} aria-hidden="true" />
                         </Link>
-                        {/* <Link className="home-btn-outline-light" href="/products">
-              جدول المقاسات بالسنتيمتر
-            </Link> */}
                     </div>
                 </div>
 

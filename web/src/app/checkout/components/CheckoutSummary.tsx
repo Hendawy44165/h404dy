@@ -60,16 +60,11 @@ export default function CheckoutSummary({ cart, error, submitting }: CheckoutSum
                         <span>مصاريف الشحن والتوصيل</span>
                         <span className="checkout-summary-free">مجاناً بالكامل</span>
                     </div>
-                    {/* <div className="checkout-summary-row checkout-summary-vat">
-            <span>ضريبة القيمة المضافة (14%)</span>
-            <span>شاملة في الأسعار</span>
-          </div> */}
                 </div>
 
                 <div className="checkout-summary-total">
                     <div>
                         <span className="checkout-summary-total-label">المبلغ الإجمالي للدفع</span>
-                        {/* <span className="checkout-summary-total-note">شامل التوصيل والضرائب</span> */}
                     </div>
                     <strong>{cart.subtotal.toLocaleString('ar-EG')} ج.م</strong>
                 </div>

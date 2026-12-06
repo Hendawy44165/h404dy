@@ -40,7 +40,6 @@ export default function HomeProductSection({ products, categories, loadState, er
         <section className="home-section" id="categories">
             <div className="home-section-header home-catalog-header">
                 <div>
-                    {/* <span className="home-section-eyebrow">كتالوج الهوديز الحصري</span> */}
                     <h2>تشكيلات حسب التصميم والخامة</h2>
                 </div>
 

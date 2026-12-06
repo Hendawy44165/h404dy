@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, ShoppingBag, UserRound } from 'lucide-react';
+import { ShoppingBag, UserRound } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
 import HeaderSearch from './HeaderSearch';
 
@@ -70,29 +70,10 @@ export default function SiteHeader() {
 
         return (
             <header className="site-header home-site-header">
-                {/* <div className="home-announcement-bar">
-                    <div className="home-announcement-inner">
-                        <div className="home-announcement-meta">
-                            <span>القاهرة، مصر</span>
-                            <span className="home-announcement-dot">•</span>
-                            <span>الجنيه المصري (EGP)</span>
-                        </div>
-                        <p className="home-announcement-copy">
-                            شحن مجاني لكافة محافظات مصر للطلبات فوق 1,500 ج.م &nbsp;•&nbsp; الدفع عند الاستلام مع إمكانية القياس عند الباب قبل الدفع &nbsp;•&nbsp; إنستاباي فوري
-                        </p>
-                        <div className="home-announcement-support">
-                            <a href="https://wa.me/201000000000" target="_blank" rel="noreferrer">
-                                خدمة العملاء
-                            </a>
-                        </div>
-                    </div>
-                </div> */}
-
                 <div className="home-nav-wrap">
                     <div className="home-nav-right">
                         <Link className="home-brand-lockup" href="/" aria-label="H404DY الصفحة الرئيسية">
                             <span className="wordmark">H404DY</span>
-                            {/* <span className="home-brand-cairo">CAIRO</span> */}
                         </Link>
                         <nav className="home-main-nav" aria-label="التنقل الرئيسي">
                             <Link className={activeHomeSection === 'categories' ? 'is-active' : undefined} href={sectionHref('#categories')} onClick={() => setActiveHomeSection('categories')}>
@@ -101,16 +82,12 @@ export default function SiteHeader() {
                             <Link className={activeHomeSection === 'bundles' ? 'is-active' : undefined} href={sectionHref('#bundles')} onClick={() => setActiveHomeSection('bundles')}>
                                 عروض وحزم الهوديز
                             </Link>
-                            {/* <Link href={sectionHref('#outfits')}>تنسيقات كاملة</Link> */}
                             <Link href="/products">كل المنتجات</Link>
                         </nav>
                     </div>
 
                     <div className="home-nav-actions">
                         <HeaderSearch inline />
-                        {/* <Link className="home-icon-btn" href="/products" aria-label="المفضلة">
-                            <Heart size={22} strokeWidth={1.7} aria-hidden="true" />
-                        </Link> */}
                         <Link className="home-icon-btn" href={accountHref} aria-label={accountLabel}>
                             <UserRound size={22} strokeWidth={1.7} aria-hidden="true" />
                         </Link>

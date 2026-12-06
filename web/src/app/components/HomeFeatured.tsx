@@ -131,9 +131,7 @@ export default function HomeFeatured() {
                 <div>
                     <div className="home-section-badge">وفر حتى 700 ج.م</div>
                     <h2>عروض حصرية وحزم الهوديز</h2>
-                    {/* <p className="home-section-subtitle">اختر باقتك المفضلة من الهوديز الثقيلة بخصم فوري مع الشحن المجاني</p> */}
                 </div>
-                {/* <span className="home-section-aside">توصيل مجاني + كاش / إنستاباي</span> */}
             </div>
 
             <div className="home-bundles-grid">
@@ -158,14 +156,6 @@ export default function HomeFeatured() {
                             <h3>{bundle.title}</h3>
                             <p className="home-bundle-desc">{bundle.description}</p>
 
-                            {/* <div className="home-bundle-perks">
-                                {bundle.perks.map((perk) => (
-                                    <div className="home-bundle-perk" key={perk}>
-                                        <Check size={15} strokeWidth={2.4} aria-hidden="true" />
-                                        <span>{perk}</span>
-                                    </div>
-                                ))}
-                            </div> */}
                         </div>
 
                         <div className="home-bundle-footer">

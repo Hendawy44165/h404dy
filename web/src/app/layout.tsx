@@ -5,7 +5,6 @@
  */
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import StoreProvider from './StoreProvider';
 import './globals.css';
@@ -36,7 +35,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <StoreProvider>
                     <SiteHeader />
                     {children}
-                    {/* <SiteFooter /> */}
                 </StoreProvider>
             </body>
         </html>

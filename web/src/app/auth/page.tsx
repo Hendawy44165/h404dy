@@ -9,7 +9,7 @@
 import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CheckCircle2, LockKeyhole, Mail, Phone, ShieldCheck, UserRound } from 'lucide-react';
+import { LockKeyhole, Mail, Phone, UserRound } from 'lucide-react';
 import { getCart } from '@/services/cart';
 import { login, register, toArabicAuthError } from '@/services/auth';
 import { authLoaded } from '@/store/features/authSlice';
@@ -165,37 +165,6 @@ function AuthRoute() {
     return (
         <main className="auth-page">
             <div className="auth-container">
-                {/* <section className="auth-shell"> */}
-                {/* <aside className="auth-aside">
-            <span className="checkout-kicker">
-              <span className="checkout-kicker-dot" aria-hidden="true" />
-              حساب H404DY
-            </span>
-            <h1>ادخل عالمك المعماري</h1>
-            <p className="auth-aside-copy">
-              احتفظ بحقيبتك، تابع طلباتك، وأكمل الشراء بسرعة في كل زيارة. حساب واحد لكل
-              تفاصيلك داخل المتجر.
-            </p>
-            <ul className="auth-benefits">
-              <li>
-                <CheckCircle2 size={18} aria-hidden="true" />
-                <span>حقيبتك تنتقل معك بعد تسجيل الدخول أو إنشاء الحساب.</span>
-              </li>
-              <li>
-                <ShieldCheck size={18} aria-hidden="true" />
-                <span>طلباتك وبياناتك خاصة بحسابك فقط.</span>
-              </li>
-              <li>
-                <CheckCircle2 size={18} aria-hidden="true" />
-                <span>متابعة حالة كل طلب من صفحة الحساب.</span>
-              </li>
-            </ul>
-            <p className="auth-aside-note">
-              التسجيل متاح للعملاء داخل مصر. الدفع عند الاستلام هو وسيلة الدفع المتاحة
-              حالياً.
-            </p>
-          </aside> */}
-
                 <div className="auth-card">
                     <div className="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">
                         <button
@@ -315,11 +284,7 @@ function AuthRoute() {
                         </button>
                     </p>
 
-                    {/* <p className="auth-legal">
-                        بالمتابعة أنت توافق على استخدام بياناتك لإتمام طلباتك داخل المتجر. راجع <Link href="/products">سياسة الشراء</Link>.
-                    </p> */}
                 </div>
-                {/* </section> */}
             </div>
         </main>
     );

@@ -52,7 +52,6 @@ export default function ProductResults({ error, nextOffset, products, requestSta
         <>
             <div className="results-heading" aria-live="polite">
                 <div>
-                    {/* <span className="results-kicker">نتائج الكتالوج</span> */}
                     <h2>النتائج</h2>
                 </div>
                 {showCount && <span className="results-count">{totalCount.toLocaleString('ar-EG')} منتج</span>}

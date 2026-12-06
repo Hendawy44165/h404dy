@@ -8,7 +8,7 @@
  */
 
 import { useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Minus, Plus, RefreshCw, Ruler, Shirt, ShoppingBag, SlidersHorizontal, Star, Truck, Zap } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Minus, Plus, RefreshCw, Shirt, ShoppingBag, SlidersHorizontal, Star, Truck } from 'lucide-react';
 import type { Product } from '@/types/catalog';
 import { calculateSizeRecommendation, GARMENT_DIMENSIONS, PDP_VARIANTS, type FitPreference } from './fitCalculator';
 
@@ -89,10 +89,9 @@ export default function ProductPurchaseInfo({
         care: false,
         ship: false,
     });
-    const [instapayNotice, setInstapayNotice] = useState(false);
+    const [instapayNotice] = useState(false);
 
     const activeVariant = PDP_VARIANTS[colorIndex] ?? PDP_VARIANTS[0];
-    const activeDim = GARMENT_DIMENSIONS.find((item) => item.size === size) ?? GARMENT_DIMENSIONS[2];
     const recommendation = calculateSizeRecommendation(height, weight, fit);
     const unitPrice = product.price > 0 ? product.price : 1850;
     const oldPrice = product.originalPrice > unitPrice ? product.originalPrice : 2100;
@@ -112,7 +111,6 @@ export default function ProductPurchaseInfo({
         <section className="pdp-purchase-col">
             <div className="pdp-title-block">
                 <div className="pdp-title-meta">
-                    {/* <span className="pdp-edition-pill">إصدار الشتاء المحدود</span> */}
                     <div className="pdp-rating-inline">
                         <div className="pdp-stars" aria-label="تقييم 4.9 من 5">
                             {Array.from({ length: 5 }, (_, idx) => (
@@ -133,7 +131,6 @@ export default function ProductPurchaseInfo({
                     {oldPrice > unitPrice && <span className="pdp-price-old">{oldPrice.toLocaleString('ar-EG')} ج.م</span>}
                     {savings > 0 && <span className="pdp-save-pill">وفر {savings.toLocaleString('ar-EG')} ج.م لفترة محدودة</span>}
                 </div>
-                {/* <p className="pdp-tax-note">السعر شامل ضريبة القيمة المضافة. شحن فوري من مستودعاتنا المركزية بالقاهرة.</p> */}
             </div>
 
             {/* Color selection */}
@@ -142,7 +139,6 @@ export default function ProductPurchaseInfo({
                     <span style={{ color: 'var(--primary)', fontWeight: 600 }}>
                         اللون المختار: <strong style={{ color: 'var(--secondary)' }}>{activeVariant.name}</strong>
                     </span>
-                    {/* <span style={{ color: 'var(--outline)' }}>صباغة طبيعية ناعمة غير مسببة للتحسس</span> */}
                 </div>
                 <div className="pdp-color-list">
                     {PDP_VARIANTS.map((variant, index) => (
@@ -165,22 +161,11 @@ export default function ProductPurchaseInfo({
             {/* Size selection */}
             <div className="pdp-block">
                 <div className="pdp-block-head">
-                    {/* <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <span style={{ fontWeight: 600, color: 'var(--primary)' }}>المقاس المتوفر:</span>
-                        <span className="pdp-edition-pill" style={{ fontSize: '11px' }}>
-                            قصّة بوكسي واسعة (Boxy Drape)
-                        </span>
-                    </div> */}
-                    {/* <button type="button" className="pdp-size-drawer-trigger" onClick={onOpenSizeDrawer}>
-            <Ruler size={16} aria-hidden="true" />
-            <span>دليل ومساعد المقاسات التفاعلي</span>
-          </button> */}
                 </div>
 
                 <div className="pdp-size-grid">
                     {GARMENT_DIMENSIONS.map((dim) => {
                         const isActive = size === dim.size;
-                        const stockClass = dim.disabled ? 'is-out' : isActive ? 'is-active-note' : dim.stockKind === 'ok' ? 'is-ok' : 'is-low';
                         return (
                             <button
                                 key={dim.size}
@@ -196,24 +181,10 @@ export default function ProductPurchaseInfo({
                                     </span>
                                     <span className="pdp-size-width">{dim.flatChest}</span>
                                 </div>
-                                {/* <span className={`pdp-size-stock ${stockClass}`}>{dim.stockNote}</span> */}
                             </button>
                         );
                     })}
                 </div>
-
-                {/* <div className="pdp-variant-summary">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <span className="pdp-stock-dot" aria-hidden="true" />
-                        <span style={{ color: 'var(--on-surface-variant)' }}>
-                            الخيار الحالي:{' '}
-                            <strong style={{ color: 'var(--primary)' }}>
-                                {activeVariant.name} / مقاس {activeDim.size} — {activeDim.stockNote}
-                            </strong>
-                        </span>
-                    </div>
-                    <span style={{ fontSize: '11px', color: 'var(--secondary)', fontWeight: 500 }}>إعادة توفير XL قريباً</span>
-                </div> */}
             </div>
 
             {/* Inline Fit Calculator & Dimension Table */}
@@ -223,9 +194,6 @@ export default function ProductPurchaseInfo({
                         <SlidersHorizontal size={18} aria-hidden="true" />
                         <h3>احسب مقاسك</h3>
                     </div>
-                    {/* <span className="pdp-edition-pill" style={{ fontSize: '10px' }}>
-                        مبني على قياسات الجسم المصرية
-                    </span> */}
                 </div>
 
                 <div className="pdp-calc-inputs">
@@ -255,16 +223,7 @@ export default function ProductPurchaseInfo({
                                 مقاس {recommendation.size}
                             </span>
                         </div>
-                        {/* <p className="pdp-calc-reason">{recommendation.reasoning}</p> */}
                     </div>
-                    {/* <button
-                        type="button"
-                        className="pdp-size-drawer-trigger"
-                        style={{ color: 'var(--primary)', textDecoration: 'underline', fontSize: '11px', flexShrink: 0 }}
-                        onClick={onOpenSizeDrawer}
-                    >
-                        عرض جدول المقاسات الكامل
-                    </button> */}
                 </div>
 
                 <div className="pdp-table-wrap">
@@ -318,11 +277,6 @@ export default function ProductPurchaseInfo({
                         <span>{adding ? 'جارٍ الإضافة…' : added ? `تمت الإضافة بنجاح (${quantity} × مقاس ${size}) ✓` : `أضف إلى العربة — ${totalPrice.toLocaleString('ar-EG')} ج.م`}</span>
                     </button>
                 </div>
-
-                {/* <button type="button" className="pdp-instapay-btn" onClick={() => setInstapayNotice(true)}>
-                    <Zap size={17} aria-hidden="true" />
-                    <span>طلب فوري ودفع مباشر عبر تطبيق إنستاباي InstaPay</span>
-                </button> */}
 
                 {instapayNotice && (
                     <p className="pdp-tax-note" role="status" style={{ color: 'var(--secondary)', fontWeight: 600 }}>
