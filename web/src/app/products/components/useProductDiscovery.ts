@@ -6,7 +6,7 @@
  * and manages paging/loading/error state plus infinite-scroll observation.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type SubmitEvent } from 'react'
 import { getProducts, PRODUCT_PAGE_SIZE } from '@/services/catalog'
 import { parseProductQuery, serializeProductQuery, type ProductQueryState } from '@/lib/productQuery'
 import type { Product } from '@/types/catalog'
@@ -118,7 +118,7 @@ export function useProductDiscovery(query: string, onQueryChange: (query: string
    *
    * @param event Form submit event; default is prevented.
    */
-  function submitFilters(event: FormEvent<HTMLFormElement>) {
+  function submitFilters(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     onQueryChange(serializeProductQuery(draft))
   }
@@ -158,6 +158,7 @@ export function useProductDiscovery(query: string, onQueryChange: (query: string
   }
 
   return {
+    activeFilters,
     draft,
     setDraft,
     submitFilters,

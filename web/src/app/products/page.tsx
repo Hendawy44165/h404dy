@@ -58,7 +58,7 @@ function ProductsRoute() {
         router.push(`/products${query ? `?${query}` : ''}`, { scroll: false });
     }
 
-    const { draft, setDraft, submitFilters, toggleValue, updatePrice, error, nextOffset, products, requestState, sentinelRef, totalCount, loadMore, retry } = useProductDiscovery(
+    const { activeFilters, draft, setDraft, submitFilters, toggleValue, updatePrice, error, nextOffset, products, requestState, sentinelRef, totalCount, loadMore, retry } = useProductDiscovery(
         searchParams.toString(),
         updateQuery,
     );
@@ -83,7 +83,7 @@ function ProductsRoute() {
                 ابحث عن القطعة المناسبة وصفِّ النتائج حسب المقاس واللون والخامة والسعر.
               </p> */}
                         </div>
-                        <div className="products-hero-aside" aria-label="مزايا الشراء">
+                        {/* <div className="products-hero-aside" aria-label="مزايا الشراء">
                             <span className="products-hero-chip">
                                 <Truck size={15} aria-hidden="true" />
                                 شحن مجاني لكل المحافظات
@@ -92,11 +92,19 @@ function ProductsRoute() {
                                 <ShieldCheck size={15} aria-hidden="true" />
                                 دفع عند الاستلام
                             </span>
-                        </div>
+                        </div> */}
                     </div>
                 </section>
 
-                <ProductFilters draft={draft} onDraftChange={setDraft} onSubmit={submitFilters} onClear={() => updateQuery('')} onToggle={toggleValue} onPriceChange={updatePrice} />
+                <ProductFilters
+                    activeFilters={activeFilters}
+                    draft={draft}
+                    onDraftChange={setDraft}
+                    onSubmit={submitFilters}
+                    onClear={() => updateQuery('')}
+                    onToggle={toggleValue}
+                    onPriceChange={updatePrice}
+                />
                 <ProductResults
                     error={error}
                     nextOffset={nextOffset}
