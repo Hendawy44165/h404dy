@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>حقيبة التسوق — H4O4DY Cairo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&amp;family=Readex+Pro:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #fbf9f6;
+        color: #111111;
+        font-family: 'IBM Plex Sans Arabic', 'Readex Pro', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#fbf9f6",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f5f3f0",
+            "surface-container": "#efeeeb",
+            "surface-container-high": "#eae8e5",
+            "surface-container-highest": "#e4e2df",
+            "on-surface": "#111111",
+            "on-surface-variant": "#5f5e5e",
+            "outline": "#747878",
+            "outline-variant": "#e5e0d8",
+            "primary": "#111111",
+            "on-primary": "#ffffff",
+            "secondary": "#994624",
+            "secondary-container": "#fe956d",
+            "secondary-fixed": "#ffdbcf",
+            "on-secondary-fixed": "#380d00",
+            "error": "#ba1a1a",
+          },
+          fontFamily: {
+            sans: ["'IBM Plex Sans Arabic'", "'Readex Pro'", "sans-serif"],
+            display: ["'Readex Pro'", "'IBM Plex Sans Arabic'", "sans-serif"],
+            en: ["'Space Grotesk'", "sans-serif"],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#fbf9f6] font-sans text-on-surface antialiased selection:bg-[#111111] selection:text-white">
+<!-- Header -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#fbf9f6]/95 backdrop-blur-md border-b border-[#e5e0d8]">
+<!-- Notice Banner -->
+<div class="w-full bg-[#111111] text-[#fbf9f6] px-4 sm:px-6 py-2.5 text-xs font-sans">
+<div class="max-w-7xl mx-auto flex items-center justify-between">
+<div class="hidden md:flex items-center gap-3 text-neutral-400">
+<span class="text-white font-medium">العربية</span>
+<span>/</span>
+<a class="hover:text-white transition-colors" href="#">English</a>
+<span class="text-neutral-600">•</span>
+<span class="text-neutral-300">ج.م (EGP)</span>
+</div>
+<p class="flex-1 text-center text-xs text-neutral-200">
+        شحن مجاني لكافة محافظات مصر للطلبات من 1,500 ج.م • ميزة قياس ومعاينة القطع عند الاستلام مع الدفع عند الاستلام
+      </p>
+<div class="hidden md:flex items-center gap-3 text-neutral-400 text-xs">
+<a class="hover:text-white transition-colors flex items-center gap-1" href="https://wa.me/201000000000" target="_blank">
+<span class="material-symbols-outlined text-[15px]">support_agent</span>
+<span>خدمة العملاء</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Navigation Bar -->
+<div class="h-20 w-full px-6 md:px-12 flex items-center justify-between max-w-7xl mx-auto">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-3" href="#">
+<span class="font-en text-2xl font-bold tracking-tight text-[#111111]">H4O4DY</span>
+<span class="text-xs uppercase tracking-widest text-neutral-400 font-sans pr-3 border-r border-[#e5e0d8]">القاهرة</span>
+</a>
+<nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-neutral-600">
+<a class="hover:text-[#111111] transition-colors" href="#">جميع الموديلات</a>
+<a class="hover:text-[#111111] transition-colors" href="#">وصل حديثاً</a>
+<a class="hover:text-[#111111] transition-colors" href="#">تشكيلة الهودي 450GSM</a>
+<a class="hover:text-[#111111] transition-colors" href="#">دليل المقاسات</a>
+<a class="hover:text-[#111111] transition-colors" href="#">عن البراند</a>
+</nav>
+</div>
+<div class="flex items-center gap-3 text-[#111111]">
+<button aria-label="بحث" class="p-2 hover:opacity-60 transition-opacity" type="button">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</button>
+<a aria-label="المفضلة" class="p-2 hover:opacity-60 transition-opacity relative" href="#">
+<span class="material-symbols-outlined text-[22px]">favorite_border</span>
+</a>
+<button aria-label="حقيبة التسوق" class="p-2 hover:opacity-60 transition-opacity relative" type="button">
+<span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+<span class="absolute top-1 right-1 h-4 w-4 bg-[#111111] text-white rounded-full flex items-center justify-center text-[10px] font-medium" id="header-bag-count">2</span>
+</button>
+<a aria-label="حسابي" class="p-2 hover:opacity-60 transition-opacity" href="#">
+<span class="material-symbols-outlined text-[22px]">person_outline</span>
+</a>
+</div>
+</div>
+</header>
+<!-- Main Cart Section -->
+<main class="w-full pt-32 pb-24 min-h-screen bg-[#fbf9f6]">
+<div class="max-w-7xl mx-auto px-6 md:px-12">
+<!-- Breadcrumbs & Heading -->
+<section class="py-6 border-b border-[#e5e0d8] mb-8">
+<nav class="flex items-center gap-2 text-xs text-neutral-500 font-sans mb-3">
+<a class="hover:text-[#111111] transition-colors" href="#">الرئيسية</a>
+<span class="text-neutral-300">/</span>
+<span class="text-[#111111] font-medium">حقيبة التسوق</span>
+</nav>
+<div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+<div class="flex items-baseline gap-3">
+<h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]">سلة المشتريات</h1>
+<span class="text-sm text-neutral-500 font-sans" id="cart-item-count-label">(قطعتان)</span>
+</div>
+<div class="flex items-center gap-2 text-xs text-neutral-600 bg-neutral-100/80 px-3 py-1.5 rounded-full border border-[#e5e0d8] w-fit">
+<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+<span>القطع محجوزة لك لمدة: <span class="font-bold text-[#111111] font-en">14:58</span> دقيقة</span>
+</div>
+</div>
+</section>
+<!-- Free Shipping Gauge -->
+<section class="mb-8 bg-[#f5f3f0] border border-[#e5e0d8] rounded-xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-emerald-100/80 flex items-center justify-center text-emerald-800">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+</div>
+<div>
+<p class="text-sm font-medium text-neutral-900">
+              شحن مجاني لكافة محافظات مصر عند الطلب بقيمة 1,500 ج.م فما فوق
+            </p>
+<p class="text-xs text-neutral-500 mt-0.5">طلبك الحالي مؤهل للشحن السريع المجاني لباب بيتك</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 self-start sm:self-auto">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            تم التفعيل مجاناً
+          </span>
+</div>
+<div class="w-full h-2 bg-[#e4e2df] rounded-full overflow-hidden">
+<div class="h-full bg-[#111111] rounded-full transition-all duration-500" style="width: 100%;"></div>
+</div>
+</section>
+<!-- Cart Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+<!-- Left Column: Cart Items & Benefits (approx 65%) -->
+<div class="lg:col-span-8 space-y-6">
+<!-- Item List Container -->
+<div class="bg-white border border-[#e5e0d8] rounded-2xl divide-y divide-[#e5e0d8] shadow-sm">
+<!-- Item 1: 450GSM Heavyweight Hoodie (Charcoal) -->
+<article class="p-5 sm:p-7 flex flex-col sm:flex-row gap-5 items-start transition-opacity duration-300" id="cart-item-1">
+<div class="w-full sm:w-36 aspect-[4/5] bg-[#f5f3f0] rounded-xl overflow-hidden flex-shrink-0 border border-[#e5e0d8] relative group">
+<img alt="هودي قطن مصري ثقيل 450GSM أسود فحمي" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrCDAqzx94_neFfpVbz9SEqEZ3TbP5hfL-XJhqT3qyoETfQR8S4n4qY503HlQMnVu8OFIbmceIrO87rvubIEQjZU-X3VTtmJWnSHipgvVHBjYbuy_SsNdA84lj_9Qzq0wxM3Ow12UOfctFEXAw-KVn5o2dck40TugLH9Cy1uYuUY6PmMXeu3dzI9c9yyHr0WyTP-pFFVEvrWjDX4EWXigG0DvzcWhw6OWBJDc9INGuju"/>
+<span class="absolute bottom-2 right-2 bg-[#111111]/90 text-white text-[11px] font-sans px-2.5 py-0.5 rounded tracking-wide backdrop-blur-sm">
+                  قطن ثقيل 450GSM
+                </span>
+</div>
+<div class="flex-1 flex flex-col justify-between w-full h-full min-w-0">
+<div>
+<div class="flex items-start justify-between gap-4 mb-2">
+<div>
+<span class="text-[11px] text-neutral-400 font-sans block mb-1">كود المنتج: H4-HD-450-BLK</span>
+<h2 class="font-display text-base sm:text-lg font-bold text-[#111111] leading-snug">
+                        هودي قطن مصري ثقيل 450GSM أوفرسايز
+                      </h2>
+</div>
+<div class="text-left flex-shrink-0">
+<span class="font-display text-lg font-bold text-[#111111] block" id="item-1-subtotal">1,850 ج.م</span>
+<span class="text-xs text-neutral-400">1,850 ج.م للقطعة</span>
+</div>
+</div>
+<!-- Details Badges -->
+<div class="flex flex-wrap items-center gap-2 text-xs text-neutral-700 mt-2 mb-5">
+<span class="bg-[#f5f3f0] px-3 py-1 rounded-md border border-[#e5e0d8] font-medium">اللون: أسود مغسول (Washed Charcoal)</span>
+<span class="bg-[#f5f3f0] px-3 py-1 rounded-md border border-[#e5e0d8] font-medium">المقاس: L - واسع Boxy</span>
+<span class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-md font-medium flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                      متبقي 3 قطع فقط في مخزن القاهرة
+                    </span>
+</div>
+</div>
+<!-- Quantity & Actions -->
+<div class="flex items-center justify-between pt-3 border-t border-[#f5f3f0]">
+<div class="flex items-center border border-[#e5e0d8] rounded-lg bg-[#fbf9f6]">
+<button aria-label="تقليل الكمية" class="w-8 h-8 flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-200/50 rounded-r-lg transition-colors" onclick="adjustQty('item-1', -1)" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="w-9 text-center text-sm font-semibold text-[#111111] font-en" id="item-1-qty">1</span>
+<button aria-label="زيادة الكمية" class="w-8 h-8 flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-200/50 rounded-l-lg transition-colors" onclick="adjustQty('item-1', 1)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<div class="flex items-center gap-4 text-xs font-sans text-neutral-500">
+<button class="hover:text-[#111111] flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">favorite_border</span>
+<span>حفظ لوقت لاحق</span>
+</button>
+<span class="text-neutral-300">•</span>
+<button class="hover:text-red-700 flex items-center gap-1.5 transition-colors text-neutral-500" onclick="removeItem('cart-item-1')" type="button">
+<span class="material-symbols-outlined text-[16px]">delete_outline</span>
+<span>حذف</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Item 2: 450GSM Heavyweight Hoodie (Sand Beige) -->
+<article class="p-5 sm:p-7 flex flex-col sm:flex-row gap-5 items-start transition-opacity duration-300" id="cart-item-2">
+<div class="w-full sm:w-36 aspect-[4/5] bg-[#f5f3f0] rounded-xl overflow-hidden flex-shrink-0 border border-[#e5e0d8] relative group">
+<img alt="هودي قطن مصري ثقيل 450GSM بيج رملي" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrA8bb1Qa1l4o9Drf1kkD4PfLW1-WeAQt4WesBvfF9LvNUqW8ZRKPnjAZ0cOcBHTV-aDC3yOkDGmC9E2PQRSse8XP8dmccIXHuRecEk6DVOaihjQZCLSVspMdooJ_LHqNnjROLREdEJb7YQFPBUa_7m7kwNI5wkK68nWc7mBzVkePGH2oDdOkdIBmpOxrwBA8TND2nKyjubAM4UkFd2N9ksbS7dBQG4eD-Tpz9058LbsQA"/>
+<span class="absolute bottom-2 right-2 bg-[#111111]/90 text-white text-[11px] font-sans px-2.5 py-0.5 rounded tracking-wide backdrop-blur-sm">
+                  قطن ثقيل 450GSM
+                </span>
+</div>
+<div class="flex-1 flex flex-col justify-between w-full h-full min-w-0">
+<div>
+<div class="flex items-start justify-between gap-4 mb-2">
+<div>
+<span class="text-[11px] text-neutral-400 font-sans block mb-1">كود المنتج: H4-HD-450-SND</span>
+<h2 class="font-display text-base sm:text-lg font-bold text-[#111111] leading-snug">
+                        هودي قطن مصري ثقيل 450GSM بتطريز هندسي
+                      </h2>
+</div>
+<div class="text-left flex-shrink-0">
+<span class="font-display text-lg font-bold text-[#111111] block" id="item-2-subtotal">1,850 ج.م</span>
+<span class="text-xs text-neutral-400">1,850 ج.م للقطعة</span>
+</div>
+</div>
+<!-- Details Badges -->
+<div class="flex flex-wrap items-center gap-2 text-xs text-neutral-700 mt-2 mb-5">
+<span class="bg-[#f5f3f0] px-3 py-1 rounded-md border border-[#e5e0d8] font-medium">اللون: بيج رملي (Sand Dune)</span>
+<span class="bg-[#f5f3f0] px-3 py-1 rounded-md border border-[#e5e0d8] font-medium">المقاس: M - قصة واسعة Boxy</span>
+<span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-md border border-emerald-200 font-medium flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                      متوفر وجاهز للشحن الفوري
+                    </span>
+</div>
+</div>
+<!-- Quantity & Actions -->
+<div class="flex items-center justify-between pt-3 border-t border-[#f5f3f0]">
+<div class="flex items-center border border-[#e5e0d8] rounded-lg bg-[#fbf9f6]">
+<button aria-label="تقليل الكمية" class="w-8 h-8 flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-200/50 rounded-r-lg transition-colors" onclick="adjustQty('item-2', -1)" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="w-9 text-center text-sm font-semibold text-[#111111] font-en" id="item-2-qty">1</span>
+<button aria-label="زيادة الكمية" class="w-8 h-8 flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-200/50 rounded-l-lg transition-colors" onclick="adjustQty('item-2', 1)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<div class="flex items-center gap-4 text-xs font-sans text-neutral-500">
+<button class="hover:text-[#111111] flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">favorite_border</span>
+<span>حفظ لوقت لاحق</span>
+</button>
+<span class="text-neutral-300">•</span>
+<button class="hover:text-red-700 flex items-center gap-1.5 transition-colors text-neutral-500" onclick="removeItem('cart-item-2')" type="button">
+<span class="material-symbols-outlined text-[16px]">delete_outline</span>
+<span>حذف</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Special Add-on -->
+<div class="bg-white border border-[#e5e0d8] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-sm">
+<div class="flex items-center gap-4 w-full sm:w-auto">
+<div class="w-12 h-12 rounded-xl bg-[#f5f3f0] border border-[#e5e0d8] flex items-center justify-center flex-shrink-0 text-[#111111]">
+<span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+</div>
+<div>
+<span class="text-xs uppercase tracking-wide text-secondary font-bold block mb-0.5">إضافة مميزة مقترحة</span>
+<h3 class="font-display text-sm sm:text-base font-bold text-[#111111]">حقيبة قماش ثقيلة (Canvas Dust Bag) لحفظ الهودي</h3>
+<p class="text-xs text-neutral-500 mt-0.5">قماش قطن 16 أوقية سميك لحماية الملابس وسهولة التنقل بها</p>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-5 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-[#f5f3f0]">
+<span class="font-display font-bold text-[#111111]">+250 ج.م</span>
+<button class="px-5 py-2.5 bg-[#111111] text-white hover:bg-neutral-800 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap" id="addon-btn" onclick="toggleAddon()" type="button">
+              + إضافة للحقيبة
+            </button>
+</div>
+</div>
+<!-- Coupons & Promo Code Section -->
+<div class="bg-white border border-[#e5e0d8] rounded-2xl p-5 sm:p-6 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<span class="text-sm font-bold text-[#111111] flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-secondary">confirmation_number</span>
+              كوبونات الخصم وقسائم الشراء
+            </span>
+<span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 font-medium">كوبون فعال (10% خصم)</span>
+</div>
+<!-- Applied Voucher Tag -->
+<div class="flex flex-wrap items-center gap-2 mb-4">
+<div class="inline-flex items-center gap-2 bg-[#f5f3f0] border border-[#e5e0d8] text-neutral-800 px-3 py-1.5 rounded-lg text-xs font-medium">
+<span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+<span>كوبون: <strong class="font-en font-bold">EGYPT10</strong> (خصم 10% على إجمالي الطلب)</span>
+<button aria-label="إزالة الكوبون" class="hover:text-red-600 transition-colors mr-2 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[15px]">close</span>
+</button>
+</div>
+</div>
+<form class="flex gap-2" onsubmit="event.preventDefault();">
+<input class="flex-1 h-11 bg-[#fbf9f6] border border-[#e5e0d8] rounded-lg px-4 text-sm text-[#111111] placeholder:text-neutral-400 focus:outline-none focus:border-[#111111] transition-colors" placeholder="أدخل رمز القسيمة أو كود الخصم" type="text"/>
+<button class="h-11 px-6 bg-[#111111] hover:bg-neutral-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer" type="submit">
+              تطبيق
+            </button>
+</form>
+</div>
+<!-- Features & Guarantees: Doorstep Try-On, Fast Shipping, Easy Exchange -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+<div class="p-5 rounded-xl border border-[#e5e0d8] bg-white shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-[#f5f3f0] flex items-center justify-center text-secondary mb-3">
+<span class="material-symbols-outlined text-[22px]">dry_cleaning</span>
+</div>
+<h4 class="text-sm font-bold text-[#111111] mb-1">قياس ومعاينة عند الاستلام</h4>
+<p class="text-xs text-neutral-500 leading-relaxed">جرب المقاس وافحص خامة القطن ووزنه براحتك مع المندوب قبل دفع ثمن الطلب.</p>
+</div>
+<div class="p-5 rounded-xl border border-[#e5e0d8] bg-white shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-[#f5f3f0] flex items-center justify-center text-[#111111] mb-3">
+<span class="material-symbols-outlined text-[22px]">bolt</span>
+</div>
+<h4 class="text-sm font-bold text-[#111111] mb-1">توصيل سريع خلال 24-48 ساعة</h4>
+<p class="text-xs text-neutral-500 leading-relaxed">شحن فوري داخل القاهرة والجيزة، وخلال يومين لجميع محافظات جمهورية مصر العربية.</p>
+</div>
+<div class="p-5 rounded-xl border border-[#e5e0d8] bg-white shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-[#f5f3f0] flex items-center justify-center text-neutral-700 mb-3">
+<span class="material-symbols-outlined text-[22px]">sync_alt</span>
+</div>
+<h4 class="text-sm font-bold text-[#111111] mb-1">استبدال مجاني خلال 14 يوم</h4>
+<p class="text-xs text-neutral-500 leading-relaxed">المقاس غير مناسب؟ المندوب يوصلك لحد باب البيت لتبديل المقاس بكل سهولة وبدون تعقيد.</p>
+</div>
+</div>
+</div>
+<!-- Right Column: Sticky Order Summary (approx 35%) -->
+<aside class="lg:col-span-4 sticky top-28 space-y-5">
+<div class="bg-white border border-[#e5e0d8] rounded-2xl p-6 sm:p-7 shadow-sm">
+<div class="border-b border-[#e5e0d8] pb-4 mb-5">
+<span class="text-xs uppercase font-medium text-neutral-400 block mb-1">فاتورة الشراء</span>
+<h2 class="font-display text-xl sm:text-2xl font-bold text-[#111111]">ملخص الطلب</h2>
+</div>
+<!-- Breakdown Items -->
+<div class="space-y-3.5 text-sm">
+<div class="flex justify-between items-center text-neutral-600">
+<span>إجمالي سعر القطع (<span id="summary-items-count">2</span>)</span>
+<span class="font-bold text-[#111111] font-sans" id="summary-subtotal">3,700 ج.م</span>
+</div>
+<div class="flex justify-between items-center text-emerald-800">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px]">loyalty</span>
+                خصم الكوبون (10%)
+              </span>
+<span class="font-bold" id="summary-discount">-370 ج.م</span>
+</div>
+<div class="flex justify-between items-center text-neutral-600">
+<span class="flex items-center gap-1">
+                مصاريف الشحن
+                <span class="material-symbols-outlined text-[15px] text-neutral-400 cursor-pointer" title="مجاناً لكافة محافظات مصر للطلبات فوق 1,500 ج.م">help_outline</span>
+</span>
+<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                مجاناً بالكامل
+              </span>
+</div>
+<div class="flex justify-between items-center text-xs text-neutral-500 pt-1">
+<span>ضريبة القيمة المضافة (14%)</span>
+<span>شاملة في الأسعار الموضحة</span>
+</div>
+</div>
+<!-- Total Box -->
+<div class="mt-6 pt-5 border-t border-[#e5e0d8]">
+<div class="flex justify-between items-baseline mb-6">
+<div>
+<span class="text-base font-bold text-[#111111] block">المبلغ الإجمالي</span>
+<span class="text-xs text-neutral-400">شامل التوصيل والضرائب</span>
+</div>
+<div class="text-left">
+<span class="font-display text-2xl sm:text-3xl font-bold text-[#111111] tracking-tight block" id="summary-total">3,330 ج.م</span>
+<span class="text-[11px] text-neutral-400 font-medium">الجنيه المصري</span>
+</div>
+</div>
+<!-- Main Checkout Button -->
+<button class="w-full h-13 py-3.5 bg-[#111111] hover:bg-neutral-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-sm mb-3 cursor-pointer" type="button">
+<span>إتمام الطلب وتحديد العنوان</span>
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+</button>
+<!-- Secondary Quick Pay Options Info -->
+<div class="p-3 bg-[#f5f3f0] rounded-xl border border-[#e5e0d8] text-center mb-5">
+<div class="flex items-center justify-center gap-2 text-xs font-semibold text-[#111111] mb-1">
+<span class="material-symbols-outlined text-[18px] text-secondary">payments</span>
+<span>طرق الدفع المصرية الميسرة</span>
+</div>
+<p class="text-[11px] text-neutral-600 leading-normal">
+              دفع نقدًا عند الاستلام بعد المعاينة، أو تحويل لحظي عبر إنستاباي <strong class="font-en">InstaPay</strong>، أو بطاقات ميزة والفيزا.
+            </p>
+</div>
+<!-- Payment Badges & Encryption -->
+<div class="space-y-3 pt-2 text-center border-t border-[#f5f3f0]">
+<div class="flex flex-wrap justify-center items-center gap-1.5 text-[11px] text-neutral-600 font-medium">
+<span class="px-2.5 py-1 bg-[#f5f3f0] rounded-md border border-[#e5e0d8]">دفع عند الاستلام (COD)</span>
+<span class="px-2.5 py-1 bg-[#f5f3f0] font-bold text-[#111111] rounded-md border border-[#e5e0d8] font-en">InstaPay IPN</span>
+<span class="px-2.5 py-1 bg-[#f5f3f0] rounded-md border border-[#e5e0d8]">ميزة (Meeza)</span>
+<span class="px-2.5 py-1 bg-[#f5f3f0] rounded-md border border-[#e5e0d8] font-en">Visa</span>
+<span class="px-2.5 py-1 bg-[#f5f3f0] rounded-md border border-[#e5e0d8] font-en">Mastercard</span>
+</div>
+<p class="text-[11px] text-neutral-400 flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+              دفع آمن ومشفّر 256-bit • خدمة عملاء ومساعدة فورية
+            </p>
+</div>
+</div>
+</div>
+<!-- WhatsApp Guidance Box -->
+<div class="bg-white border border-[#e5e0d8] rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</div>
+<div>
+<p class="text-xs font-bold text-[#111111]">محتار في اختيار مقاس الهودي؟</p>
+<p class="text-[11px] text-neutral-500">فريقنا متواجد على واتساب لمساعدتك خلال دقائق</p>
+</div>
+</div>
+<a class="text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-100/60 px-3 py-1.5 rounded-lg border border-emerald-200/80 transition-colors" href="https://wa.me/201000000000" target="_blank">
+            تواصل الآن
+          </a>
+</div>
+</aside>
+</div>
+</div>
+</main>
+<!-- Floating WhatsApp Support Button -->
+<aside aria-label="محادثة واتساب" class="fixed bottom-6 left-6 z-50">
+<a class="flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-4 py-3 rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 duration-200" href="https://wa.me/201000000000" target="_blank">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.28-2.42 5.84a8.18 8.18 0 0 1-5.82 2.41c-1.46 0-2.9-.38-4.17-1.11l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.43c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.07-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.45-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.78 2.71 4.3 3.8 2.53 1.09 2.53.73 2.98.69.46-.04 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29z"></path>
+</svg>
+<span class="text-xs font-bold tracking-wide font-sans">تحدث معنا على واتساب</span>
+</a>
+</aside>
+<!-- Footer -->
+<footer class="w-full bg-[#f5f3f0] border-t border-[#e5e0d8] pt-14 pb-12 font-sans text-neutral-600">
+<div class="max-w-7xl mx-auto px-6 md:px-12">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#e5e0d8]">
+<div class="lg:col-span-2 space-y-4">
+<span class="font-en text-2xl font-bold tracking-tight text-[#111111]">H4O4DY CAIRO</span>
+<p class="text-sm text-neutral-600 max-w-sm leading-relaxed">
+            براند ملابس ستريتوير مصري مصمم بأعلى معايير الجودة وبأقمشة قطنية مصرية ثقيلة 450GSM. مصنّع ومفصل بحرفية في القاهرة للتحرك العصري والمريح.
+          </p>
+<div class="pt-2">
+<p class="text-xs font-bold text-[#111111] mb-1">اشترك في القائمة البريدية</p>
+<p class="text-xs text-neutral-500 mb-3">احصل على إشعار فوري عند إطلاق الإصدارات المحدودة والعروض الحصرية.</p>
+<form class="flex items-center gap-2 max-w-sm" onsubmit="event.preventDefault();">
+<input class="flex-1 h-10 bg-white border border-[#e5e0d8] rounded-lg px-3 text-xs text-[#111111] placeholder:text-neutral-400 focus:outline-none focus:border-[#111111]" placeholder="أدخل بريدك الإلكتروني" type="email"/>
+<button class="h-10 px-5 bg-[#111111] text-white text-xs font-bold rounded-lg hover:bg-neutral-800 transition-colors" type="submit">
+                اشتراك
+              </button>
+</form>
+</div>
+</div>
+<div class="space-y-3">
+<p class="text-xs font-bold text-[#111111] uppercase tracking-wider">خدمة العملاء</p>
+<ul class="space-y-2.5 text-xs text-neutral-600">
+<li><a class="hover:text-[#111111] transition-colors" href="#">تواصل مع خدمة العملاء</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">الأسئلة الشائعة (FAQ)</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">سياسة الشحن داخل محافظات مصر</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">المعاينة والاستبدال خلال 14 يوم</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">سياسة الخصوصية</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<p class="text-xs font-bold text-[#111111] uppercase tracking-wider">المنتجات والخامة</p>
+<ul class="space-y-2.5 text-xs text-neutral-600">
+<li><a class="hover:text-[#111111] transition-colors" href="#">قصة علامة H4O4DY</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">مواصفات القطن المصري 450GSM</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">دليل اختيار مقاسات الأوفرسايز</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">إرشادات غسيل الملابس الثقيلة</a></li>
+<li><a class="hover:text-[#111111] transition-colors" href="#">كتالوج الموسم الحالي</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<p class="text-xs font-bold text-[#111111] uppercase tracking-wider">تواصل معنا</p>
+<ul class="space-y-2.5 text-xs text-neutral-600">
+<li><a class="hover:text-[#111111] transition-colors flex items-center gap-1.5" href="https://instagram.com" target="_blank"><span>إنستجرام:</span> <span class="font-en">@h4o4dy</span></a></li>
+<li><a class="hover:text-[#111111] transition-colors flex items-center gap-1.5" href="https://tiktok.com" target="_blank"><span>تيك توك:</span> <span class="font-en">@h4o4dycairo</span></a></li>
+<li><a class="hover:text-[#111111] transition-colors flex items-center gap-1.5" href="https://facebook.com" target="_blank"><span>فيسبوك:</span> <span class="font-en">H4O4DY Cairo</span></a></li>
+<li><a class="hover:text-[#111111] transition-colors flex items-center gap-1.5" href="https://wa.me/201000000000" target="_blank"><span>واتساب:</span> <span class="font-en">+20 100 000 0000</span></a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+<p>© 2026 جميع الحقوق محفوظة لعلامة H4O4DY. صُنعت بكل فخر في مصر.</p>
+<p class="text-neutral-500">ملابس ستريتوير عصرية فاخرة • قطن مصري ممتاز</p>
+</div>
+</div>
+</footer>
+<!-- Script for interactive totals calculation -->
+<script>
+    let state = {
+      item1: { price: 1850, qty: 1 },
+      item2: { price: 1850, qty: 1 },
+      addon: { price: 250, active: false },
+      discountRate: 0.10
+    };
+
+    function updateTotals() {
+      const subtotal1 = state.item1.price * state.item1.qty;
+      const subtotal2 = state.item2.price * state.item2.qty;
+      const addonTotal = state.addon.active ? state.addon.price : 0;
+      const grossSubtotal = subtotal1 + subtotal2 + addonTotal;
+      const discount = Math.round(grossSubtotal * state.discountRate);
+      const netTotal = grossSubtotal - discount;
+
+      const totalItemsCount = state.item1.qty + state.item2.qty + (state.addon.active ? 1 : 0);
+
+      const el1 = document.getElementById('item-1-subtotal');
+      if (el1) el1.innerText = `${subtotal1.toLocaleString('ar-EG')} ج.م`;
+
+      const el2 = document.getElementById('item-2-subtotal');
+      if (el2) el2.innerText = `${subtotal2.toLocaleString('ar-EG')} ج.م`;
+
+      const summarySub = document.getElementById('summary-subtotal');
+      if (summarySub) summarySub.innerText = `${grossSubtotal.toLocaleString('ar-EG')} ج.م`;
+
+      const summaryDisc = document.getElementById('summary-discount');
+      if (summaryDisc) summaryDisc.innerText = `-${discount.toLocaleString('ar-EG')} ج.م`;
+
+      const summaryTot = document.getElementById('summary-total');
+      if (summaryTot) summaryTot.innerText = `${netTotal.toLocaleString('ar-EG')} ج.م`;
+
+      const headerCount = document.getElementById('header-bag-count');
+      if (headerCount) headerCount.innerText = totalItemsCount;
+
+      const itemsCountSpan = document.getElementById('summary-items-count');
+      if (itemsCountSpan) itemsCountSpan.innerText = totalItemsCount;
+
+      const labelCount = document.getElementById('cart-item-count-label');
+      if (labelCount) {
+        let label = `(${totalItemsCount} قطع)`;
+        if (totalItemsCount === 1) label = `(قطعة واحدة)`;
+        else if (totalItemsCount === 2) label = `(قطعتان)`;
+        labelCount.innerText = label;
+      }
+    }
+
+    function adjustQty(itemKey, delta) {
+      if (itemKey === 'item-1') {
+        const next = state.item1.qty + delta;
+        if (next >= 1 && next <= 5) {
+          state.item1.qty = next;
+          document.getElementById('item-1-qty').innerText = next;
+          updateTotals();
+        }
+      } else if (itemKey === 'item-2') {
+        const next = state.item2.qty + delta;
+        if (next >= 1 && next <= 5) {
+          state.item2.qty = next;
+          document.getElementById('item-2-qty').innerText = next;
+          updateTotals();
+        }
+      }
+    }
+
+    function removeItem(itemId) {
+      const el = document.getElementById(itemId);
+      if (el) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => {
+          el.remove();
+          if (itemId === 'cart-item-1') state.item1.qty = 0;
+          if (itemId === 'cart-item-2') state.item2.qty = 0;
+          updateTotals();
+        }, 250);
+      }
+    }
+
+    function toggleAddon() {
+      state.addon.active = !state.addon.active;
+      const btn = document.getElementById('addon-btn');
+      if (btn) {
+        if (state.addon.active) {
+          btn.innerText = '✓ تمت الإضافة';
+          btn.classList.remove('bg-[#111111]', 'hover:bg-neutral-800');
+          btn.classList.add('bg-emerald-700', 'text-white');
+        } else {
+          btn.innerText = '+ إضافة للحقيبة';
+          btn.classList.remove('bg-emerald-700', 'text-white');
+          btn.classList.add('bg-[#111111]', 'hover:bg-neutral-800', 'text-white');
+        }
+      }
+      updateTotals();
+    }
+  </script>
+</body></html>
