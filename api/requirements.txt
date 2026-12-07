@@ -6,3 +6,4 @@ dotenv
 pwdlib[argon2]
 pyjwt
 pydantic-settings
+sqlalchemy
