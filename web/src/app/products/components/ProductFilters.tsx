@@ -23,10 +23,11 @@ interface ProductFiltersProps {
 
 const sizes = ['S', 'M', 'L', 'XL'];
 const colors = [
-    ['Washed Charcoal', 'أسود فحمي'],
-    ['Desert Sand', 'بيج صحراوي'],
-    ['Olive', 'زيتي غابات'],
-    ['Stone Navy', 'كحلي حجري'],
+    ['Black', 'أسود'],
+    ['Green', 'أخضر'],
+    ['Yellow', 'أصفر'],
+    ['Gray', 'رمادي'],
+    ['Blue', 'أزرق'],
 ] as const;
 
 /**

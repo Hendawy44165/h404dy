@@ -6,10 +6,10 @@
 import Link from 'next/link'
 import { Award, Layers, Shirt, ShoppingCart } from 'lucide-react'
 
-/** Static image path for the black signature hoodie used in the first outfit. */
-const BLACK_HOODIE = '/assets/H404dy.jpg'
-/** Static image path for the sand-colored hoodie used in the second outfit. */
-const SAND_HOODIE = '/assets/sand.jpg'
+/** Static image path for the black hoodie used in the first outfit. */
+const BLACK_HOODIE = '/assets/black-hoodie.jpeg'
+/** Static image path for the green hoodie used in the second outfit. */
+const GREEN_HOODIE = '/assets/green-hoodie.jpeg'
 
 /**
  * Renders the outfits collection section with two bundle cards.
@@ -21,10 +21,10 @@ export default function HomeCollectionBand() {
       <div className="home-section">
         <div className="home-section-header">
           <div>
-            <span className="home-section-eyebrow">تنسيقات الشارع المعماري</span>
+            <span className="home-section-eyebrow">تنسيقات شتوية مريحة</span>
             <h2>أطقم وتنسيقات كاملة</h2>
             <p className="home-section-subtitle">
-              لوكات منسقة بعناية تجمع الهودي الثقيل مع بنطال الكارجو والإكسسوارات بخصم الطقم
+              لوكات منسقة بعناية تجمع الهودي القطن المصري المريح مع بنطال الكارجو والإكسسوارات بخصم الطقم
             </p>
           </div>
           <span className="home-section-aside home-section-aside-muted">
@@ -42,24 +42,24 @@ export default function HomeCollectionBand() {
 
               <div className="home-outfit-items cols-3">
                 <div className="home-outfit-photo">
-                  <img src={BLACK_HOODIE} alt="هودي H404DY" loading="lazy" />
-                  <span className="home-outfit-photo-tag">هودي 450G</span>
+                  <img src={BLACK_HOODIE} alt="هودي أسود" loading="lazy" />
+                  <span className="home-outfit-photo-tag">قطن مصري</span>
                 </div>
                 <div className="home-outfit-tile" style={{ backgroundColor: '#333532' }}>
                   <Shirt size={32} strokeWidth={1.5} aria-hidden="true" />
                   <strong>بنطال كارجو</strong>
-                  <span>تويل زيتي مضلع</span>
+                  <span>قطن مريح</span>
                 </div>
                 <div className="home-outfit-tile" style={{ backgroundColor: '#222222' }}>
                   <Award size={32} strokeWidth={1.5} aria-hidden="true" />
-                  <strong>كاب معماري</strong>
-                  <span>تطريز نغمي دقيق</span>
+                  <strong>كاب قطن</strong>
+                  <span>تصميم بسيط</span>
                 </div>
               </div>
 
-              <h3>تنسيق: أونيكس كوت ستريت (Onyx Street Cut)</h3>
+              <h3>تنسيق الشتاء: الهودي الأسود</h3>
               <p className="home-bundle-desc">
-                يتضمن: هودي H404DY كربوني 450 جرام + بنطال كارجو زيتي بجيوب هندسية مجسمة + كاب تويل أسود مطرز.
+                يتضمن: هودي أسود من القطن المصري 100% + بنطال كارجو مريح + كاب قطن أسود.
               </p>
             </div>
 
@@ -87,19 +87,19 @@ export default function HomeCollectionBand() {
 
               <div className="home-outfit-items cols-2">
                 <div className="home-outfit-photo">
-                  <img src={SAND_HOODIE} alt="هودي بيج رملي" loading="lazy" />
-                  <span className="home-outfit-photo-tag">هودي 450G</span>
+                  <img src={GREEN_HOODIE} alt="هودي أخضر" loading="lazy" />
+                  <span className="home-outfit-photo-tag">قطن مصري</span>
                 </div>
                 <div className="home-outfit-tile" style={{ backgroundColor: '#2b3038' }}>
                   <Layers size={32} strokeWidth={1.5} aria-hidden="true" />
                   <strong>بنطال وايد ليج</strong>
-                  <span>قطن حجري كحلي</span>
+                  <span>قطن مصري مريح</span>
                 </div>
               </div>
 
-              <h3>تنسيق: ديزرت ستون (Desert &amp; Stone)</h3>
+              <h3>تنسيق الشتاء: الهودي الأخضر</h3>
               <p className="home-bundle-desc">
-                يتضمن: هودي البيج الصحراوي بتطريز المكعب الهندسي + بنطال بقصة مستقيمة واسعة بلون الحجر الأزرق.
+                يتضمن: هودي أخضر من القطن المصري 100% + بنطال بقصة مريحة للشتاء.
               </p>
             </div>
 

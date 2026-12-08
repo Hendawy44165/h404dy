@@ -11,8 +11,8 @@ import './globals.css';
 
 /** Next.js metadata describing the storefront title and description. */
 export const metadata: Metadata = {
-    title: 'H404DY — هوديز معمارية ثقيلة من القاهرة',
-    description: 'هوديز معمارية ثقيلة من قطن مصري 100% طويل التيلة 450GSM، صُنعت في القاهرة لتدوم سنين.',
+    title: 'H404DY — هوديز قطن مصري مريحة للشتاء',
+    description: 'هوديز شتوية مريحة من قطن مصري 100%، صُنعت في مصر لتناسب كل يوم.',
 };
 
 /**

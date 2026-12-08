@@ -29,17 +29,17 @@ const cart: Cart = {
 
 const offerComponents = [
   [
-    { productId: 'h404dy-iconic-hoodie', colorName: 'Washed Charcoal', size: 'L', quantity: 1 },
-    { productId: 'geometric-cube-hoodie', colorName: 'Desert Sand', size: 'L', quantity: 1 },
+    { productId: 'black-hoodie', colorName: 'Black', size: 'L', quantity: 1 },
+    { productId: 'gray-hoodie', colorName: 'Gray', size: 'L', quantity: 1 },
   ],
   [
-    { productId: 'h404dy-iconic-hoodie', colorName: 'Washed Charcoal', size: 'L', quantity: 1 },
-    { productId: 'isometric-grid-hoodie', colorName: 'Olive', size: 'L', quantity: 1 },
-    { productId: 'dark-navy-typography-hoodie', colorName: 'Stone Navy', size: 'L', quantity: 1 },
+    { productId: 'black-hoodie', colorName: 'Black', size: 'L', quantity: 1 },
+    { productId: 'green-hoodie', colorName: 'Green', size: 'L', quantity: 1 },
+    { productId: 'blue-hoodie', colorName: 'Blue', size: 'L', quantity: 1 },
   ],
   [
-    { productId: 'geometric-cube-hoodie', colorName: 'Desert Sand', size: 'L', quantity: 1 },
-    { productId: 'isometric-grid-hoodie', colorName: 'Olive', size: 'L', quantity: 1 },
+    { productId: 'yellow-hoodie', colorName: 'Yellow', size: 'L', quantity: 1 },
+    { productId: 'green-hoodie', colorName: 'Green', size: 'L', quantity: 1 },
   ],
 ]
 

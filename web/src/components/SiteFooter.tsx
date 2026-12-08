@@ -51,9 +51,9 @@ export default function SiteFooter() {
                                 <Link className="wordmark" href="/">
                                     H404DY
                                 </Link>
-                                <span className="home-footer-brand-cairo">CAIRO</span>
+                                <span className="home-footer-brand-cairo">EGYPT</span>
                             </div>
-                            <p className="home-footer-desc">أزياء شارع معمارية فاخرة مصنوعة من القطن المصري الممشط 450GSM في القاهرة. هندسة دقيقة، خامات خالية من البوليستر، وقصات منضبطة.</p>
+                            <p className="home-footer-desc">هوديز شتوية مريحة مصنوعة من القطن المصري 100% في مصر. خامات ناعمة خالية من البوليستر ومناسبة للاستخدام اليومي في الشتاء.</p>
                             <a className="home-footer-wa" href="https://wa.me/201000000000" target="_blank" rel="noreferrer">
                                 <MessageSquare size={16} aria-hidden="true" />
                                 <span>واتساب المباشر: +20 01000000000</span>
@@ -88,10 +88,10 @@ export default function SiteFooter() {
                                     <Link href={sectionHref('#outfits')}>التنسيقات الكاملة</Link>
                                 </li>
                                 <li>
-                                    <Link href={sectionHref('#categories')}>هوديز 450GSM الثقيلة</Link>
+                                    <Link href={sectionHref('#categories')}>هوديز قطن شتوية</Link>
                                 </li>
                                 <li>
-                                    <Link href={sectionHref('#categories')}>هوديز مطرزة هندسياً</Link>
+                                    <Link href="/products">جميع ألوان الهوديز</Link>
                                 </li>
                             </ul>
                         </div>
@@ -109,8 +109,8 @@ export default function SiteFooter() {
                     </div>
 
                     <div className="home-footer-bottom">
-                        <p>© 2026 H404DY Cairo. جميع الحقوق محفوظة.</p>
-                        <p>صُممت وصُنعت بنسبة 100% من خيوط القطن المصري طويل التيلة في القاهرة</p>
+                        <p>© 2026 H404DY Egypt. جميع الحقوق محفوظة.</p>
+                        <p>صُممت وصُنعت بنسبة 100% من القطن المصري في مصر</p>
                     </div>
                 </div>
             </footer>
@@ -123,7 +123,7 @@ export default function SiteFooter() {
                 <Link className="wordmark" href="/">
                     H404DY<span>®</span>
                 </Link>
-                <p>ملابس مستوحاة من عالم الهندسة، صُنعت في القاهرة.</p>
+                <p>هوديز قطن مصري مريحة للشتاء، صُنعت في مصر.</p>
                 <span>© H404DY</span>
             </div>
         </footer>

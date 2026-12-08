@@ -26,10 +26,11 @@ export interface SizeRecommendation {
  * Each entry provides a stable key, Arabic name/short label, swatch hex, and image.
  */
 export const PDP_VARIANTS = [
-  { key: 'charcoal', name: 'أسود فحمي', short: 'فحمي', hex: '#242426', image: '/assets/H404dy.jpg' },
-  { key: 'beige', name: 'بيج صحراوي', short: 'بيج صحراوي', hex: '#D4BA9F', image: '/assets/sand.jpg' },
-  { key: 'olive', name: 'زيتي غابات', short: 'زيتي غابات', hex: '#3D4732', image: '/assets/oily.jpg' },
-  { key: 'blue', name: 'كحلي حجري', short: 'كحلي حجري', hex: '#3B4C5A', image: '/assets/blue.jpg' },
+  { key: 'black', name: 'أسود', short: 'أسود', hex: '#1b1c1b', image: '/assets/black-hoodie.jpeg' },
+  { key: 'green', name: 'أخضر', short: 'أخضر', hex: '#2f5d3a', image: '/assets/green-hoodie.jpeg' },
+  { key: 'yellow', name: 'أصفر', short: 'أصفر', hex: '#e0b422', image: '/assets/yellow-hoodie.jpeg' },
+  { key: 'gray', name: 'رمادي', short: 'رمادي', hex: '#7c8086', image: '/assets/gray-hoodie.jpeg' },
+  { key: 'blue', name: 'أزرق', short: 'أزرق', hex: '#25578f', image: '/assets/blue-hoodie.jpeg' },
 ] as const
 
 /**
@@ -92,7 +93,7 @@ export function calculateSizeRecommendation(
 
   const reasonings: Record<'S' | 'M' | 'L' | 'XL', string> = {
     S: 'مناسب لطولك ووزنك لمنحك قصّة متناسقة وأكتاف ساقطة بشكل مريح دون طول مفرط.',
-    M: 'خيار مثالي لقصّة معمارية متزنة توفر وسع صدر كافي (100–106 سم) وسقوط كتف انسيابي.',
+    M: 'خيار مثالي لقصّة مريحة ومتوازنة توفر وسع صدر كافي (100–106 سم) وسقوط كتف انسيابي.',
     L: 'لقصّة بوكسي عصرية رحبة مع سقطة كتف طبيعية 4 سم ومحيط صدر مريح (108–114 سم) دون تكتل عند الخصر.',
     XL: 'لأقصى درجات الراحة والوسع الأوفرسايز الرحب جداً، يرجى ملاحظة أن المخزون محدود.',
   }

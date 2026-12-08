@@ -174,12 +174,32 @@ def _upsert_product(session: Session, record: dict[str, Any]) -> None:
     session.flush()
 
     existing_images = {image.sort_order: image for image in product.images}
-    for sort_order, image_url in enumerate(product.gallery):
+    image_entries: list[tuple[str, Color | None]] = []
+    seen_urls: set[str] = set()
+    for color_data in record.get("colors", []):
+        color = _upsert_color(session, color_data)
+        color_image = color_data.get("image")
+        if color_image and color_image not in seen_urls:
+            image_entries.append((color_image, color))
+            seen_urls.add(color_image)
+    for image_url in product.gallery:
+        if image_url not in seen_urls:
+            image_entries.append((image_url, None))
+            seen_urls.add(image_url)
+
+    for sort_order, (image_url, image_color) in enumerate(image_entries):
         image = existing_images.pop(sort_order, None)
         if image is None:
-            product.images.append(ProductImage(image_url=image_url, sort_order=sort_order))
+            product.images.append(
+                ProductImage(
+                    image_url=image_url,
+                    color_id=image_color.id if image_color is not None else None,
+                    sort_order=sort_order,
+                )
+            )
         else:
             image.image_url = image_url
+            image.color_id = image_color.id if image_color is not None else None
     for stale_image in existing_images.values():
         product.images.remove(stale_image)
 
@@ -264,8 +284,13 @@ def seed_catalog(session: Session) -> int:
     """
     ensure_demo_seed_allowed()
     records = load_seed_records()
+    active_keys = {record["id"] for record in records}
     with session.begin():
         for record in records:
             _upsert_product(session, record)
+        for stale_product in session.scalars(
+            select(Product).where(Product.catalog_key.not_in(active_keys))
+        ).all():
+            stale_product.is_active = False
         seed_admin_user(session)
     return len(records)

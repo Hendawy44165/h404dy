@@ -110,9 +110,8 @@ export default function Catalog() {
  */
 function categoryLabel(category: string) {
   const labels: Record<string, string> = {
-    'Heavyweight basics': 'أساسيات قطنية ثقيلة',
-    'Utility wear': 'ملابس عملية',
-    'Desert linen': 'كتان صحراوي',
+    'Heavyweight basics': 'هوديز قطن شتوية',
+    'Utility wear': 'ملابس يومية مريحة',
   }
   return labels[category] ?? 'المنتجات'
 }

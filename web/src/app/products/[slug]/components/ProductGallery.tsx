@@ -4,6 +4,8 @@
  * variants, and a fabric/cut confidence grid. Selection is controlled by the parent.
  */
 
+import { resolveColorImage } from '@/lib/hoodieColors';
+import type { ProductColor } from '@/types/catalog';
 import { PDP_VARIANTS } from './fitCalculator';
 
 /**
@@ -12,6 +14,8 @@ import { PDP_VARIANTS } from './fitCalculator';
  */
 interface ProductGalleryProps {
     productName: string;
+    productImage?: string;
+    colors?: ProductColor[];
     colorIndex: number;
     onSelectColor: (index: number) => void;
 }
@@ -19,27 +23,32 @@ interface ProductGalleryProps {
 /**
  * Renders the product image stage and color thumbnails.
  *
- * @param props Product name, active color index, and color selection handler.
- * @param props.productName Localized product name used in image alt text.
- * @param props.colorIndex Index of the active color variant.
- * @param props.onSelectColor Selects a color variant by index.
+ * @param props Product name, optional colors, active color index, and color selection handler.
  * @returns The gallery column markup.
  */
-export default function ProductGallery({ productName, colorIndex, onSelectColor }: ProductGalleryProps) {
-    const activeVariant = PDP_VARIANTS[colorIndex] ?? PDP_VARIANTS[0];
+export default function ProductGallery({ productName, productImage = '/assets/black-hoodie.jpeg', colors, colorIndex, onSelectColor }: ProductGalleryProps) {
+    const variants = colors && colors.length > 0
+        ? colors.map((color) => ({
+            key: color.name,
+            name: color.nameAr,
+            short: color.nameAr,
+            image: resolveColorImage(color, productImage),
+        }))
+        : PDP_VARIANTS;
+    const activeVariant = variants[colorIndex] ?? variants[0];
 
     return (
         <div className="pdp-gallery-col">
             <div className="pdp-stage">
                 <img src={activeVariant.image} alt={`${productName} - ${activeVariant.name}`} />
                 <div className="pdp-stage-badges">
-                    <span className="pdp-badge-dark">قطن مصري ممشوط 100%</span>
-                    <span className="pdp-badge-light">وزن فائق 450 جرام GSM</span>
+                    <span className="pdp-badge-dark">قطن مصري 100%</span>
+                    <span className="pdp-badge-light">صُنع في مصر • مريح للشتاء</span>
                 </div>
             </div>
 
             <div className="pdp-thumb-deck">
-                {PDP_VARIANTS.map((variant, index) => (
+                {variants.map((variant, index) => (
                     <button
                         key={variant.key}
                         type="button"
@@ -56,16 +65,16 @@ export default function ProductGallery({ productName, colorIndex, onSelectColor 
 
             <div className="pdp-confidence-grid">
                 <div>
-                    <p className="pdp-confidence-kicker">كثافة النسيج</p>
-                    <p className="pdp-confidence-val">450 GSM</p>
+                    <p className="pdp-confidence-kicker">الخامة</p>
+                    <p className="pdp-confidence-val">قطن مصري 100%</p>
                 </div>
                 <div className="pdp-confidence-mid">
-                    <p className="pdp-confidence-kicker">نوع الألياف</p>
-                    <p className="pdp-confidence-val">100% قطن مصري</p>
+                    <p className="pdp-confidence-kicker">الصناعة</p>
+                    <p className="pdp-confidence-val">صُنع في مصر</p>
                 </div>
                 <div>
-                    <p className="pdp-confidence-kicker">القصّة والتصميم</p>
-                    <p className="pdp-confidence-val">بوكسي مريح (Boxy)</p>
+                    <p className="pdp-confidence-kicker">الموسم</p>
+                    <p className="pdp-confidence-val">مريح للشتاء</p>
                 </div>
             </div>
         </div>

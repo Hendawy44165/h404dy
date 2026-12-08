@@ -13,24 +13,34 @@ from api.app.seed import ensure_demo_seed_allowed, load_seed_records, seed_catal
 
 
 def test_seed_records_cover_mocked_home_catalog():
-    """Verify the seed replaces the homepage mocks with complete local-image records.
+    """Verify the seed defines the five new hoodie products with local assets.
 
-    Asserts the eight mocked hoodies are present, categories use stable ASCII
-    slugs, every primary image and gallery entry is a local asset path, and at
-    least one variant is seeded at zero stock for out-of-stock coverage.
+    Asserts the five hoodies (Black, Green, Yellow, Gray, Blue) are present,
+    categories use stable ASCII slugs, every primary image and color image is
+    a local asset path, and at least one variant is seeded at zero stock.
     """
     records = load_seed_records()
 
-    assert len(records) == 8
+    assert len(records) == 5
+    assert [record["id"] for record in records] == [
+        "black-hoodie",
+        "green-hoodie",
+        "yellow-hoodie",
+        "gray-hoodie",
+        "blue-hoodie",
+    ]
     assert {record["categorySlug"] for record in records} == {
-        "heavy",
-        "geometric",
-        "calligraphy",
+        "winter-hoodies",
     }
     for record in records:
         assert record["image"].startswith("/assets/")
+        assert record["image"].endswith("-hoodie.jpeg")
         assert record["gallery"] == [record["image"]]
         assert not record["image"].startswith(("http://", "https://"))
+        assert len(record["colors"]) == 5
+        for color in record["colors"]:
+            assert color["image"].startswith("/assets/")
+            assert color["image"].endswith("-hoodie.jpeg")
     assert any(
         quantity == 0
         for record in records
@@ -50,9 +60,7 @@ def test_seed_persists_localized_categories_with_explicit_slugs(session_factory)
         categories = [tuple(row) for row in session.execute(select(Category.name, Category.slug)).all()]
 
     assert set(categories) == {
-        ("هوديز 450GSM قطن ثقيل", "heavy"),
-        ("هوديز مطرزة هندسياً", "geometric"),
-        ("هوديز كاليجرافي وتيبوغرافي", "calligraphy"),
+        ("هوديز قطن شتوية", "winter-hoodies"),
     }
 
 

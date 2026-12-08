@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
+import { resolveColorImage } from '@/lib/hoodieColors';
 import type { Product } from '@/types/catalog';
 import type { HomeCategory } from '../services/home';
 
@@ -40,7 +41,7 @@ export default function HomeProductSection({ products, categories, loadState, er
         <section className="home-section" id="categories">
             <div className="home-section-header home-catalog-header">
                 <div>
-                    <h2>تشكيلات حسب التصميم والخامة</h2>
+                    <h2>تشكيلة الهوديز الشتوية</h2>
                 </div>
 
                 <div className="home-category-bar" aria-label="تصنيف المنتجات">
@@ -107,21 +108,22 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
 
 /**
  * Renders a single product card from API data.
- * The card uses one product image; color swatches update the selected color
- * label only.
+ * Color swatches switch both the selected color label and the displayed hoodie image.
  * @param product - Product record returned by the catalog API.
  * @returns The catalog card with image, badge, swatches, price, and detail link.
  */
 function HoodieCard({ product }: { product: Product }) {
     const [selectedColorIndex, setSelectedColorIndex] = useState(0);
     const activeColor = product.colors[selectedColorIndex] ?? product.colors[0];
+    const activeImage = resolveColorImage(activeColor, product.image);
+    const activeAlt = activeColor ? `${product.nameAr} - ${activeColor.nameAr}` : product.imageAlt;
     const productHref = `/products/${product.slug}`;
 
     return (
         <article className="home-product-card">
             <div>
                 <Link className="home-product-image" href={productHref} aria-label={`عرض ${product.nameAr}`}>
-                    <img src={product.image} alt={product.imageAlt} loading="lazy" />
+                    <img src={activeImage} alt={activeAlt} loading="lazy" />
                     {product.badge && <span className="home-card-badge-right">{product.badge}</span>}
                     {product.inStock === false && <span className="home-card-badge-left">غير متوفر</span>}
                 </Link>

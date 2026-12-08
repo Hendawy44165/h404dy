@@ -152,20 +152,26 @@ export default function ProductDetail({ slug }: { slug: string }) {
                     <div className="pdp-breadcrumb-links">
                         <Link href="/">الرئيسية</Link>
                         <span className="pdp-breadcrumb-sep">/</span>
-                        <Link href="/products">الهوديز والأساسيات الثقيلة</Link>
+                        <Link href="/products">هوديز قطن شتوية</Link>
                         <span className="pdp-breadcrumb-sep">/</span>
                         <span className="pdp-breadcrumb-current">{product.nameAr}</span>
                     </div>
                     <div className="pdp-stock-indicator">
                         <span className="pdp-stock-dot" aria-hidden="true" />
-                        <span>مخزون محدود — متبقي 12 قطعة فقط في مخزن القاهرة</span>
+                        <span>مخزون محدود — متبقي 12 قطعة فقط في مخزن مصر</span>
                     </div>
                 </div>
             </div>
 
             <section className="pdp-workspace">
                 <div className="pdp-grid">
-                    <ProductGallery productName={product.nameAr} colorIndex={colorIndex} onSelectColor={setColorIndex} />
+                    <ProductGallery
+                        productName={product.nameAr}
+                        productImage={product.image}
+                        colors={product.colors}
+                        colorIndex={colorIndex}
+                        onSelectColor={setColorIndex}
+                    />
                     <ProductPurchaseInfo
                         product={product}
                         colorIndex={colorIndex}
@@ -195,7 +201,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
             <div className="pdp-mobile-dock">
                 <div>
                     <p style={{ margin: 0, fontSize: '11px', color: 'var(--outline)' }}>
-                        هودي 450 جرام (<span>{size}</span>)
+                        هودي قطن مصري (<span>{size}</span>)
                     </p>
                     <p style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--primary)' }}>{(unitPrice * quantity).toLocaleString('ar-EG')} ج.م</p>
                 </div>
@@ -209,7 +215,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
             <a
                 aria-label="تواصل معنا عبر واتساب"
                 className="pdp-wa-float"
-                href="https://wa.me/201000000000?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%87%D9%88%D8%AF%D9%8A%20H404DY%20450%20%D8%AC%D8%B1%D8%A7%D9%85"
+                href="https://wa.me/201000000000?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%87%D9%88%D8%AF%D9%8A%20H404DY"
                 target="_blank"
                 rel="noreferrer"
             >
