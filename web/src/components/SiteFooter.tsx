@@ -28,6 +28,8 @@ export default function SiteFooter() {
         isHome ||
         pathname === '/products' ||
         pathname.startsWith('/products/') ||
+        pathname === '/offers' ||
+        pathname.startsWith('/offers/') ||
         pathname === '/cart' ||
         pathname === '/checkout' ||
         pathname === '/auth' ||
