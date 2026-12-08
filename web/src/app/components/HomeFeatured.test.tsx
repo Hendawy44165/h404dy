@@ -1,116 +1,17 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Cart } from '@/types/cart'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import HomeFeatured from './HomeFeatured'
 
-const { addCartItemMock, dispatchMock, pushMock } = vi.hoisted(() => ({
-  addCartItemMock: vi.fn(),
-  dispatchMock: vi.fn(),
-  pushMock: vi.fn(),
-}))
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: pushMock }),
-}))
-
-vi.mock('@/services/cart', () => ({
-  addCartItem: addCartItemMock,
-}))
-
-vi.mock('@/store/hooks', () => ({
-  useAppDispatch: () => dispatchMock,
-}))
-
-const cart: Cart = {
-  items: [],
-  totalItems: 0,
-  subtotal: 0,
-}
-
-const offerComponents = [
-  [
-    { productId: 'black-hoodie', colorName: 'Black', size: 'L', quantity: 1 },
-    { productId: 'gray-hoodie', colorName: 'Gray', size: 'L', quantity: 1 },
-  ],
-  [
-    { productId: 'black-hoodie', colorName: 'Black', size: 'L', quantity: 1 },
-    { productId: 'green-hoodie', colorName: 'Green', size: 'L', quantity: 1 },
-    { productId: 'blue-hoodie', colorName: 'Blue', size: 'L', quantity: 1 },
-  ],
-  [
-    { productId: 'yellow-hoodie', colorName: 'Yellow', size: 'L', quantity: 1 },
-    { productId: 'green-hoodie', colorName: 'Green', size: 'L', quantity: 1 },
-  ],
-]
-
-function getOfferButton(index: number) {
-  const ctaNames = [
-    'اطلب الحزمة الآن',
-    'اطلب باقة التريو بخصم 700 ج',
-    'اطلب الحزمة الآن',
-  ]
-  const matchingButtons = screen.getAllByRole('button', { name: ctaNames[index] })
-  return matchingButtons[index === 2 ? 1 : 0]
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((resolvePromise) => {
-    resolve = resolvePromise
-  })
-  return { promise, resolve }
-}
-
 describe('HomeFeatured', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    addCartItemMock.mockResolvedValue(cart)
-  })
-
-  it.each(offerComponents.map((components, index) => [index, components] as const))(
-    'adds every standalone product for offer %i and then navigates to checkout',
-    async (offerIndex, components) => {
-      render(<HomeFeatured />)
-
-      fireEvent.click(getOfferButton(offerIndex))
-
-      await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/checkout'))
-      expect(addCartItemMock.mock.calls.map(([input]) => input)).toEqual(components)
-    },
-  )
-
-  it('adds products sequentially and prevents another click while the bundle is pending', async () => {
-    const firstAdd = deferred<Cart>()
-    const secondAdd = deferred<Cart>()
-    addCartItemMock.mockReturnValueOnce(firstAdd.promise).mockReturnValueOnce(secondAdd.promise)
+  it('links each offer card CTA to its dedicated offers landing page', () => {
     render(<HomeFeatured />)
 
-    const button = getOfferButton(0)
-    fireEvent.click(button)
+    const basicLinks = screen.getAllByRole('link', { name: 'اطلب الحزمة الآن' })
+    expect(basicLinks).toHaveLength(2)
+    expect(basicLinks[0]).toHaveAttribute('href', '/offers/duo-basic')
+    expect(basicLinks[1]).toHaveAttribute('href', '/offers/earth-duo')
 
-    expect(addCartItemMock).toHaveBeenCalledTimes(1)
-    expect(button).toBeDisabled()
-    fireEvent.click(button)
-    expect(addCartItemMock).toHaveBeenCalledTimes(1)
-
-    firstAdd.resolve(cart)
-    await waitFor(() => expect(addCartItemMock).toHaveBeenCalledTimes(2))
-    expect(pushMock).not.toHaveBeenCalled()
-
-    secondAdd.resolve(cart)
-    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/checkout'))
-  })
-
-  it('stops after a failed component add, reports partial success, and does not navigate', async () => {
-    addCartItemMock
-      .mockResolvedValueOnce(cart)
-      .mockRejectedValueOnce(new Error('المقاس غير متوفر'))
-    render(<HomeFeatured />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'اطلب باقة التريو بخصم 700 ج' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('تمت إضافة 1 من 3 منتجات')
-    expect(addCartItemMock).toHaveBeenCalledTimes(2)
-    expect(pushMock).not.toHaveBeenCalled()
+    const trioLink = screen.getByRole('link', { name: 'اطلب باقة التريو بخصم 700 ج' })
+    expect(trioLink).toHaveAttribute('href', '/offers/trio-winter')
   })
 })

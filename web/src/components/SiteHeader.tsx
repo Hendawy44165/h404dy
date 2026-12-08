@@ -32,7 +32,15 @@ export default function SiteHeader() {
     const isHome = pathname === '/';
     const [activeHomeSection, setActiveHomeSection] = useState<'categories' | 'bundles' | null>(isHome ? 'categories' : null);
     const usesHomeChrome =
-        isHome || pathname === '/products' || pathname.startsWith('/products/') || pathname === '/cart' || pathname === '/checkout' || pathname === '/auth' || pathname === '/profile';
+        isHome ||
+        pathname === '/products' ||
+        pathname.startsWith('/products/') ||
+        pathname === '/offers' ||
+        pathname.startsWith('/offers/') ||
+        pathname === '/cart' ||
+        pathname === '/checkout' ||
+        pathname === '/auth' ||
+        pathname === '/profile';
     const isRegistered = auth.user?.accountType === 'registered';
     const accountHref = isRegistered ? '/profile' : '/auth';
     const accountLabel = isRegistered ? 'حسابي' : 'تسجيل الدخول';
