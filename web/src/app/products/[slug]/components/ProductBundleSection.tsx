@@ -41,10 +41,10 @@ export default function ProductBundleSection({
               <span className="home-section-eyebrow">عرض التوفير المنسق • وفر أكثر</span>
               <span className="home-section-badge" style={{ marginBottom: 0 }}>وفر 350 ج.م فوراً</span>
             </div>
-            <h2>طقم الشارع المتناسق: هودي ثقيل + بنطال كارجو تاكتيكال</h2>
+            <h2>طقم الشتاء المتناسق: هودي قطن مصري + بنطال كارجو مريح</h2>
           </div>
           <p className="home-section-subtitle" style={{ maxWidth: '24rem', marginTop: 0 }}>
-            تمت موازنة النسب المعمارية للقطعتين معاً لتمنحك إطلالة شوارع متكاملة ومنسجمة تماماً مع حذاءك المفضل.
+            تنسيق مريح للشتاء يجمع الهودي القطن المصري مع البنطال المفضل لديك لإطلالة يومية متكاملة.
           </p>
         </div>
 
@@ -52,10 +52,10 @@ export default function ProductBundleSection({
           <div className="pdp-bundle-bar-left">
             <div className="pdp-bundle-thumbs">
               <div className="pdp-bundle-thumb">
-                <img src={activeImage} alt="هودي 450 جرام" loading="lazy" />
+                <img src={activeImage} alt="هودي قطن مصري" loading="lazy" />
               </div>
               <div className="pdp-bundle-thumb">
-                <img src="/assets/sand.jpg" alt="هودي بيج صحراوي" loading="lazy" />
+                <img src="/assets/gray-hoodie.jpeg" alt="هودي رمادي" loading="lazy" />
               </div>
             </div>
             <div>
@@ -66,7 +66,7 @@ export default function ProductBundleSection({
                 <span className="pdp-save-pill">خصم 10% إضافي</span>
               </div>
               <p className="home-bundle-desc" style={{ margin: '0.25rem 0 0' }}>
-                هودي قطن مصري 450 جرام + بنطال كارجو تويل بكسرات هندسية
+                هودي قطن مصري 100% + بنطال كارجو مريح للشتاء
               </p>
             </div>
           </div>
@@ -96,16 +96,16 @@ export default function ProductBundleSection({
         <div className="pdp-bundle-pairs">
           <article className="pdp-pair-card">
             <div className="pdp-pair-img">
-              <img src="/assets/sand.jpg" alt="هودي بيج صحراوي" loading="lazy" />
+              <img src="/assets/green-hoodie.jpeg" alt="هودي أخضر" loading="lazy" />
             </div>
             <div className="pdp-pair-info">
               <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--outline)' }}>
                 اللون البديل الأكثر طلباً
               </span>
-              <h3>هودي بيج صحراوي مطرز</h3>
-              <p>نفس خامة القطن الثقيل 450 جرام مع تطريز هندسي نافر بلون متناغم على الصدر.</p>
+              <h3>هودي أخضر</h3>
+              <p>نفس خامة القطن المصري 100% المريحة والدافئة للشتاء، صُنع في مصر.</p>
               <div className="pdp-pair-footer">
-                <span style={{ fontWeight: 700, color: 'var(--primary)' }}>1,850 ج.م</span>
+                <span style={{ fontWeight: 700, color: 'var(--primary)' }}>1,700 ج.م</span>
                 <button type="button" className="pdp-pair-btn" onClick={() => onSelectVariant(1)}>
                   معاينة واختيار
                 </button>
@@ -115,17 +115,17 @@ export default function ProductBundleSection({
 
           <article className="pdp-pair-card">
             <div className="pdp-pair-img">
-              <img src="/assets/oily.jpg" alt="هودي زيتي غابات" loading="lazy" />
+              <img src="/assets/blue-hoodie.jpeg" alt="هودي أزرق" loading="lazy" />
             </div>
             <div className="pdp-pair-info">
               <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--outline)' }}>
-                إصدار التشكيلة الحضرية
+                إصدار الشتاء
               </span>
-              <h3>هودي زيتي بطبعة شبكية</h3>
-              <p>صبغة زيتي عميقة مستوحاة من الطبيعة مع طباعة معمارية آيزومترية ناعمة لا تتشقق.</p>
+              <h3>هودي أزرق</h3>
+              <p>لون أزرق هادئ مع قطن مصري 100% ناعم ومريح للارتداء اليومي في الشتاء.</p>
               <div className="pdp-pair-footer">
-                <span style={{ fontWeight: 700, color: 'var(--primary)' }}>1,850 ج.م</span>
-                <button type="button" className="pdp-pair-btn" onClick={() => onSelectVariant(2)}>
+                <span style={{ fontWeight: 700, color: 'var(--primary)' }}>1,780 ج.م</span>
+                <button type="button" className="pdp-pair-btn" onClick={() => onSelectVariant(4)}>
                   معاينة واختيار
                 </button>
               </div>

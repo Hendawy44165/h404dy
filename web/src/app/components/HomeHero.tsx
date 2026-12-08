@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowLeftRight, Banknote, DoorOpen, Zap } from 'lucide-react';
 
 /** Image path for the signature hoodie shown in the hero media panel. */
-const heroImage = '/assets/H404dy.jpg';
+const heroImage = '/assets/black-hoodie.jpeg';
 
 /**
  * Renders the landing hero section.
@@ -20,16 +20,15 @@ export default function HomeHero() {
                 <div className="home-hero-copy">
                     <div className="home-hero-pill">
                         <span className="home-hero-pill-dot" aria-hidden="true" />
-                        <span>قطن مصري 100% طويل التيلة • 450 GSM</span>
+                        <span>قطن مصري 100% • صُنع في مصر</span>
                     </div>
                     <h1>
-                        هوديز معمارية ثقيلة.
+                        هوديز قطن مصري مريحة.
                         <br />
-                        صُنعت في القاهرة لتدوم سنين.
+                        صُنعت في مصر للشتاء.
                     </h1>
                     <p className="home-hero-description">
-                        قصة واسعة منضبطة (Boxy Cut) بدون أي أنسجة صناعية أو بوليستر. قماش فرنش تيري منسوج بكثافة 450 جرام بالمتر المربع من أرقى قطن مصري ممشط ليمنحك ثباتاً هيكلياً ودفئاً مثالياً في كل
-                        الأوقات.
+                        هوديز شتوية مريحة بقصة واسعة مناسبة للارتداء اليومي بدون أي أنسجة صناعية أو بوليستر. مصنوعة من قطن مصري 100% ناعم ودافئ يمنحك راحة مثالية طوال فصل الشتاء.
                     </p>
 
                     <div className="home-hero-guarantees" aria-label="مميزات الطلب والتوصيل">
@@ -69,10 +68,10 @@ export default function HomeHero() {
 
                 <div className="home-hero-media">
                     <div className="home-hero-photo">
-                        <img src={heroImage} alt="هودي H404DY أسود فحمي 450 جرام قطن مصري" />
+                        <img src={heroImage} alt="هودي H404DY أسود قطن مصري مريح للشتاء" />
                         <div className="home-photo-caption">
-                            <strong>H404DY Signature Hoodie</strong>
-                            <span>أسود كربوني مغسول • 450GSM</span>
+                            <strong>H404DY Winter Hoodie</strong>
+                            <span>قطن مصري 100% • صُنع في مصر</span>
                         </div>
                     </div>
                 </div>

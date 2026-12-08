@@ -12,14 +12,16 @@ import { addCartItem } from '@/services/cart';
 import { cartLoaded, cartMutationFailed, cartMutationStarted } from '@/store/features/cartSlice';
 import { useAppDispatch } from '@/store/hooks';
 
-/** Image path for the black signature hoodie. */
-const BLACK_HOODIE = '/assets/H404dy.jpg';
-/** Image path for the sand-colored hoodie. */
-const SAND_HOODIE = '/assets/sand.jpg';
-/** Image path for the olive-colored hoodie. */
-const OLIVE_HOODIE = '/assets/oily.jpg';
-/** Image path for the slate/navy hoodie. */
-const SLATE_HOODIE = '/assets/blue.jpg';
+/** Image path for the black hoodie. */
+const BLACK_HOODIE = '/assets/black-hoodie.jpeg';
+/** Image path for the green hoodie. */
+const GREEN_HOODIE = '/assets/green-hoodie.jpeg';
+/** Image path for the yellow hoodie. */
+const YELLOW_HOODIE = '/assets/yellow-hoodie.jpeg';
+/** Image path for the gray hoodie. */
+const GRAY_HOODIE = '/assets/gray-hoodie.jpeg';
+/** Image path for the blue hoodie. */
+const BLUE_HOODIE = '/assets/blue-hoodie.jpeg';
 
 /** Static bundle definitions (copy, pricing, perks, and imagery) for the offers grid. */
 const BUNDLES = [
@@ -27,8 +29,8 @@ const BUNDLES = [
         id: 'duo-basic',
         tag: 'حزمة الديو الأساسية',
         savings: 'خصم 500 ج.م',
-        title: 'باك 2 هودي: الفحمي + الرملي',
-        description: 'هودي H404DY الأيقوني باللون الكربوني مع هودي بيج صحراوي بتطريز هندسي. 100% قطن مصري 450 جرام.',
+        title: 'باك 2 هودي: الأسود + الرمادي',
+        description: 'هودي قطن مصري 100% باللون الأسود مع هودي باللون الرمادي، مريح للشتاء وصُنع في مصر.',
         // perks: ['شحن مجاني فوري لباب البيت', 'إمكانية اختيار مقاس مختلف لكل هودي'],
         perks: [],
         price: '2,950 ج.م',
@@ -36,54 +38,54 @@ const BUNDLES = [
         cta: 'اطلب الحزمة الآن',
         popular: false,
         components: [
-            { productId: 'h404dy-iconic-hoodie', colorName: 'Washed Charcoal', size: 'L', quantity: 1 },
-            { productId: 'geometric-cube-hoodie', colorName: 'Desert Sand', size: 'L', quantity: 1 },
+            { productId: 'black-hoodie', colorName: 'Black', size: 'L', quantity: 1 },
+            { productId: 'gray-hoodie', colorName: 'Gray', size: 'L', quantity: 1 },
         ],
         images: [
-            { src: BLACK_HOODIE, alt: 'هودي أسود كربوني' },
-            { src: SAND_HOODIE, alt: 'هودي بيج رملي' },
+            { src: BLACK_HOODIE, alt: 'هودي أسود' },
+            { src: GRAY_HOODIE, alt: 'هودي رمادي' },
         ],
     },
     {
         id: 'trio-winter',
         tag: 'التشكيلة الثلاثية الكاملة',
         savings: 'خصم 700 ج.م',
-        title: 'تريو الشتاء: فحمي + زيتي + كحلي',
-        description: 'ثلاث قطع متكاملة لخزانتك الشتوية: الهودي الفحمي، الزيتي برسم هندسي إيزومتري، والكحلي الحجري بتيبوغرافي عربي.',
+        title: 'تريو الشتاء: أسود + أخضر + أزرق',
+        description: 'ثلاث قطع مريحة للشتاء من القطن المصري 100% باللون الأسود والأخضر والأزرق، صُنعت في مصر.',
         perks: ['شحن مجاني + حقيبة كانفاس H404DY هدية', 'معاينة وقياس عند الباب قبل الاستلام'],
         price: '4,350 ج.م',
         originalPrice: '5,050 ج.م',
         cta: 'اطلب باقة التريو بخصم 700 ج',
         popular: true,
         components: [
-            { productId: 'h404dy-iconic-hoodie', colorName: 'Washed Charcoal', size: 'L', quantity: 1 },
-            { productId: 'isometric-grid-hoodie', colorName: 'Olive', size: 'L', quantity: 1 },
-            { productId: 'dark-navy-typography-hoodie', colorName: 'Stone Navy', size: 'L', quantity: 1 },
+            { productId: 'black-hoodie', colorName: 'Black', size: 'L', quantity: 1 },
+            { productId: 'green-hoodie', colorName: 'Green', size: 'L', quantity: 1 },
+            { productId: 'blue-hoodie', colorName: 'Blue', size: 'L', quantity: 1 },
         ],
         images: [
             { src: BLACK_HOODIE, alt: 'هودي أسود' },
-            { src: OLIVE_HOODIE, alt: 'هودي زيتي غابات' },
-            { src: SLATE_HOODIE, alt: 'هودي كحلي حجري' },
+            { src: GREEN_HOODIE, alt: 'هودي أخضر' },
+            { src: BLUE_HOODIE, alt: 'هودي أزرق' },
         ],
     },
     {
         id: 'earth-duo',
-        tag: 'حزمة الألوان الترابية',
+        tag: 'حزمة الألوان المميزة',
         savings: 'خصم 450 ج.م',
-        title: 'باك الألوان الطبيعية: بيج + زيتي',
-        description: 'درجات الطبيعة المعمارية: البيج الصحراوي النقي مع الزيتي الغامق برسم المكعبات الهندسية.',
-        perks: ['شحن مجاني بالقاهرة والإسكندرية', 'دفع فوري عبر إنستاباي أو كاش'],
+        title: 'باك الألوان المميزة: أصفر + أخضر',
+        description: 'هودي أصفر وهودي أخضر من القطن المصري 100%، مريحان للشتاء وصُنعا في مصر.',
+        perks: ['شحن مجاني في مصر', 'دفع فوري عبر إنستاباي أو كاش'],
         price: '2,850 ج.م',
         originalPrice: '3,300 ج.م',
         cta: 'اطلب الحزمة الآن',
         popular: false,
         components: [
-            { productId: 'geometric-cube-hoodie', colorName: 'Desert Sand', size: 'L', quantity: 1 },
-            { productId: 'isometric-grid-hoodie', colorName: 'Olive', size: 'L', quantity: 1 },
+            { productId: 'yellow-hoodie', colorName: 'Yellow', size: 'L', quantity: 1 },
+            { productId: 'green-hoodie', colorName: 'Green', size: 'L', quantity: 1 },
         ],
         images: [
-            { src: SAND_HOODIE, alt: 'هودي بيج' },
-            { src: OLIVE_HOODIE, alt: 'هودي زيتي غابات' },
+            { src: YELLOW_HOODIE, alt: 'هودي أصفر' },
+            { src: GREEN_HOODIE, alt: 'هودي أخضر' },
         ],
     },
 ];
@@ -137,7 +139,7 @@ export default function HomeFeatured() {
             <div className="home-bundles-grid">
                 {BUNDLES.map((bundle) => (
                     <article key={bundle.id} className={`home-bundle-card${bundle.popular ? ' is-popular' : ''}`}>
-                        {bundle.popular && <div className="home-bundle-popular-pill">الأكثر طلباً بالقاهرة</div>}
+                        {bundle.popular && <div className="home-bundle-popular-pill">الأكثر طلباً في مصر</div>}
 
                         <div>
                             <div className="home-bundle-top">

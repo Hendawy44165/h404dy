@@ -271,17 +271,17 @@ def test_catalog_search_variant_filters_and_price_sort_use_database_values(seede
     """
     search = seeded_client.get(
         "/api/v1/products",
-        params={"q": "Iconic", "sort": "price-asc", "limit": 24},
+        params={"q": "Black Hoodie", "sort": "price-asc", "limit": 24},
     )
     assert search.status_code == 200
-    assert [item["id"] for item in search.json()["items"]] == ["h404dy-iconic-hoodie"]
+    assert [item["id"] for item in search.json()["items"]] == ["black-hoodie"]
 
     unavailable_variant = seeded_client.get(
         "/api/v1/products",
         params={
-            "q": "Dark Navy",
+            "q": "Blue Hoodie",
             "size": "XL",
-            "colorName": "Stone Navy",
+            "colorName": "Blue",
             "inStock": "true",
             "limit": 24,
         },

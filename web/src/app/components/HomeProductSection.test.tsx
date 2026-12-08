@@ -1,7 +1,7 @@
 /**
  * HomeProductSection tests.
  * Verify the homepage catalog renders API products and categories only, filters
- * by category, links to product details, and keeps images static on swatch
+ * by category, links to product details, and switches images on swatch
  * selection.
  */
 
@@ -33,8 +33,8 @@ function makeProduct(overrides: Partial<Product> = {}): Product {
     price: 1750,
     originalPrice: 1750,
     colors: [
-      { name: 'Washed Charcoal', nameAr: 'أسود فحمي', hex: '#1b1c1b', bg: '' },
-      { name: 'Desert Sand', nameAr: 'بيج صحراوي', hex: '#d6c7b2', bg: '' },
+      { name: 'Black', nameAr: 'أسود', hex: '#1b1c1b', bg: '', image: '/assets/black-hoodie.jpeg' },
+      { name: 'Green', nameAr: 'أخضر', hex: '#2f5d3a', bg: '', image: '/assets/green-hoodie.jpeg' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     category: 'فئة أولى',
@@ -43,14 +43,14 @@ function makeProduct(overrides: Partial<Product> = {}): Product {
     campaign: false,
     inStock: true,
     badge: 'الأكثر مبيعاً',
-    image: '/assets/H404dy.jpg',
+    image: '/assets/black-hoodie.jpeg',
     imageAlt: 'صورة المنتج الأول',
-    gallery: ['/assets/H404dy.jpg'],
+    gallery: ['/assets/black-hoodie.jpeg'],
     details: {
-      fabric: 'قطن مصري ممشط 100%',
+      fabric: 'قطن مصري 100%',
       care: [],
-      fit: 'قصة Boxy Fit واسعة',
-      weight: '450 GSM',
+      fit: 'قصة مريحة للشتاء',
+      weight: 'قطن شتوي دافئ',
     },
     ...overrides,
   }
@@ -103,7 +103,7 @@ describe('HomeProductSection', () => {
     expect(screen.queryByText('منتج أول')).not.toBeInTheDocument()
   })
 
-  it('updates the selected color label without changing the product image', () => {
+  it('updates the selected color label and switches the product image', () => {
     render(
       <HomeProductSection
         products={[makeProduct()]}
@@ -114,14 +114,14 @@ describe('HomeProductSection', () => {
       />,
     )
 
-    const image = screen.getByAltText('صورة المنتج الأول')
-    expect(screen.getByText('أسود فحمي')).toBeInTheDocument()
-    expect(image).toHaveAttribute('src', '/assets/H404dy.jpg')
+    const image = screen.getByAltText('منتج أول - أسود')
+    expect(screen.getByText('أسود')).toBeInTheDocument()
+    expect(image).toHaveAttribute('src', '/assets/black-hoodie.jpeg')
 
-    fireEvent.click(screen.getByRole('button', { name: 'منتج أول - بيج صحراوي' }))
+    fireEvent.click(screen.getByRole('button', { name: 'منتج أول - أخضر' }))
 
-    expect(screen.getByText('بيج صحراوي')).toBeInTheDocument()
-    expect(image).toHaveAttribute('src', '/assets/H404dy.jpg')
+    expect(screen.getByText('أخضر')).toBeInTheDocument()
+    expect(screen.getByAltText('منتج أول - أخضر')).toHaveAttribute('src', '/assets/green-hoodie.jpeg')
   })
 
   it('shows the real availability state and the empty catalog state', () => {

@@ -164,6 +164,15 @@ def product_payload(product: Product) -> dict[str, Any]:
     Returns:
         dict[str, Any]: Camel-cased product fields ready for JSON responses.
     """
+    image_rows = sorted(product.images, key=lambda image: image.sort_order)
+    gallery = [image.image_url for image in image_rows] or list(product.gallery or [])
+    image_by_color = {
+        image.color.name: image.image_url
+        for image in image_rows
+        if image.color is not None
+    }
+    primary_image = gallery[0] if gallery else ""
+
     variants = sorted(
         (variant for variant in product.variants if variant.is_active),
         key=lambda variant: variant.sort_order,
@@ -180,14 +189,13 @@ def product_payload(product: Product) -> dict[str, Any]:
                 "nameAr": color.name_ar,
                 "hex": color.hex_code or "#777777",
                 "bg": color.background or "",
+                "image": image_by_color.get(color.name, primary_image),
             },
         )
         if variant.size not in sizes:
             sizes.append(variant.size)
         inventory_by_color.setdefault(color.name, {})[variant.size] = variant.inventory.quantity_on_hand if variant.inventory else 0
 
-    image_rows = sorted(product.images, key=lambda image: image.sort_order)
-    gallery = [image.image_url for image in image_rows] or list(product.gallery or [])
     details = dict(product.details or {})
     details.setdefault("fabric", product.fabric or "")
     return {
@@ -206,7 +214,7 @@ def product_payload(product: Product) -> dict[str, Any]:
         "campaign": product.campaign,
         "inStock": any(quantity > 0 for by_size in inventory_by_color.values() for quantity in by_size.values()),
         "badge": product.badge,
-        "image": gallery[0] if gallery else "",
+        "image": primary_image,
         "imageAlt": product.image_alt,
         "gallery": gallery,
         "fitProfile": product.fit_profile,

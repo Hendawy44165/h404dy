@@ -9,7 +9,7 @@ const REVIEWS = [
   {
     id: 'omar',
     quote:
-      '"الهودي وزنه 450 جرام حقيقي وثابت جداً، الكابيشون واقف من غير ما ينام، والأهم إني جربت المقاس واللارج طلع مظبوط قبل ما أدفع للمندوب في التجمع."',
+      '"الهودي مريح جداً وخامته القطن المصري ممتازة للشتاء، الكابيشون ثابت ومريح، والأهم إني جربت المقاس واللارج طلع مظبوط قبل ما أدفع للمندوب في التجمع."',
     author: 'عمر كمال • القاهرة الجديدة',
   },
   {
@@ -34,7 +34,7 @@ export default function HomeDetailsSection() {
   return (
     <section className="home-section">
       <div className="home-reviews-header">
-        <span className="home-section-eyebrow">تجارب عملاء القاهرة والمحافظات</span>
+        <span className="home-section-eyebrow">تجارب عملائنا في مصر</span>
         <h2>آراء مقتني قطع H404DY</h2>
         <p>تقييم عام 4.9 من 5 استناداً لأكثر من 1,400 طلب مكتمل</p>
       </div>

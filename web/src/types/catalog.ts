@@ -13,6 +13,7 @@ export interface ProductColor {
   nameAr: string
   hex: string
   bg: string
+  image?: string
 }
 
 /**

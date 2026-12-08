@@ -91,7 +91,10 @@ export default function ProductPurchaseInfo({
     });
     const [instapayNotice] = useState(false);
 
-    const activeVariant = PDP_VARIANTS[colorIndex] ?? PDP_VARIANTS[0];
+    const colorOptions = product.colors.length > 0
+        ? product.colors.map((color) => ({ key: color.name, name: color.nameAr, hex: color.hex }))
+        : PDP_VARIANTS.map((variant) => ({ key: variant.key, name: variant.name, hex: variant.hex }));
+    const activeVariant = colorOptions[colorIndex] ?? colorOptions[0];
     const recommendation = calculateSizeRecommendation(height, weight, fit);
     const unitPrice = product.price > 0 ? product.price : 1850;
     const oldPrice = product.originalPrice > unitPrice ? product.originalPrice : 2100;
@@ -141,7 +144,7 @@ export default function ProductPurchaseInfo({
                     </span>
                 </div>
                 <div className="pdp-color-list">
-                    {PDP_VARIANTS.map((variant, index) => (
+                    {colorOptions.map((variant, index) => (
                         <button
                             key={variant.key}
                             type="button"
@@ -310,17 +313,17 @@ export default function ProductPurchaseInfo({
             <div className="pdp-accordions">
                 <div className="pdp-acc-item">
                     <button type="button" className="pdp-acc-trigger" aria-expanded={openAccordions.desc} onClick={() => toggleAccordion('desc')}>
-                        <span>المواصفات الفنية وقصّة الهودي</span>
+                        <span>تفاصيل وقصّة الهودي</span>
                         {openAccordions.desc ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
                     </button>
                     {openAccordions.desc && (
                         <div className="pdp-acc-body">
-                            <p>صُمم هذا الهودي ليعكس أحدث التوجهات العصرية بقصّة بوكسي واسعة ذات خطوط هندسية مدروسة، مع أكتاف منسدلة وثبات فائق للنسيج يمنع الالتصاق بالجسم.</p>
+                            <p>هودي شتوي مريح بقصة واسعة مناسبة للارتداء اليومي، مصنوع في مصر من قطن مصري ناعم يمنحك الدفء والراحة طوال اليوم.</p>
                             <ul>
-                                <li>خياطة معمارية مزدوجة مقواة لضمان المتانة وتحمل الاستخدام اليومي لسنوات</li>
-                                <li>كابيشون مزدوج الطبقات يقف بثبات وأناقة دون الحاجة لأربطة أو حبال مزعجة</li>
-                                <li>أساور وأطراف مطاطية مرنة ذات ذاكرة تحتفظ بقوامها دون ترهل مع الغسيل</li>
-                                <li>صباغة طبيعية ناعمة غير مسببة للحساسية تحافظ على ثبات اللون</li>
+                                <li>خياطة مزدوجة متينة تتحمل الاستخدام اليومي والغسيل المتكرر</li>
+                                <li>كابيشون مزدوج الطبقات مريح وعملي في الأجواء الباردة</li>
+                                <li>أساور وأطراف مرنة تحافظ على شكل الهودي دون ترهل</li>
+                                <li>صباغة ناعمة وثابتة تحافظ على درجة اللون</li>
                             </ul>
                         </div>
                     )}
@@ -329,9 +332,9 @@ export default function ProductPurchaseInfo({
                 <div className="pdp-acc-item">
                     <button type="button" className="pdp-acc-trigger" aria-expanded={openAccordions.fab} onClick={() => toggleAccordion('fab')}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span>مصفوفة النسيج والقطن المصري الأصيل</span>
+                            <span>خامة القطن المصري 100%</span>
                             <span className="pdp-edition-pill" style={{ fontSize: '10px' }}>
-                                100% قطن جيزة
+                                صُنع في مصر
                             </span>
                         </div>
                         {openAccordions.fab ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
@@ -339,8 +342,7 @@ export default function ProductPurchaseInfo({
                     {openAccordions.fab && (
                         <div className="pdp-acc-body">
                             <p>
-                                مغزول ومصنوع من أجود خيوط القطن المصري طويل التيلة بمحلة الكبرى. نستخدم نسيج الفرنش تيري الفرنسي غير المصقول بوزن فائق 450 جراماً لكل متر مربع لمنحك دقة الدفء والتهوية
-                                الطبيعية.
+                                مصنوع من القطن المصري 100% في مصر ليمنحك دفئاً وراحة طبيعية طوال فصل الشتاء دون أي ألياف صناعية.
                             </p>
                             <div className="pdp-fabric-matrix">
                                 <div>
@@ -348,24 +350,24 @@ export default function ProductPurchaseInfo({
                                     <strong>100% قطن مصري نقي</strong>
                                 </div>
                                 <div>
-                                    <span>وزن القماش</span>
-                                    <strong>450 GSM فرنش تيري ثقيل</strong>
+                                    <span>الملاءمة</span>
+                                    <strong>قصة مريحة للشتاء</strong>
                                 </div>
                                 <div>
-                                    <span>نسبة المرونة</span>
-                                    <strong>ميكانيكية طبيعية (0% بوليستر)</strong>
+                                    <span>البوليستر</span>
+                                    <strong>0% بوليستر</strong>
                                 </div>
                                 <div>
-                                    <span>كثافة النسيج</span>
-                                    <strong>معتم 100% لا يشف إطلاقاً</strong>
+                                    <span>الصناعة</span>
+                                    <strong>صُنع في مصر</strong>
                                 </div>
                                 <div>
                                     <span>نسبة الانكماش</span>
                                     <strong>أقل من 1.5% (مغسول مسبقاً)</strong>
                                 </div>
                                 <div>
-                                    <span>التهوية</span>
-                                    <strong>حلقات قطنية طبيعية فائقة النعومة</strong>
+                                    <span>الملمس</span>
+                                    <strong>قطن طبيعي ناعم ومريح</strong>
                                 </div>
                             </div>
                         </div>
